@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "M18": {
+      "code": "M18",
+      "name": "Maki 18",
+      "gm": "Imre Balogh",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 45858.04,
+          "target": 42000.0,
+          "var_pct": 9.19,
+          "prev": 44386.23,
+          "wow_abs": 1471.81,
+          "wow_pct": 3.32
+        },
+        "covers": {
+          "actual": 1877,
+          "prev": 1852,
+          "wow_abs": 25,
+          "wow_pct": 1.35
+        },
+        "sph": {
+          "actual": 23.61,
+          "prev": 23.08,
+          "wow_abs": 0.53,
+          "wow_pct": 2.3,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.91,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 22.04,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 702.27
+        },
+        "waste": {
+          "actual": 523.49
+        },
+        "delivery_total": {
+          "sales": 1539.33,
+          "days": 7,
+          "target": 6300.0,
+          "target_days": 7,
+          "var_pct": -75.57,
+          "orders": 45,
+          "order_days": 6,
+          "prev": 1636.48,
+          "wow_abs": -97.15,
+          "wow_pct": -5.94,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -4.33,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -0.67,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 90,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+9.19) + 30% (\u00a3gap +3858 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 91.9,
+            "basis": "\u00a323.61 vs \u00a322 tgt \u2014 level 100, WoW +2.30% \u2192 mom 73"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "22.04% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 71.35,
+            "basis": "22.91% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.77\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-0.67% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.7692,
+        "new_reviews": 26,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "4": 2,
+          "5": 22
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Sherri' Bonke",
+            "text": "Ritish was really helpful and lovely. Great service",
+            "date": "2026-11-26",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Mana Koromi",
+            "text": "The katsu curry is very good but the ramen is average not that good tbh\nAtmosphere is nice but I would not recommend if you want a delicious halal ramen \ud83d\ude05",
+            "date": "2026-11-25",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Toilet seat",
+            "priority": "\u2014",
+            "logged_week": "15/10/2026",
+            "owner": "Ross",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": null,
+        "orders": null,
+        "aov": null,
+        "new_customers": null,
+        "rating": 5.0,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 15.0,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.0,
+        "rider_wait_5min_pct": 10.2,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": null,
+          "orders_abs": null,
+          "prev_gmv": null,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": null,
+        "gmv_vs_ly_pct": null,
+        "source": "Deliveroo Weekly Summary sheet (ops table) \u2014 no sales row this week + ops from Weekly Summary sheet",
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [
+        "Deliveroo \u2014 ops only: rating/prep/open-hours present, but NO sales row this week (no Tax Invoice PDF filed and no Weekly Summary row)"
+      ]
+    }
+  }
+}
