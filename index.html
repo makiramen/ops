@@ -882,7 +882,7 @@
   /* ===== HUB ADDITIONS ===== */
   .tabbar { display:flex; gap:2px; background:rgba(255,255,255,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:12px; padding:7px; margin-bottom:20px; box-shadow:var(--shadow); position:sticky; top:10px; z-index:60; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   .tabbar::-webkit-scrollbar { display:none; }
-  .tabbtn { flex:none; border:0; background:transparent; color:var(--ink-2); font-weight:600; font-size:13px; padding:8px 14px; border-radius:9px; cursor:pointer; transition:all .12s; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
+  .tabbtn { flex:none; border:0; background:transparent; color:var(--ink-2); font-weight:600; font-size:13px; padding:8px 10px; border-radius:9px; cursor:pointer; transition:all .12s; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
   .tabbtn:hover { background:var(--surface-2); color:var(--ink); }
   .tabbtn.active { background:var(--maki-orange-bg); color:var(--maki-orange); }
   .tabbtn .tb-badge { background:var(--red); color:#fff; font-size:10.5px; font-weight:800; min-width:18px; padding:1px 5px; border-radius:999px; display:grid; place-items:center; }
@@ -1189,6 +1189,7 @@
     <button class="tabbtn" data-tab="risk">Risk Register</button>
     <button class="tabbtn" data-tab="roadmap">Roadmap</button>
     -->
+    <button class="tabbtn" data-tab="promos">Promos</button>
     <button class="tabbtn" data-tab="actions">Action Tracker</button>
     <button class="tabbtn" data-tab="gmscore">GM Scorecard</button>
     <button class="tabbtn" data-tab="franchise" style="margin-left:auto">Franchise</button>
@@ -2365,6 +2366,138 @@
   </div>
 
   <!-- ============ TAB: ACTION TRACKER ============ -->
+  <!-- ============ TAB: PROMOTIONS (30/11/2026, Michael: marketing promotions on the AM CC; feed site_cc/data/promos_group.json from the marketing calendar, nightly) ============ -->
+  <div class="tabpanel" id="tab-promos">
+    <style>
+      #tab-promos .pm-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
+      #tab-promos .pm-fbtn { border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+      #tab-promos .pm-fbtn.on { background:var(--maki-orange); border-color:var(--maki-orange); color:#fff; }
+      #tab-promos select.pm-sel { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:600; font-family:inherit; }
+      #tab-promos .pm-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+      #tab-promos .pm-stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+      #tab-promos .pm-stat b { display:block; font-size:28px; line-height:1.1; color:var(--maki-orange); letter-spacing:-.02em; }
+      #tab-promos .pm-stat span { font-size:12px; color:var(--ink-2); font-weight:600; }
+      #tab-promos .pm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; margin-bottom:24px; }
+      #tab-promos .pm-card { background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--pc,#94a3b8); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); }
+      #tab-promos .pm-card h4 { margin:6px 0 4px; font-size:14.5px; line-height:1.3; color:var(--ink); }
+      #tab-promos .pm-type { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#fff; background:var(--pc,#94a3b8); border-radius:999px; padding:2px 9px; }
+      #tab-promos .pm-tag { display:inline-block; font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 9px; margin-left:6px; background:#FFF4D6; color:#8A5A00; }
+      #tab-promos .pm-tag.end { background:var(--maki-orange-bg); color:#B5470B; }
+      #tab-promos .pm-when { font-size:12.5px; font-weight:700; color:var(--ink-2); }
+      #tab-promos .pm-sites, #tab-promos .pm-det { font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.45; }
+      #tab-promos .pm-det { color:var(--ink); }
+      #tab-promos .pm-links a { font-size:12px; font-weight:600; color:var(--maki-orange); text-decoration:none; margin-right:12px; }
+      #tab-promos .pm-empty { color:var(--ink-3); font-size:13px; padding:6px 2px 22px; }
+      #tab-promos .pm-months { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:24px; }
+      #tab-promos .pm-month { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+      #tab-promos .pm-month h3 { margin:0; padding:9px 14px; background:var(--maki-orange); color:#fff; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+      #tab-promos .pm-row { padding:9px 14px; border-top:1px solid var(--line); border-left:4px solid var(--pc,#94a3b8); font-size:12.5px; }
+      #tab-promos .pm-row.past { opacity:.5; }
+      #tab-promos .pm-row b { display:block; color:var(--ink); }
+      #tab-promos .pm-row span { color:var(--ink-2); }
+      #tab-promos .pm-key { display:flex; flex-wrap:wrap; gap:6px; margin:-8px 0 18px; }
+      @media (max-width:860px){ #tab-promos .pm-months, #tab-promos .pm-stats { grid-template-columns:1fr; } }
+    </style>
+    <div class="mini-hero">
+      <h2>Promotions</h2>
+      <p>What marketing has live and coming up, by site. Straight from the marketing team's official calendar, refreshed every night.</p>
+    </div>
+    <div class="pm-bar" id="pm-bar"></div>
+    <div class="pm-stats" id="pm-stats"></div>
+    <div class="section-head"><h2>Live today</h2><div class="hint" id="pm-today"></div></div>
+    <div class="pm-grid" id="pm-live"></div>
+    <div class="section-head"><h2>Coming up</h2><div class="hint">Starting in the next 45 days</div></div>
+    <div class="pm-grid" id="pm-next"></div>
+    <div class="section-head"><h2>Calendar</h2><div class="hint">This month and the next two</div></div>
+    <div class="pm-key" id="pm-key"></div>
+    <div class="pm-months" id="pm-months"></div>
+    <div class="section-head"><h2>Just ended</h2><div class="hint">Finished in the last 14 days</div></div>
+    <div class="pm-grid" id="pm-ended"></div>
+    <p style="font-size:11.5px;color:var(--ink-3);margin-top:12px;" id="pm-src"></p>
+    <script>
+    (function(){
+      var D=null, F={cluster:'', site:''};
+      var COL={'deliveroo':'#0E8F8A','slerp':'#1A1410','seasonal promotions':'#E94E1B','promotion':'#E94E1B','event':'#64748b','e-commerce':'#7C5C2E','red letter days':'#B5470B','campaign':'#2E6F8E','branch specific':'#8A6D3B','b2b':'#2E6F8E'};
+      var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function col(t){ return COL[String(t||'').toLowerCase()]||'#94a3b8'; }
+      function ukToday(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } }
+      function addDays(iso,n){ var d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+      function dm(iso){ return iso.slice(8,10)+'/'+iso.slice(5,7); }
+      function when(i){ return i.start===i.end ? dm(i.start) : dm(i.start)+' to '+dm(i.end)+(i.end.slice(0,4)!==i.start.slice(0,4)?'/'+i.end.slice(2,4):''); }
+      function scope(){ if(F.site) return [F.site]; if(F.cluster) return Object.keys(D.sites).filter(function(c){ return D.sites[c].cluster===F.cluster; }); return null; }
+      function hits(i){ var sc=scope(); if(!sc) return true; if(i.sites==='ALL') return true; return (i.sites||[]).some(function(c){ return sc.indexOf(c)>=0; }); }
+      function sitesTxt(i){
+        if(i.sites==='ALL') return 'All sites';
+        if(!i.sites||!i.sites.length) return esc(i.sites_text||'');
+        var sc=scope();
+        return i.sites.map(function(c){ var n=esc((D.sites[c]||{}).name||c); return (sc&&sc.indexOf(c)>=0)?'<b style="color:var(--ink)">'+n+'</b>':n; }).join(', ');
+      }
+      function card(i,T){
+        var tags='';
+        if(!i.confirmed) tags+='<span class="pm-tag">Dates not confirmed</span>';
+        if(i.start<=T&&i.end>=T&&i.end===T) tags+='<span class="pm-tag end">Ends today</span>';
+        else if(i.start<=T&&i.end>T&&i.end<=addDays(T,7)) tags+='<span class="pm-tag end">Ends '+dm(i.end)+'</span>';
+        else if(i.start===addDays(T,1)) tags+='<span class="pm-tag end">Starts tomorrow</span>';
+        var links='';
+        if(i.memo) links+='<a href="'+esc(i.memo)+'" target="_blank" rel="noopener">Memo</a>';
+        if(i.asana) links+='<a href="'+esc(i.asana)+'" target="_blank" rel="noopener">Asana</a>';
+        return '<div class="pm-card" style="--pc:'+col(i.type)+'"><span class="pm-type">'+esc(i.type)+'</span>'+tags+
+          '<h4>'+esc(i.name)+'</h4><div class="pm-when">'+when(i)+'</div>'+
+          '<div class="pm-sites">'+sitesTxt(i)+'</div>'+
+          (i.details?'<div class="pm-det">'+esc(i.details)+'</div>':'')+
+          (links?'<div class="pm-links" style="margin-top:6px">'+links+'</div>':'')+'</div>';
+      }
+      function fill(id,list,T,empty){ document.getElementById(id).innerHTML = list.length ? list.map(function(i){ return card(i,T); }).join('') : '<div class="pm-empty">'+empty+'</div>'; }
+      function bar(){
+        var cl=[]; Object.keys(D.sites).forEach(function(c){ var k=D.sites[c].cluster; if(k&&cl.indexOf(k)<0) cl.push(k); });
+        var h='<button class="pm-fbtn'+(!F.cluster&&!F.site?' on':'')+'" data-c="">All sites</button>';
+        cl.forEach(function(k){ h+='<button class="pm-fbtn'+(F.cluster===k&&!F.site?' on':'')+'" data-c="'+esc(k)+'">'+esc(k)+'</button>'; });
+        h+='<select class="pm-sel" id="pm-site"><option value="">Pick a site</option>';
+        Object.keys(D.sites).forEach(function(c){ h+='<option value="'+esc(c)+'"'+(F.site===c?' selected':'')+'>'+esc(D.sites[c].name)+'</option>'; });
+        h+='</select>';
+        var b=document.getElementById('pm-bar'); b.innerHTML=h;
+        b.querySelectorAll('.pm-fbtn').forEach(function(x){ x.addEventListener('click',function(){ F.cluster=x.getAttribute('data-c'); F.site=''; draw(); }); });
+        document.getElementById('pm-site').addEventListener('change',function(e){ F.site=e.target.value; F.cluster=''; draw(); });
+      }
+      function draw(){
+        var T=ukToday(), items=D.items.filter(hits);
+        bar();
+        var live=items.filter(function(i){ return i.start<=T&&i.end>=T; }).sort(function(a,b){ return a.end<b.end?-1:a.end>b.end?1:0; });
+        var next=items.filter(function(i){ return i.start>T&&i.start<=addDays(T,45); });
+        var ended=items.filter(function(i){ return i.end<T&&i.end>=addDays(T,-14); }).reverse();
+        var soon=items.filter(function(i){ return i.start>T&&i.start<=addDays(T,14); }).length;
+        var ending=live.filter(function(i){ return i.end<=addDays(T,7); }).length;
+        document.getElementById('pm-stats').innerHTML='<div class="pm-stat"><b>'+live.length+'</b><span>Live today</span></div><div class="pm-stat"><b>'+soon+'</b><span>Starting in the next 14 days</span></div><div class="pm-stat"><b>'+ending+'</b><span>Ending in the next 7 days</span></div>';
+        document.getElementById('pm-today').textContent=dm(T)+'/'+T.slice(0,4);
+        fill('pm-live',live,T,'Nothing live today for this view.');
+        fill('pm-next',next,T,'Nothing in the calendar for the next 45 days.');
+        fill('pm-ended',ended,T,'Nothing finished in the last 14 days.');
+        var y=+T.slice(0,4), m=+T.slice(5,7), mh='', seen={};
+        for(var k=0;k<3;k++){
+          var yy=y+Math.floor((m-1+k)/12), mm=((m-1+k)%12)+1, a=yy+'-'+('0'+mm).slice(-2)+'-01', z=yy+'-'+('0'+mm).slice(-2)+'-31';
+          var rows=items.filter(function(i){ return i.start<=z&&i.end>=a; });
+          mh+='<div class="pm-month"><h3>'+MN[mm-1]+' '+yy+'</h3>'+(rows.length?rows.map(function(i){ seen[i.type]=1; return '<div class="pm-row'+(i.end<T?' past':'')+'" style="--pc:'+col(i.type)+'"><b>'+esc(i.name)+'</b><span>'+when(i)+' &middot; '+sitesTxt(i)+'</span></div>'; }).join(''):'<div class="pm-row"><span>Nothing in the calendar yet</span></div>')+'</div>';
+        }
+        document.getElementById('pm-months').innerHTML=mh;
+        document.getElementById('pm-key').innerHTML=Object.keys(seen).map(function(t){ return '<span class="pm-type" style="--pc:'+col(t)+'">'+esc(t)+'</span>'; }).join('');
+        var warn=(D.grid_ahead>D.events_ahead)?' The calendar grid has more upcoming entries than its Events tab ('+D.grid_ahead+' vs '+D.events_ahead+'): ask marketing to add the missing ones to the Events tab.':'';
+        document.getElementById('pm-src').innerHTML='Source: <a href="https://docs.google.com/spreadsheets/d/'+esc(D.sheet)+'/edit" target="_blank" rel="noopener" style="color:var(--maki-orange)">2026-2027 Maki &amp; Ramen Official Calendar</a> (marketing team) &middot; last pulled '+esc(D.pulled)+' &middot; corporate sites only.'+esc(warn);
+      }
+      function load(){
+        fetch('site_cc/data/promos_group.json?cb='+Date.now()).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+          if(!d||!d.items){ document.getElementById('pm-live').innerHTML='<div class="pm-empty">Promotions feed not available yet.</div>'; return; }
+          D=d; draw();
+          var T=ukToday(), n=d.items.filter(function(i){ return i.start<=T&&i.end>=T; }).length, b=document.getElementById('tb-promos');
+          if(b&&n){ b.textContent=n; b.style.display=''; }
+        }).catch(function(){ document.getElementById('pm-live').innerHTML='<div class="pm-empty">Promotions feed not available yet.</div>'; });
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',load); else load();
+      document.querySelectorAll('.tabbtn[data-tab="promos"]').forEach(function(b){ b.addEventListener('click',function(){ if(D) draw(); else load(); }); });
+    })();
+    </script>
+  </div><!-- /tab-promos -->
+
   <div class="tabpanel" id="tab-actions">
     <div class="mini-hero">
       <h2>Action Tracker</h2>

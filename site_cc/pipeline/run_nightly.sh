@@ -51,6 +51,8 @@ for CODE in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open
     cp "$OUT/build_log.json" "$ROOT/site/$CODE/build_log.json"
   else echo "!! BUILD FAILED for $CODE, last good page left live"; FAILS=$((FAILS+1)); fi
 done
+# Group promotions feed for the AM CC Promotions tab (marketing calendar Events tab, month grid as fallback), 30/11/2026
+step python3 pipeline/build_promos_group.py
 # Site directory: site/index.html links every live site with its last build and late feeds
 step python3 pipeline/build_index.py --root "$ROOT"
 echo "== done, failures: $FAILS"
