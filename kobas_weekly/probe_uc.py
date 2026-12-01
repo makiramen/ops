@@ -10,9 +10,16 @@ k = Kobas()
 if not k.login(): sys.exit(30)
 VID = 5
 res = {}
-r = k.s.get(BASE + '/data/v2/stock/check', params={'limit': 100, 'offset': 0, 'orderBy[log_date]': 'DESC', 'filterBy[venue_id]': VID,
-            'filterBy[log_date][gte]': '2026-11-10', 'filterBy[log_date][lte]': '2026-12-02 23:59:59'}, timeout=180)
-checks = [c for c in r.json() if c.get('venue_id') == VID]
+checks = []; off = 0
+while True:
+    r = k.s.get(BASE + '/data/v2/stock/check', params={'limit': 100, 'offset': off, 'orderBy[log_date]': 'DESC',
+                'filterBy[log_date][gte]': '2026-11-10', 'filterBy[log_date][lte]': '2026-12-02 23:59:59'}, timeout=180)
+    try: j = r.json()
+    except Exception: open(os.path.join(out, 'check_list_error.txt'), 'w').write(f'{r.status_code}\n{r.text[:3000]}'); break
+    checks += j
+    if len(j) < 100: break
+    off += 100
+checks = [c for c in checks if c.get('venue_id') == VID]
 res['checks'] = [{kk: c.get(kk) for kk in ('id', 'name', 'log_date', 'c_date', 'm_date', 'type', 'status', 'total_value', 'user_name', 'modified')} for c in checks]
 res['check_keys'] = sorted(checks[0].keys()) if checks else []
 def const(t, name):
