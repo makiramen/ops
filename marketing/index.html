@@ -2034,24 +2034,9 @@ td.sitecell { white-space: nowrap; }
   // skipped unless mods:true) or a Kobas till discount (disc: pattern on the discount name). Edit here to add one.
   var PROMOS = [
     { id: 'xmas',   name: 'Christmas specials', test: function (n, c) { return /^(apple gyoza|merry maki|confit duck ramen)/i.test(n) || /christmas|xmas|festive/i.test(n + ' ' + c); } },
-    { id: 'winter', name: 'Winter matchas (new)', test: function (n) { return /^(brown sugar cinnamon|caramel miso matcha)/i.test(n); } },
+    { id: 'winter', name: 'New matchas', test: function (n) { return /^(brown sugar cinnamon|caramel miso matcha)/i.test(n); } },
     { id: 'lunch',  name: 'Lunch deals',       disc: /lunch/i },
-    { id: 'trwel',  name: 'TRIFFT welcome offers', disc: /trifft.*welcome|welcome!|welcome reward/i },
-    { id: 'stud',   name: 'Student offers',     disc: /student/i },
-    { id: 'app',    name: 'App rewards',        disc: /\(app\)|app!/i },
-    { id: 'bday',   name: 'Birthday rewards',   disc: /birthday/i },
-    { id: 'trio',   name: 'Trio deals',         disc: /3 for 24|trio/i },
-    { id: 'lunchm', name: 'Lunch menu items',  test: function (n, c) { return /^l(unch)?\s*-/i.test(n) || /lunch/i.test(c); } },
-    { id: 'kids',   name: 'Kids menu',          test: function (n) { return /\bkids?\b/i.test(n); } },
-    { id: 'xoxo',   name: 'XOXO drinks',        test: function (n) { return /xoxo/i.test(n) && !/cocktail/i.test(n); } },
-    { id: 'xoxoc',  name: 'XOXO cocktails',     test: function (n) { return /^(tokyo berry|watermelon yuzu|ginger zen) spritz/i.test(n) || /xoxo.*cocktail/i.test(n); } },
-    { id: 'matcha', name: 'Matcha drinks',      test: function (n, c) { return (/matcha/i.test(n) || /^brown sugar cinnamon/i.test(n)) && !/dessert/i.test(c) && !/yorkshire/i.test(n); } },
-    { id: 'pitch',  name: 'Pitchers',           test: function (n) { return /pitcher/i.test(n); } },
-    { id: 'tubes',  name: 'Sushi tubes',        test: function (n) { return /^pop.?up/i.test(n); } },
-    { id: 'tofoo',  name: 'Tofoo items',        test: function (n) { return /tofoo/i.test(n); } },
-    { id: 'brunch', name: 'Bottomless brunch',  test: function (n, c) { return /bottomless/i.test(n + ' ' + c); } },
-    { id: 'happy',  name: 'Happy hour',         test: function (n, c) { return /happy hour/i.test(c); } },
-    { id: 'wow',    name: 'Wowcher',            test: function (n, c) { return /wowcher/i.test(n + ' ' + c); } }
+    { id: 'stud',   name: 'Student offers',     disc: /student/i }
   ];
   var D = null, ST = { week: null, site: 'all', span: 12, meas: 'q', grp: 'lunch', q: '', open: {} };
   var $ = function (id) { return document.getElementById(id); };
