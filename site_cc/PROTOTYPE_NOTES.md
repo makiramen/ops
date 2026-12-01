@@ -1,4 +1,14 @@
 
+## Deliveroo (Roo) RAG bands re-ruled (01/12/2026, Michael, every site, AM CC and Area Room)
+- Rating: green 4.50 and above, amber 4.40 to 4.49, red below 4.40 (4.3 and below).
+- Open %: green 98.5% and above, amber 95.0% to 98.4%, red below 95% (banded on the 1dp figure shown).
+- Prep: green to 16.50 min, amber 16.51 to 18.50, red above 18.50.
+- Inaccurate orders: green below 3%, amber 3% to 4%, red above 4% (Michael first said 2.5, corrected to 3 the same evening).
+- Rider wait over 5 min %: green below 5%, red 5% and above, no amber.
+- Red Light triggers moved to the red bands ("match all the new bands"): Deliveroo rating below 4.40 (was 4.70), Deliveroo prep above 18.50 (was 15.00). Google rating untouched.
+- Daily Deliveroo cell: red on a rejection, a restaurant cancellation, prep above 18.50 or inaccurate above 4%; amber on prep above 16.50 or inaccurate 3 to 4%. Supersedes the 14/10 "any missing item is a Red Light" rule.
+- Applied in site_cc/src.html (DM, dmB(), rooDayRag(), KPI sheet rows, Red Light table, month tables) and patched into every built site/<CODE>/index.html; index.html (DELIV_METRIC_DEFS, daily panel, rooRag); period_view.js (prep); area_room_build/gate_template.html (DM); pipeline/pull_deliveroo_daily.py (prep_red above 18.5, the sheet's own RED flag at 15 is ignored).
+
 ## Reviews tidy, Marketing = promos in play with full briefs (21/10/2026, Michael, all 19 live sites)
 - Reviews "Service issue or quality issue?" stack: no anonymous "other" slice; one named, clickable segment per issue type (e.g. "50% order accuracy"), the others dim when one is open.
 - Clicking an issue bar (or its sub reason, e.g. Wrong / missing item) shows the full review cards right under it (open, orange edge, up to 25, newest first). rvInline() in src.html.

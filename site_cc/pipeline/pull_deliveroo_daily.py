@@ -8,7 +8,7 @@ Writes two things:
 
 Row layout per day: [orders, prep_mins, aod_mins, missing_items_pct, cancel_rest_err, cancel_rest_err_pct, rejections, prep_red, rider_wait_gt5_pct, open_hours_pct, busy_mode_pct]
   The last three are the figures in that day's drop (the Apps Script stores RWT, open hours and busy mode on the drop's day from 07/10/2026).
-  prep_red = 1 when the sheet says RED (prep above 15.00 min, the Red Light rule), 0 for GREEN, null when there is no prep figure.
+  prep_red = 1 when prep is above 18.50 min (the Red Light rule from 01/12/2026), 0 otherwise, null when there is no prep figure.
   Missing figures are null (Deliveroo reports rejections by neighbourhood, so a site without a mapped hood has null, not 0).
 Week rows (w/c Monday): [rider_wait_gt5_pct, open_hours_pct, busy_mode_pct], from the same summary rows (weekly grain on the sheet).
 'to' = newest day with a prep figure for the site (or on the estate). Freshness in build.py: max 2 days.
@@ -43,7 +43,7 @@ for r in rows[1:]:
     d=str(r[ix['date']]).strip()[:10];code=str(r[ix['site_code']]).strip()
     if len(d)!=10 or not code or d<lo or d>=today.isoformat():continue
     prep=num(r[ix['prep_mins']]);flag=str(r[ix['prep_red']]).strip().upper()
-    red=None if prep is None else (1 if flag=='RED' or (flag=='' and prep>15) else 0)
+    red=None if prep is None else (1 if prep>18.5 else 0)   # 01/12/2026 (Michael): prep red above 18.50; the sheet's own RED flag (above 15) is no longer used
     row=[num(r[ix['orders_delivered']]),prep,num(r[ix['aod_mins']]),num(r[ix['missing_items_pct']]),num(r[ix['cancel_rest_err']]),num(r[ix['cancel_rest_err_pct']]),num(r[ix['rejections']]),red]
     if row[0] is not None:row[0]=int(row[0])
     if row[4] is not None:row[4]=int(row[4])
@@ -86,4 +86,4 @@ if A.estate:
     to=max([d for d,v in byday.items() if any(r[1] is not None for r in v.values())] or [None])
     os.makedirs(os.path.dirname(os.path.abspath(A.estate)),exist_ok=True)
     write(A.estate,{'src':src,'pulled':pulled,'to':to,'d':byday,'w':{wc:dict(sorted(v.items())) for wc,v in byweek.items()},
-          'k':['orders','prep','aod','missing_pct','cancel','cancel_pct','rejections','prep_red','rider_wait_pct','open_pct','busy_pct'],'wk':['rider_wait_pct','open_pct','busy_pct'],'prep_red_above':15},'deliveroo daily estate')
+          'k':['orders','prep','aod','missing_pct','cancel','cancel_pct','rejections','prep_red','rider_wait_pct','open_pct','busy_pct'],'wk':['rider_wait_pct','open_pct','busy_pct'],'prep_red_above':18.5},'deliveroo daily estate')

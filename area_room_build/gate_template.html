@@ -401,8 +401,8 @@ function rComp(v){return v==null?null:(v>=95?"g":(v>=90?"a":"r"))}
 function rClean(v){return v==null?null:(v>=3?"g":"r")}
 function rEff(v){return v==null?null:(v>=90?"g":(v>=85?"a":"r"))}
 /* Deliveroo weekly: the AM CC canonical 5 metric bands. Rider wait blank = 0. RED if any red, GREEN if all green, else AMBER */
-var DM=[["d_rating","Rating",4.7,4.0,true,2,""],["d_open","Open",98,95,true,1,"%"],["d_prep","Prep",15,18,false,1," min"],["d_inacc","Inaccurate",2,3,false,1,"%"],["d_rider","Rider wait",2,4,false,1,"%"]];
-function band(v,g,a,up){if(v==null)return "m";return up?(v>=g?"g":(v>=a?"a":"r")):(v<=g?"g":(v<=a?"a":"r"))}
+var DM=[["d_rating","Rating",4.5,4.4,true,2,""],["d_open","Open",98.5,95,true,1,"%"],["d_prep","Prep",16.5,18.5,false,1," min"],["d_inacc","Inaccurate",2.999,4,false,1,"%"],["d_rider","Rider wait",4.999,4.999,false,1,"%"]];
+function band(v,g,a,up){if(v==null)return "m";if(up&&g>50)v=Math.round(v*10)/10;return up?(v>=g?"g":(v>=a?"a":"r")):(v<=g?"g":(v<=a?"a":"r"))}
 function drooVal(w,f){if(!w)return null;var v=w[f];if(f==="d_rider"&&v==null&&(w.d_open!=null||w.d_prep!=null))return 0;return v==null?null:v}
 function drooRoll(w){if(!w)return null;var b=DM.map(function(m){return band(drooVal(w,m[0]),m[2],m[3],m[4])});if(b.every(function(x){return x==="m"}))return null;if(b.indexOf("r")>=0)return "r";if(b.every(function(x){return x==="g"}))return "g";return "a"}
 function rcell(v,r,txt){return '<td class="c'+(v==null?' rm':(r?' r'+r:''))+'">'+(v==null?'<span class="na">n/a</span>':txt)+'</td>'}
@@ -560,7 +560,7 @@ function renderDeliv(){
     h+='<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Weekly Deliveroo RAG</h2><select id="dweek" class="wkpick">'+opts+'</select><span style="margin-left:auto">'+cntHtml(cnt(all))+'</span></div>'+
       '<div class="sub" style="margin-top:6px">RED if any metric is red, GREEN if all five are green, otherwise AMBER. Rider wait blank means 0. Busy mode is shown, not scored.</div>'+
       '<div class="tblwrap"><table class="t"><tr><th>Site</th><th class="c">Rating</th><th class="c">Open %</th><th class="c">Prep</th><th class="c">Inaccurate %</th><th class="c">Rider wait %</th><th class="c">Busy mode %</th><th class="c">Overall</th></tr>'+rows+'</table></div>'+
-      '<div class="legend"><span>Bands: rating 4.70 / 4.00 · open 98 / 95 · prep 15 / 18 min · inaccurate 2 / 3% · rider wait 2 / 4% · busy mode 0 green, up to 10% amber</span></div></div>';
+      '<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span></div></div>';
   }
   /* weekly trend across the plan */
   var ncol=2+D.periods.length+(SHOW_RUNIN?runinWeeks().length:0);
@@ -663,7 +663,7 @@ function drooDaily(codes,showCard){
   }
   var body=codes.map(panel).join('');
   if(!showCard)return body;
-  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the AM Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.70 / 4.00 · open 98 / 95 · prep 15 / 18 min · inaccurate 2 / 3% · rider wait 2 / 4% · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
+  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the AM Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
 }
 
 function renderClean(){

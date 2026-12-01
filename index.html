@@ -4997,14 +4997,18 @@ function renderRoadmap(){
 // Canonical 5-metric thresholds. null => 'missing' (NOT red; but blocks GREEN).
 const DELIV_METRIC_DEFS = [
   // [jsonField, shortLabel, greenTh, amberTh, higherBetter]
-  ['rating',              'rating', 4.7, 4.0, true ],
-  ['open_hours_pct',      'open',   98,  95,  true ],
-  ['avg_prep_min',        'prep',   15,  18,  false],
-  ['inaccuracy_pct',      'inacc',  2,   3,   false],
-  ['rider_wait_5min_pct', 'rider',  2,   4,   false],
+  // 01/12/2026 (Michael): bands re-ruled. Rating green 4.50+, amber 4.40 to 4.49, red below. Open green 98.5%+, amber 95.0 to 98.4, red below 95.
+  // Prep green to 16.50, amber to 18.50, red above. Inaccurate green below 3%, amber 3 to 4%, red above 4%. Rider wait green below 5%, red 5% and above.
+  // 'Below' is written as a threshold a hair under the line (2.999, 4.999) so the shared <= comparison in _delivBand still applies.
+  ['rating',              'rating', 4.5, 4.4, true ],
+  ['open_hours_pct',      'open',   98.5, 95, true ],
+  ['avg_prep_min',        'prep',   16.5, 18.5, false],
+  ['inaccuracy_pct',      'inacc',  2.999, 4, false],
+  ['rider_wait_5min_pct', 'rider',  4.999, 4.999, false],
 ];
 function _delivBand(v, g, a, higherBetter){
   if (v == null) return 'missing';
+  if (higherBetter && g > 50) v = Math.round(v * 10) / 10;   // open %: band on the figure as shown (1dp)
   if (higherBetter) return v >= g ? 'green' : (v >= a ? 'amber' : 'red');
   return v <= g ? 'green' : (v <= a ? 'amber' : 'red');
 }
@@ -5158,7 +5162,7 @@ function _delivPaintRows(host, rows, wkLabel, fallbackNote, opts){
   host.innerHTML = (fallbackNote || '') + banner + body + `
     <div style="font-size:12px; color:var(--ink-soft,#555); padding:0 2px;">
       <strong>${corpCounts.red} red · ${corpCounts.amber} amber · ${corpCounts.green} green</strong> across ${nCorp} corporate sites on Deliveroo this week.
-      Thresholds — rating ≥4.7/≥4.0 · open-hrs ≥98/≥95 · prep ≤15/≤18 · inaccuracy ≤2/≤3 · rider-wait ≤2/≤4. RED if any metric red; GREEN if all five green; a missing metric ⇒ AMBER.
+      Thresholds: rating green 4.5+, amber 4.4, red 4.3 and below · open green 98.5%+, amber 95 to 98.4%, red below 95% · prep green to 16.5, amber to 18.5, red above · inaccuracy green below 3%, amber 3 to 4%, red above 4% · rider wait green below 5%, red 5% and above. RED if any metric red; GREEN if all five green; a missing metric ⇒ AMBER.
       <div style="margin-top:7px; padding-top:7px; border-top:1px dotted var(--line,#e3e3e3); color:var(--ink-soft,#777);">
         <strong>Note — these are our bands, not Deliveroo's.</strong> Deliveroo's own RAG key (the &ldquo;Deliveroo RAG&rdquo; sheet) is harsher on rating (red at ≤4.50, not below 4.0) and on open hours (green needs ≥99), and far softer on rider wait (green under 5%, red above 10%). Sites can therefore show a different colour here than in that sheet — for w/c 27/07 that was M3, M8, M12 and M17 (amber here, red there) and M6 (red here, amber there). A colour clash is a difference of key, not a data fault. Ours are the canonical AM bands, locked 23/06.
       </div>
@@ -6043,15 +6047,15 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     ${(useA && agg.target != null) ? tile('Delivery target', num(agg.target, 0, '£'), null, (agg.sales != null ? `<span style="color:${agg.sales >= agg.target ? 'var(--green)' : 'var(--red)'}; font-size:10px; font-weight:700;">${agg.sales >= agg.target ? '▲' : '▼'} ${Math.abs((agg.sales / agg.target - 1) * 100).toFixed(1)}% vs target</span>` : '')) : ''}
     ${tile(useA ? 'Orders (dailies)' : 'Orders' + (d.orders_estimated ? ' (est.)' : ''), ordHtml, null, ordWow)}
     ${tile('AOV', num(d.aov, 2, '£'), null, dlt('aov', 'up-is-good', '', 2))}
-    ${tile('Rating (tgt ≥4.7)', num(d.rating, 1, '', '★'), band('rating', d.rating), dlt('rating', 'up-is-good', '', 1))}
-    ${tile('Open hours % (tgt ≥98)', num(d.open_hours_pct, 1, '', '%'), band('open_hours_pct', d.open_hours_pct), dlt('open_hours_pct', 'up-is-good', 'pp', 1))}
-    ${tile('Avg prep (tgt ≤15 min)', num(d.avg_prep_min, 1, '', ' min'), band('avg_prep_min', d.avg_prep_min), dlt('avg_prep_min', 'down-is-good', ' min', 1))}
-    ${tile('Inaccuracy % (tgt ≤2)', num(d.inaccuracy_pct, 1, '', '%'), band('inaccuracy_pct', d.inaccuracy_pct), dlt('inaccuracy_pct', 'down-is-good', 'pp', 1))}
-    ${tile('Rider wait >5 min % (tgt ≤2)', num(d.rider_wait_5min_pct, 1, '', '%'), band('rider_wait_5min_pct', d.rider_wait_5min_pct), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
+    ${tile('Rating (tgt ≥4.5)', num(d.rating, 1, '', '★'), band('rating', d.rating), dlt('rating', 'up-is-good', '', 1))}
+    ${tile('Open hours % (tgt ≥98.5)', num(d.open_hours_pct, 1, '', '%'), band('open_hours_pct', d.open_hours_pct), dlt('open_hours_pct', 'up-is-good', 'pp', 1))}
+    ${tile('Avg prep (tgt ≤16.5 min)', num(d.avg_prep_min, 1, '', ' min'), band('avg_prep_min', d.avg_prep_min), dlt('avg_prep_min', 'down-is-good', ' min', 1))}
+    ${tile('Inaccuracy % (tgt <3)', num(d.inaccuracy_pct, 1, '', '%'), band('inaccuracy_pct', d.inaccuracy_pct), dlt('inaccuracy_pct', 'down-is-good', 'pp', 1))}
+    ${tile('Rider wait >5 min % (tgt <5)', num(d.rider_wait_5min_pct, 1, '', '%'), band('rider_wait_5min_pct', d.rider_wait_5min_pct), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
     ${tile('Busy mode %', num(d.busy_mode_pct, 1, '', '%'), busyBand(d.busy_mode_pct), dlt('busy_mode_pct', 'down-is-good', 'pp', 1))}
     ${tile('Rejections %', num(d.rejection_pct, 1, '', '%'), rejBand(d.rejection_pct), dlt('rejection_pct', 'down-is-good', 'pp', 1))}
   </div>
-  <div style="font-size:10px; color:var(--ink-3); margin:-8px 0 14px;">Thresholds as the Deliveroo RAG tab: rating ≥4.7/≥4.0, open hours ≥98/≥95 (99%+ shown as 100), prep ≤15/≤18, inaccuracy ≤2/≤3, rider wait ≤2/≤4. WoW: ${prevWk ? 'vs w/c ' + esc(prevWk.monday) : 'previous week not available'}.</div>`;
+  <div style="font-size:10px; color:var(--ink-3); margin:-8px 0 14px;">Thresholds as the Deliveroo RAG tab: rating 4.5+ green, 4.4 amber; open hours 98.5%+ green, 95%+ amber (99%+ shown as 100); prep to 16.5 green, to 18.5 amber; inaccuracy below 3% green, to 4% amber; rider wait below 5% green, otherwise red. WoW: ${prevWk ? 'vs w/c ' + esc(prevWk.monday) : 'previous week not available'}.</div>`;
 
   // Last 7 days from deliveroo_daily.json
   const thS = 'font-size:10px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; font-weight:600; text-align:right; padding:4px 6px; border-bottom:1px solid var(--line);';
@@ -6064,7 +6068,7 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     const k = daily.k || ['orders','prep','aod','missing_pct','cancel','cancel_pct','rejections','prep_red'];
     const ix = (name) => k.indexOf(name);
     const iO = ix('orders'), iP = ix('prep'), iA = ix('aod'), iM = ix('missing_pct'), iC = ix('cancel'), iR = ix('rejections'), iPR = ix('prep_red');
-    const prepRed = daily.prep_red_above != null ? daily.prep_red_above : 15;
+    const prepRed = 18.5, prepAmber = 16.5;   // 01/12/2026 (Michael): prep green to 16.50, amber to 18.50, red above
     let tot = { orders:0, cancel:0, rej:0, prepW:0, prepN:0, aodW:0, aodN:0, missW:0, missN:0, days:0 };
     let rows = '';
     for (let i = 0; i < 7; i++) {
@@ -6074,12 +6078,12 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
       if (!q) { rows += `<tr>${dayLab}<td style="${tdS}" colspan="6">${na}</td></tr>`; continue; }
       const g = (i2) => (i2 >= 0 && q[i2] != null) ? q[i2] : null;
       const o = g(iO), p = g(iP), a = g(iA), m = g(iM), c = g(iC), r = g(iR), pr = g(iPR);
-      const prepCol = p == null ? 'var(--ink-3)' : ((pr === 1 || p > prepRed) ? 'var(--red)' : 'var(--green)');
+      const prepCol = p == null ? 'var(--ink-3)' : (p > prepRed ? 'var(--red)' : p > prepAmber ? 'var(--amber)' : 'var(--green)');
       rows += `<tr>${dayLab}
         <td style="${tdS}">${o == null ? na : o}</td>
         <td style="${tdS} color:${prepCol}; font-weight:700;">${p == null ? na : Number(p).toFixed(1)}</td>
         <td style="${tdS}">${a == null ? na : Number(a).toFixed(1)}</td>
-        <td style="${tdS} ${m ? 'color:var(--red);' : ''}">${m == null ? na : Number(m).toFixed(1) + '%'}</td>
+        <td style="${tdS} ${m > 4 ? 'color:var(--red);' : m >= 3 ? 'color:var(--amber);' : ''}">${m == null ? na : Number(m).toFixed(1) + '%'}</td>
         <td style="${tdS} ${c ? 'color:var(--red); font-weight:700;' : ''}">${c == null ? na : c}</td>
         <td style="${tdS} ${r ? 'color:var(--red); font-weight:700;' : ''}">${r == null ? na : r}</td></tr>`;
       if (o != null) { tot.days++; tot.orders += o; }
@@ -6101,7 +6105,7 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     h += `<div style="overflow-x:auto; margin-bottom:6px;"><table style="width:100%; border-collapse:collapse;">
       <thead><tr><th style="${thS} text-align:left;">Day</th><th style="${thS}">Orders</th><th style="${thS}">Prep min</th><th style="${thS}">Order duration</th><th style="${thS}">Missing %</th><th style="${thS}">Cancellations</th><th style="${thS}">Rejections</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-      <div style="font-size:10px; color:var(--ink-3); margin-bottom:14px;">Prep red above ${prepRed} min (Red Light rule). Totals: prep, order duration and missing % are order-weighted averages. Feed to ${esc(daily.to || '?')}, pulled ${esc(daily.pulled || '?')}.</div>`;
+      <div style="font-size:10px; color:var(--ink-3); margin-bottom:14px;">Prep green to ${prepAmber} min, amber to ${prepRed}, red above (Red Light rule). Missing items amber from 3%, red above 4%. Totals: prep, order duration and missing % are order-weighted averages. Feed to ${esc(daily.to || '?')}, pulled ${esc(daily.pulled || '?')}.</div>`;
   }
 
   // Reviews
@@ -6643,11 +6647,11 @@ const MEETING_RISK = {
       .then(function (j) { ROO = (j && j.d) ? j : null; return ROO; })
       .catch(function () { ROO = null; return null; });
   }
-  // Binary Red Light for Deliveroo ops, no amber: prep above 15.00 min (the Red Light rule), or any issue that day:
-  // missing items, restaurant error cancellation or rejection (Michael 14/10/2026, same rule as the Site CC Daily tab). 'm' = no figures.
+  // Red Light for Deliveroo ops (Michael 01/12/2026, same rule as the Site CC Daily tab): prep above 18.50 min, missing items above 4%,
+  // or any restaurant error cancellation or rejection that day. Prep 16.51 to 18.50 or missing items 3 to 4% is amber. 'm' = no figures.
   function rooRag(q) {
     if (!q || q[1] == null) return 'm';
-    return (q[7] === 1 || q[3] > 0 || q[4] > 0 || q[6] > 0) ? 'r' : 'g';
+    return (q[1] > 18.5 || q[3] > 4 || q[4] > 0 || q[6] > 0) ? 'r' : (q[1] > 16.5 || q[3] >= 3) ? 'a' : 'g';
   }
   function rooIss(q) {
     var iss = [];
@@ -6663,7 +6667,7 @@ const MEETING_RISK = {
     var tip = 'Deliveroo ' + date + ': ' + (q[0] == null ? '' : q[0] + ' orders, ') + (q[1] == null ? '' : 'prep ' + q[1].toFixed(1) + ' min, ')
       + (q[2] == null ? '' : 'order duration ' + q[2].toFixed(1) + ' min') + (iss.length ? '; ' + iss.join(', ') : '; no missing items, cancellations or rejections') + '. Click for the last 7 days.';
     return '<button type="button" class="dly-rv' + (red ? ' roo-red' : '') + '" data-roo="' + esc(code) + '" aria-expanded="false" title="' + esc(tip) + '">'
-      + '<span class="rv-star ' + (q[1] == null ? 'dly-m' : (q[7] === 1 ? 'dly-r' : 'dly-g')) + '">' + (q[1] == null ? '\u2014' : q[1].toFixed(1) + ' min') + '</span>'
+      + '<span class="rv-star ' + (q[1] == null ? 'dly-m' : (q[1] > 18.5 ? 'dly-r' : q[1] > 16.5 ? 'dly-a' : 'dly-g')) + '">' + (q[1] == null ? '\u2014' : q[1].toFixed(1) + ' min') + '</span>'
       + '<span class="rv-n">' + (q[0] == null ? '\u00b7' : q[0]) + ' orders</span>'
       + (red ? '<span class="rv-neg">\u25cf Red Light</span>' : '')
       + (iss.length ? '<span class="rv-n">' + esc(iss.join(' \u00b7 ')) + '</span>' : '') + '</button>';
@@ -7229,7 +7233,7 @@ const MEETING_RISK = {
       + 'FOH and BOH are actual completed shifts, shown in £ and as a share of the final total labour cost. '
       + 'Wage % is total labour ÷ sales. Grouped by region, then sales highest first. '
       + 'Source: Auto Cash Up workbook, <b>Raw Data 2</b>. Refreshed daily at 12:15 Dubai.'
-      + (ROO ? '<br><b>Deliveroo</b> is the day\'s orders delivered, estimated prep time (red above 15.00 min, the Red Light rule) and any missing items %, restaurant error cancellations or rejections, from the Deliveroo Daily Master sheet (Deliveroo\'s morning CSV drops, ingested hourly), latest day ' + shortDate(ROO.to) + '. Red Light when prep is above 15.00 min or there is any issue (missing items, restaurant error cancellation or rejection). Click a cell for the last 7 days and the weekly figures. A dot means no Deliveroo row for that site and day.' : '')
+      + (ROO ? '<br><b>Deliveroo</b> is the day\'s orders delivered, estimated prep time (green to 16.50 min, amber to 18.50, red above, the Red Light rule) and any missing items %, restaurant error cancellations or rejections, from the Deliveroo Daily Master sheet (Deliveroo\'s morning CSV drops, ingested hourly), latest day ' + shortDate(ROO.to) + '. Red Light when prep is above 15.00 min or there is any issue (missing items, restaurant error cancellation or rejection). Click a cell for the last 7 days and the weekly figures. A dot means no Deliveroo row for that site and day.' : '')
       + (rv
         ? '<br><b>Google reviews</b> lead on the rolling <b>7 days</b> to ' + shortDate(rv.window_to)
           + ' \u2014 about 65 reviews a day arrive across 19 sites, too few to judge a site on one day. '

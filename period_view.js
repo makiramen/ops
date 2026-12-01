@@ -127,7 +127,7 @@
     if (metric === 'food')   return (typeof foodRag === 'function') ? foodRag(v) : (v <= 25 ? 'green' : v <= 28 ? 'amber' : 'red');
     if (metric === 'score')  return v >= 95 ? 'green' : v >= 80 ? 'amber' : 'red';
     if (metric === 'rating') return v >= 4.7 ? 'green' : v >= 4.5 ? 'amber' : 'red';
-    if (metric === 'prep')   return v <= 15 ? 'green' : v <= 18 ? 'amber' : 'red';
+    if (metric === 'prep')   return v <= 16.5 ? 'green' : v <= 18.5 ? 'amber' : 'red';   // 01/12/2026 (Michael)
     return '';
   }
   function tint(metric, v, ctx){ var b = band(metric, v, ctx); return b ? 'pv-tint-' + b : ''; }
