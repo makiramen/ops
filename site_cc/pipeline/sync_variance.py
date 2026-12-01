@@ -5,11 +5,12 @@ it working, show the correct ones not blanks").
 Why: the weekly build freezes food / drinks variance on the day it runs. Kobas re-cuts the figure every night as counts are keyed,
 and the Stocktake Variance sheet (Lincoln / Matt) is filled through the week, but nothing carried either into data/<SITE>_wc_*.json.
 
-Rule per site, per figure (food, drinks):
-  1. Kobas (data/kobas/wc_<wk>.json stock_variance) when it reads within 50% and within 10 points of the keyed sheet (or the sheet is blank).
-  2. Otherwise the Stocktake Variance sheet figure (a category Kobas did not count reads as a wild swing there; the sheet is the keyed figure).
+Rule per site, per figure (food, drinks), changed 01/12/2026 (Michael: "use the correct figure all the time and across all the
+sites ... make sure they both match"):
+  1. The Stocktake Variance sheet figure when it is keyed (it is keyed off the Kobas Stock Usage Comparison screen), for every week in the window.
+  2. Otherwise Kobas's own Usage Variance % = (actual - theory usage) / actual usage, within 50% (blanks on older weeks, any figure on the latest).
   3. Otherwise the stored figure stays. A number is never replaced by a blank.
-The latest built week takes updates to figures already shown; older weeks only have blanks filled (history is not rewritten).
+Where the sheet and the Kobas pull differ by more than 1 point the pair is written to site_cc/data/variance_mismatch.json and printed.
 The efficiency score is recomputed with the builder's own function whenever food variance changes. Franchise sites are skipped.
 
 Usage: python3 pipeline/sync_variance.py --root <ops repo root> [--weeks 3] [--dry]"""
@@ -56,20 +57,22 @@ def g(o,*p):
         if not isinstance(o,dict):return None
         o=o.get(k)
     return o
+def kobas_pct(K,code,lt):
+    """Kobas's own Usage Variance %: (actual - theory usage) / actual usage, from the stored Stock Usage Comparison (any build vintage)."""
+    u=g(K,'sites',code,'usage_comparison',lt);a,t=num(g(u,'actual_usage_gbp')),num(g(u,'theory_usage_gbp'))
+    return round((a-t)/a*100,2) if a and t is not None else None
 def pick(stored,kob,sh,latest):
-    cand=None
-    if kob is not None and abs(kob)<=50 and (sh is None or abs(kob-sh)<=10):cand=kob
-    elif sh is not None and abs(sh)<=50:
-        cand=stored if (stored is not None and abs(stored-sh)<=0.5) else sh
-    if cand is None:return stored
-    if stored is not None and not latest:return stored
-    return cand
+    if sh is not None and abs(sh)<=50:return sh                       # the keyed figure, every week in the window
+    if kob is not None and abs(kob)<=50 and (stored is None or latest):return kob
+    return stored
+MISMATCH=[];WK=''
 def apply(site,code,K,S,latest):
     """Update one site block in place. Returns a list of change strings."""
-    if site.get('franchise') or not isinstance(site.get('stock_take'),dict):return []
+    if site.get('franchise') or code=='MakiNori' or not isinstance(site.get('stock_take'),dict):return []   # Maki Nori closed for good (26/11/2026)
     st=site['stock_take'];ch=[]
     for key,kk in (('food','food_pct'),('drinks','drinks_pct')):
-        old=g(st,key,'variance_pct');new=pick(old,g(K,'sites',code,'stock_variance',kk),g(S,key,code),latest)
+        old=g(st,key,'variance_pct');kob=kobas_pct(K,code,'food' if key=='food' else 'wet');sh=g(S,key,code);new=pick(old,kob,sh,latest)
+        if sh is not None and kob is not None and abs(kob-sh)>1:MISMATCH.append(f'{WK} {code} {key}: sheet {sh} vs Kobas {kob}')
         if new!=old:
             st[key]={'variance_pct':new,'target':'±5%','within_band':abs(new)<=5};ch.append(f'{code} {key} {old} -> {new}')
     if not ch:return []
@@ -90,7 +93,7 @@ if not weeks:raise SystemExit('[sync_variance] no weekly files')
 SH=read_sheet();total=0
 for wk in weeks:
     kp=os.path.join(DATA,'kobas',f'wc_{wk}.json');K=json.load(open(kp)) if os.path.exists(kp) else {}
-    S=SH.get(wk,{});latest=(wk==weeks[-1])
+    S=SH.get(wk,{});latest=(wk==weeks[-1]);WK=wk
     for f in sorted(glob.glob(os.path.join(DATA,f'*_wc_{wk}.json'))):
         if os.path.basename(f).startswith('manifest_'):continue
         raw=open(f,encoding='utf-8').read();doc=json.loads(raw)
@@ -104,4 +107,7 @@ for wk in weeks:
             total+=1
             if not os.path.basename(f).startswith('all_sites'):print(f'[sync_variance] w/c {wk}:',*ch,sep=' | ')
             if not a.dry:open(f,'w',encoding='utf-8',newline='').write(json.dumps(doc,ensure_ascii=asc,indent=2)+('\n' if nl else ''))
+seen=sorted(set(MISMATCH))
+if SH and not a.dry:json.dump({'weeks':weeks,'mismatch':seen},open(os.path.join(a.root,'site_cc','data','variance_mismatch.json'),'w'),indent=1)
+for m in seen:print('[sync_variance] MISMATCH',m)
 print(f'[sync_variance] weeks {weeks}, sheet {"read" if SH else "not read"}, files changed: {total}{" (dry run)" if a.dry else ""}')
