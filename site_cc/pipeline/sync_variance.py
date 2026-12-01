@@ -60,6 +60,7 @@ def g(o,*p):
 def kobas_pct(K,code,lt):
     """Kobas's own Usage Variance %: (actual - theory usage) / actual usage, from the stored Stock Usage Comparison (any build vintage)."""
     u=g(K,'sites',code,'usage_comparison',lt);a,t=num(g(u,'actual_usage_gbp')),num(g(u,'theory_usage_gbp'))
+    if g(u,'source')=='kobas lead type summary' and num(g(u,'variance_pct')) is not None:return num(g(u,'variance_pct'))   # Kobas's own line
     return round((a-t)/a*100,2) if a and t is not None else None
 def pick(stored,kob,sh,latest):
     if sh is not None and abs(sh)<=50:return sh                       # the keyed figure, every week in the window

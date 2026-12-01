@@ -210,6 +210,18 @@ def usage(site, mon):
                                       'variance_gbp': r2(a['variance']), 'cost_pct': pct(a['actual'], a['net_rev']), 'theory_cost_pct': pct(a['theory'], a['net_rev']),
                                       'variance_pct': pct(a['actual'] - a['theory'], a['actual']),   # Kobas's own Usage Variance % (of actual usage), the figure keyed in the Stocktake Variance sheet (01/12/2026)
                                       'waste_gbp': r2(a['waste']), 'comp_gbp': r2(a['comp']), 'director_gbp': r2(a['director'])}
+    # 01/12/2026: where the stock take closes on one day, take Kobas's own Lead Type Summary line (the screen figure the team keys
+    # into the Stocktake Variance sheet) instead of rebuilding it from categories: the rebuild dropped no-revenue food categories
+    # Kobas counts (M3 w/c 23/11) and used a different % basis.
+    if len(good) == 1 and isinstance(good[0].get('lead'), dict):
+        for lt in ('food', 'wet'):
+            L = good[0]['lead'].get(lt)
+            if not L or not L.get('actual_usage'): continue
+            cur = res.get(lt) or {}
+            res[lt] = dict(cur, attributed_net_rev=r2(L.get('net_rev')), actual_usage_gbp=r2(L['actual_usage']), theory_usage_gbp=r2(L.get('theory_usage')),
+                           variance_gbp=r2(L.get('usage_variance')), cost_pct=pct(L['actual_usage'], L.get('net_rev')),
+                           theory_cost_pct=pct(L.get('theory_usage'), L.get('net_rev')),
+                           variance_pct=None if L.get('usage_variance_perc') is None else round(L['usage_variance_perc'], 2), source='kobas lead type summary')
     return res
 
 # ---------------- purchases (Mona Lisa food cost basis): supplier deliveries delivered in the week, order totals ----------------
