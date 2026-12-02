@@ -1,0 +1,94 @@
+"""SPH tab feed for the AM Control Centre (02/12/2026, Michael): data/sph/sph.json.
+
+Reads only files already in the repo, no network:
+  data/all_sites_wc_*.json         closed weeks: SPH (covers weighted avg spend) and covers per site
+  data/kobas/wc_<this Monday>.json the week in progress, day by day (sit in gross / covers, the same SPH basis)
+  data/upsell/days/*.json          upsell units, ramen bills and server initials per finished day (site_cc/live/archive_upsell.py)
+  site_cc/sites.json               site names and clusters
+
+Rulings (Michael, 02/12/2026): SPH target is 23.50 now (OKR), then 25, then 30. Sites run week on week, month on month and
+over the last 13 weeks. A week belongs to the month its Monday falls in (same rule as the period view). Corporate sites only.
+Usage: build_sph.py --root OPS_ROOT
+"""
+import argparse, datetime, glob, json, os, re
+
+TARGET = {'now': 23.5, 'ladder': [23.5, 25.0, 30.0]}
+KEEP_WEEKS = 26          # 13 shown, the rest so month on month always has two full months
+UPS_WEEKS = 27         # last 13 + previous 13 + the week in progress
+UK = ('still', 'spark', 'eda', 'kim')
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); A = ap.parse_args(); R = A.root
+    SJ = json.load(open(os.path.join(R, 'site_cc', 'sites.json')))
+    meta = {c: v for c, v in SJ['sites'].items() if not v.get('franchise')}
+    files = sorted(glob.glob(os.path.join(R, 'data', 'all_sites_wc_*.json')))[-KEEP_WEEKS:]
+    weeks = [re.search(r'(\d{4}-\d{2}-\d{2})', os.path.basename(f)).group(1) for f in files]
+    sph = {}; cov = {}; info = {}
+    for wc, f in zip(weeks, files):
+        for c, s in (json.load(open(f)).get('sites') or {}).items():
+            if not isinstance(s, dict) or s.get('franchise') or c not in meta: continue
+            k = s.get('kpis') or {}; v = (k.get('sph') or {}).get('actual'); n = (k.get('covers') or {}).get('actual')
+            if isinstance(v, (int, float)) and v > 0 and isinstance(n, (int, float)) and n > 0:
+                sph.setdefault(c, {})[wc] = round(float(v), 2); cov.setdefault(c, {})[wc] = int(n)
+            info[c] = {'cluster': s.get('cluster') or meta[c].get('cluster')}
+    # week in progress from the nightly Kobas pull
+    wtd = None
+    kf = sorted(glob.glob(os.path.join(R, 'data', 'kobas', 'wc_*.json')))
+    if kf:
+        K = json.load(open(kf[-1])); wc = K.get('week_commencing')
+        if wc and (not weeks or wc > weeks[-1]):
+            S = {}; last = None
+            for c, s in (K.get('sites') or {}).items():
+                if c not in meta: continue
+                g = n = 0.0; dn = 0
+                for day, d in (s.get('days') or {}).items():
+                    if d and d.get('covers') and d.get('sit_in_gross'):
+                        g += d['sit_in_gross']; n += d['covers']; dn += 1; last = max(last or day, day)
+                if n: S[c] = {'sph': round(g / n, 2), 'cov': int(n), 'days': dn}
+            if S: wtd = {'wc': wc, 'through': last, 'sites': S}
+    # upsell days
+    days = {}
+    for f in sorted(glob.glob(os.path.join(R, 'data', 'upsell', 'days', '*.json'))):
+        try: d = json.load(open(f)); days[d['day']] = d.get('sites') or {}
+        except Exception: continue
+    def monday(iso):
+        x = datetime.date.fromisoformat(iso); return (x - datetime.timedelta(x.weekday())).isoformat()
+    uw = {}; srv = {}
+    for day, S in days.items():
+        wc = monday(day)
+        for c, v in S.items():
+            if c not in meta: continue
+            a = uw.setdefault(wc, {}).setdefault(c, {'c': 0, 'u': [0, 0, 0, 0], 'b': 0, 'su': 0, 't': 0, 'rb': 0, 'bb': 0, 'd': 0})
+            a['c'] += v.get('c') or 0; a['b'] += v.get('b', 0); a['su'] += v.get('su', 0); a['t'] += v.get('t', 0); a['rb'] += v.get('rb', 0); a['bb'] += v.get('bb', 0); a['d'] += 1
+            for i in range(4): a['u'][i] += v['u'][i]
+            P = srv.setdefault(wc, {}).setdefault(c, {})
+            for r in v.get('srv') or []:
+                p = P.setdefault(r[0], [0] * 9)
+                for i in range(9): p[i] += r[1 + i]
+    uweeks = sorted(uw)[-UPS_WEEKS:]
+    last_days = sorted(days)[-14:]
+    # a site is listed while it trades: a figure in the last closed week or in the week in progress (a closed site drops off)
+    order = [c for c in meta if (weeks and weeks[-1] in sph.get(c, {})) or (wtd and c in wtd['sites'])]
+    out = {
+        'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'target': TARGET, 'weeks': weeks,
+        'clusters': {g: {'am': v.get('am'), 'dam': v.get('dam')} for g, v in (SJ.get('clusters') or {}).items()},
+        'sites': [{'code': c, 'name': meta[c].get('name') or c, 'cluster': (info.get(c) or {}).get('cluster') or meta[c].get('cluster'),
+                   'sph': [sph.get(c, {}).get(w) for w in weeks], 'cov': [cov.get(c, {}).get(w) for w in weeks]} for c in order],
+        'wtd': wtd,
+        'ups': {'first': min(days) if days else None, 'last': max(days) if days else None, 'ndays': len(days),
+                'weeks': {w: uw[w] for w in uweeks},
+                'days': {d: {c: {k: v[k] for k in ('c', 'u', 'b', 'su', 't', 'rb', 'bb')} for c, v in days[d].items() if c in meta} for d in last_days},
+                'srv': {w: {c: [[i] + p for i, p in sorted(P.items(), key=lambda x: -sum(x[1][:4]))] for c, P in srv[w].items()} for w in uweeks},
+                'srv_day': ({c: v.get('srv') or [] for c, v in days[last_days[-1]].items() if c in meta} if last_days else {})},
+    }
+    dst = os.path.join(R, 'data', 'sph'); os.makedirs(dst, exist_ok=True); fp = os.path.join(dst, 'sph.json')
+    try: old = json.load(open(fp))
+    except Exception: old = None
+    same = old is not None and {k: v for k, v in old.items() if k != 'generated'} == json.loads(json.dumps({k: v for k, v in out.items() if k != 'generated'}))
+    if not same: json.dump(out, open(fp, 'w'), separators=(',', ':'))      # an unchanged feed is left alone: no commit, no Pages deploy
+    print('sph.json:', len(weeks), 'closed weeks', weeks[0] if weeks else None, 'to', weeks[-1] if weeks else None, '| sites', len(order),
+          '| week in progress', wtd and (wtd['wc'], wtd['through']), '| upsell days', len(days), out['ups']['first'], 'to', out['ups']['last'])
+
+
+if __name__ == '__main__': main()
