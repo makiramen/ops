@@ -67,7 +67,7 @@ def main():
                 p = P.setdefault(r[0], [0] * 9)
                 for i in range(9): p[i] += r[1 + i]
     uweeks = sorted(uw)[-UPS_WEEKS:]
-    last_days = sorted(days)[-14:]
+    last_days = sorted(days)[-21:]      # this week, last week and the week before, day by day
     # a site is listed while it trades: a figure in the last closed week or in the week in progress (a closed site drops off)
     order = [c for c in meta if (weeks and weeks[-1] in sph.get(c, {})) or (wtd and c in wtd['sites'])]
     out = {
