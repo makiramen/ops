@@ -4356,7 +4356,7 @@ function metricValueFor(s, metric) {
 const CLUSTER_DEFS = [
   { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
   { id: 'north',    name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · DAM Kaitlin Dorcherty' }
+  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
 ];
 
 // Single source of truth for a tile's RAG bucket under the active metric.
@@ -4589,7 +4589,7 @@ function renderClusters() {
   const clusters = [
     { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
     { id: 'north', name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · DAM Kaitlin Dorcherty' }
+    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
   ];
   wrap.innerHTML = clusters.map(c => {
     const sites = SITES.filter(s => s.cluster === c.id).sort((a,b) => a.vsTarget - b.vsTarget);
@@ -5469,7 +5469,7 @@ function rolling30Window() {
 const PEOPLE_DEFS = [
   { id: 'scotland', region: 'Scotland & Newcastle',     head: 'Ka Ho',       dam: 'Óisín Patrick Darragh' },
   { id: 'north',    region: 'North England & Midlands', head: 'Inka Cheung', dam: 'Amy Tang' },
-  { id: 'south',    region: 'South England',            head: 'Ziang Lin',   dam: 'Kaitlin Docherty' }
+  { id: 'south',    region: 'South England',            head: 'Ziang Lin',   dam: 'Nichakorn Sornhirun' }
 ];
 
 // Site sales in £. Prefers the live figures captured by adaptSite; falls back to
@@ -5537,7 +5537,8 @@ function regionAggregate(id) {
     if (m.wage != null && w != null) { wageN += m.wage * w; wageD += w; }
     if (m.food != null && w != null) { foodN += m.food * w; foodD += w; }
     if (m.covers != null && m.covers > 0 && g.actual != null) { coversSum += m.covers; coversSales += g.actual; }
-    if (m.sph != null && w != null) { sphN += m.sph * w; sphD += w; }
+    // 02/12/2026: region SPH = covers weighted site SPH (dine in spend per head). Sales / covers overstated it, since sales carries delivery and covers do not.
+    { const cw = (m.covers != null && m.covers > 0) ? m.covers : w; if (m.sph != null && cw != null) { sphN += m.sph * cw; sphD += cw; } }
     if (m.foodVar != null && w != null) { fvN += m.foodVar * w; fvD += w; }
     if (m.drinksVar != null && w != null) { dvN += m.drinksVar * w; dvD += w; }
     const wr = weeklyRating(r);
@@ -5563,8 +5564,8 @@ function regionAggregate(id) {
     gapGBP: haveSales ? (salesA - salesT) : null,
     wage: wageD > 0 ? wageN / wageD : null,
     food: foodD > 0 ? foodN / foodD : null,
-    sph: (coversSum > 0 && coversSales > 0) ? (coversSales / coversSum) : (sphD > 0 ? sphN / sphD : null),
-    sphBasis: (coversSum > 0 && coversSales > 0) ? 'covers' : (sphD > 0 ? 'weighted' : null),
+    sph: sphD > 0 ? sphN / sphD : null,
+    sphBasis: sphD > 0 ? 'weighted' : null,
     foodVar: fvD > 0 ? fvN / fvD : null,
     drinksVar: dvD > 0 ? dvN / dvD : null,
     weekStar: wkD > 0 ? wkN / wkD : null,
