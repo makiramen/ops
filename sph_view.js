@@ -14,7 +14,7 @@
    ===================================================================== */
 (function(){
   var ROOT, D = null, ERR = null, LOADING = false;
-  var ST = { view: 'wow', cluster: 'all', up: null, upSort: 'p100' };
+  var ST = { view: 'wow', cluster: 'all', up: null, upSort: 'p100', open: null, dwk: 'lw', dday: false };
   try { var sv = JSON.parse(localStorage.getItem('amcc_sph_v1') || '{}'); if (sv.view) ST.view = sv.view; if (sv.cluster) ST.cluster = sv.cluster; } catch (e) {}
   function save(){ try { localStorage.setItem('amcc_sph_v1', JSON.stringify({ view: ST.view, cluster: ST.cluster })); } catch (e) {} }
   var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -89,6 +89,15 @@
       '.sph-grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}',
       '.sph-rung.end{transform:translateX(-100%)}.sph-rung.end i{left:100%}',
       '.sph-mini{display:inline-block;height:8px;border-radius:999px;background:var(--maki-orange);vertical-align:middle;margin-right:8px;min-width:2px}',
+      '.sph-t tr.sph-click{cursor:pointer}.sph-t tr.sph-open td{background:var(--maki-orange-bg);border-bottom-color:transparent}',
+      '.sph-t tr.sph-det>td{white-space:normal;text-align:left;padding:14px 16px 18px;background:var(--surface-2);border-left:3px solid var(--maki-orange)}.sph-t tbody tr.sph-det:hover>td{background:var(--surface-2)}',
+      '.sph-dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}',
+      '.sph-dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.2fr);gap:12px}',
+      '.sph-dd{background:var(--surface)!important;cursor:pointer}.sph-dd:hover{border-color:var(--maki-orange)!important}',
+      '.sph-pbar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:8px 0}.sph-pbar i{display:block;height:100%;background:var(--maki-orange);border-radius:999px}',
+      '.sph-t tr.sph-det .sph-dt td{background:var(--surface)!important}.sph-t tr.sph-det .sph-dt tr.tot td{background:var(--surface-2)!important}',
+      '.sph-dt{background:var(--surface);border:1px solid var(--line,#e2e8f0);border-radius:10px}.sph-t.sph-dt tbody tr:hover td{background:var(--surface)}',
+      '@media (max-width:1100px){.sph-dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sph-pair{grid-column:1/-1}}',
       '.sph-empty{padding:28px;text-align:center;color:var(--ink-2);font-size:13px}',
       '@media (max-width:1100px){.sph-grid2{grid-template-columns:1fr}.sph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}'
     ].join('\n');
@@ -145,10 +154,10 @@
     var n = N(), L = sites().slice().sort(function(a, b){ return (b.sph[n - 1] == null ? -1 : b.sph[n - 1]) - (a.sph[n - 1] == null ? -1 : a.sph[n - 1]); });
     var h = '<div class="sph-card"><div class="sph-scroll"><table class="sph-t"><thead><tr><th class="l" colspan="2">Site</th><th class="l">Last 13 weeks</th><th>Week before<br>w/c ' + dm(D.weeks[n - 2]) + '</th><th>Last week<br>w/c ' + dm(D.weeks[n - 1]) + '</th><th>Week on week</th><th>vs ' + gbp(D.target.now) + '</th><th class="c">Light</th><th>This week so far' + (D.wtd ? '<br>to ' + dowdm(D.wtd.through) : '') + '</th><th>vs last week</th></tr></thead><tbody>';
     var row = function(rk, lab, sp, a, b, w, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="rk">' + rk + '</td><td class="l">' + lab + '</td><td class="l">' + spark(sp) + '</td><td>' + gbp(a) + '</td><td class="big">' + gbp(b) + '</td><td>' + chg(a != null && b != null ? b - a : null) + '</td><td>' + gap(b) + '</td><td class="c">' + light(b) + '</td><td>' + gbp(w) + '</td><td>' + chg(w != null && b != null ? w - b : null) + '</td></tr>'; };
-    L.forEach(function(s, i){ var w = D.wtd && D.wtd.sites[s.code]; h += row(i + 1, label(s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(s.cluster) + '</span>' : ''), s.sph.slice(-13), s.sph[n - 2], s.sph[n - 1], w ? w.sph : null); });
+    L.forEach(function(s, i){ var w = D.wtd && D.wtd.sites[s.code]; h += siteRow(s, row(i + 1, label(s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(s.cluster) + '</span>' : ''), s.sph.slice(-13), s.sph[n - 2], s.sph[n - 1], w ? w.sph : null)); });
     var gs = last13().map(function(_, j){ return groupWeek(n - 13 + j); });
     h += row('', ST.cluster === 'all' ? 'Group' : esc(ST.cluster), gs, groupWeek(n - 2), groupWeek(n - 1), groupWtd(), 'tot');
-    return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Ranked on last week, the last full week. This week so far moves day by day until Sunday closes. The dotted line on each trend is ' + gbp(D.target.now) + '.</div></div></div>';
+    return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Click a site for its upsells and ramen with a sushi for the week, then click a card for the last 7 days. Ranked on last week, the last full week. This week so far moves day by day until Sunday closes. The dotted line on each trend is ' + gbp(D.target.now) + '.</div></div></div>';
   }
 
   function viewMom(){
@@ -160,7 +169,7 @@
     var L = sites().slice().sort(function(a, b){ return (monthVal(b, head, M) || 0) - (monthVal(a, head, M) || 0); });
     var h = '<div class="sph-card"><div class="sph-scroll"><table class="sph-t"><thead><tr><th class="l" colspan="2">Site</th>' + show.map(function(k){ return '<th>' + mlab(k) + (sofar(k) ? '<br>so far' : '') + '</th>'; }).join('') + '<th>Month on month<br>' + mlab(head).slice(0, 3) + ' vs ' + (prev ? mlab(prev).slice(0, 3) : 'n/a') + '</th><th>vs ' + gbp(D.target.now) + '<br>' + mlab(head) + '</th><th class="c">Light</th></tr></thead><tbody>';
     var row = function(rk, lab, f, cls){ var a = prev ? f(prev) : null, b = f(head); return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="rk">' + rk + '</td><td class="l">' + lab + '</td>' + show.map(function(k){ var v = f(k); return '<td><span class="sph-h sph-' + rag(v) + '">' + (v == null ? 'n/a' : v.toFixed(2)) + '</span></td>'; }).join('') + '<td>' + chg(a != null && b != null ? b - a : null) + '</td><td>' + gap(b) + '</td><td class="c">' + light(b) + '</td></tr>'; };
-    L.forEach(function(s, i){ h += row(i + 1, label(s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(s.cluster) + '</span>' : ''), function(k){ return monthVal(s, k, M); }); });
+    L.forEach(function(s, i){ h += siteRow(s, row(i + 1, label(s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(s.cluster) + '</span>' : ''), function(k){ return monthVal(s, k, M); })); });
     var grp = function(k){ var p = []; sites().forEach(function(s){ (M[k] || []).forEach(function(i){ p.push([s.sph[i], s.cov[i]]); }); if (D.wtd && D.wtd.wc.slice(0, 7) === k) { var w = D.wtd.sites[s.code]; if (w) p.push([w.sph, w.cov]); } }); return wavg(p); };
     h += row('', ST.cluster === 'all' ? 'Group' : esc(ST.cluster), grp, 'tot');
     return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">A month is every week whose Monday falls in it, weighted by covers' + (sofar(head) ? '; ' + mlab(head) + ' includes this week so far' : '') + '. Ranked on ' + mlab(head) + '.</div></div></div>';
@@ -172,9 +181,36 @@
     var h = '<div class="sph-card"><div class="sph-scroll"><table class="sph-t heat"><thead><tr><th class="l">Site</th>' + W.map(function(w){ return '<th class="c">' + dm(w).replace(' ', '<br>') + '</th>'; }).join('') + (wtdOn ? '<th class="c">This wk<br>so far</th>' : '') + '<th>13 wk<br>change</th><th>Weeks at<br>target</th></tr></thead><tbody>';
     var row = function(lab, vals, w, cls){ var v = vals.filter(function(x){ return x != null; }), first = v.length ? v[0] : null, lastv = v.length ? v[v.length - 1] : null, hit = v.filter(function(x){ return x >= D.target.now; }).length;
       return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="l">' + lab + '</td>' + vals.map(function(x){ return '<td class="c"><span class="sph-h sph-' + rag(x) + '">' + (x == null ? 'n/a' : x.toFixed(2)) + '</span></td>'; }).join('') + (wtdOn ? '<td class="c"><span class="sph-h sph-' + rag(w) + '" style="opacity:.8">' + (w == null ? 'n/a' : w.toFixed(2)) + '</span></td>' : '') + '<td>' + chg(v.length > 1 ? lastv - first : null) + '</td><td>' + hit + ' of ' + v.length + '</td></tr>'; };
-    L.forEach(function(s){ var w = D.wtd && D.wtd.sites[s.code]; h += row(label(s), s.sph.slice(o), w ? w.sph : null); });
+    L.forEach(function(s){ var w = D.wtd && D.wtd.sites[s.code]; h += siteRow(s, row(label(s), s.sph.slice(o), w ? w.sph : null)); });
     h += row(ST.cluster === 'all' ? 'Group' : esc(ST.cluster), W.map(function(_, j){ return groupWeek(o + j); }), groupWtd(), 'tot');
     return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Each column is a week commencing Monday. 13 week change is the last week shown against the first.' + (prevQ ? ' These are the 13 weeks before the last 13, ranked on the last of them.' : '') + '</div></div></div>';
+  }
+
+  /* ---------- site drill down (02/12/2026, Michael: click a site row for the weekly roll up of the Site CC Live tab's upsell
+     cards and Ramen with a sushi card; click a card for the last 7 days, day by day) ---------- */
+  function siteRow(s, r){
+    var open = ST.open === s.code;
+    return r.replace('<tr', '<tr data-site="' + esc(s.code) + '" class="sph-click' + (open ? ' sph-open' : '') + '" title="Click for upsells and ramen with a sushi"') + (open ? '<tr class="sph-det"><td colspan="40">' + detail(s) + '</td></tr>' : '');
+  }
+  function detail(s){
+    var U = D.ups, cw = D.wtd ? D.wtd.wc : null, wk = Object.keys(U.weeks).sort().filter(function(w){ return U.weeks[w][s.code]; }), closedW = wk.filter(function(w){ return w !== cw; });
+    var opts = []; if (closedW.length) opts.push(['lw', 'Last week', closedW[closedW.length - 1]]); if (cw && U.weeks[cw] && U.weeks[cw][s.code]) opts.push(['wk', 'This week so far', cw]);
+    if (closedW.length > 1) opts.push(['pw', 'Week before', closedW[closedW.length - 2]]);
+    if (!opts.length) return '<div class="sph-empty">No upsell days on file for ' + esc(s.name) + ' yet.</div>';
+    var o = opts.filter(function(x){ return x[0] === ST.dwk; })[0] || opts[0], a = U.weeks[o[2]][s.code], full = a.d >= 7 || o[0] === 'wk';
+    var h = '<div class="sph-dhead"><div><div class="sph-eyebrow">' + esc(s.code) + ' ' + esc(s.name) + ' · weekly roll up · eat in</div><b>w/c ' + dm(o[2]) + '</b> <span class="sph-sub">' + a.d + ' day' + (a.d === 1 ? '' : 's') + ' on file' + (full ? '' : ' (the rest of this week lands with the backfill)') + ' · ' + (a.c || 0) + ' covers</span></div>';
+    h += '<div class="sph-seg">' + opts.map(function(x){ return '<button data-dwk="' + x[0] + '" aria-pressed="' + (x[0] === o[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="sph-dgrid">' + UL.map(function(nm, i){ return '<div class="sph-stat sph-dd" data-dd="1"><div class="l">' + nm + '</div><div class="v">' + a.u[i] + '</div><div class="s">' + n1(per(a.u[i], a.c)) + ' per 100 covers</div></div>'; }).join('');
+    var r10 = a.b ? a.su / a.b * 10 : null;
+    h += '<div class="sph-stat sph-dd sph-pair" data-dd="1"><div class="l">Ramen with a sushi</div><div class="v">' + n1(r10) + ' <small>sushi for every 10 ramen</small></div><div class="sph-pbar"><i style="width:' + Math.max(0, Math.min(100, (r10 || 0) * 10)) + '%"></i></div><div class="s"><b>' + a.b + '</b> ramen bowls, <b>' + a.su + '</b> sushi. Per 100 covers: <b>' + (a.c ? Math.round(a.b / a.c * 100) : 'n/a') + '</b> ramen, <b>' + (a.c ? Math.round(a.su / a.c * 100) : 'n/a') + '</b> sushi.</div><div class="s"><b>' + a.bb + ' of ' + a.rb + '</b> ramen tables also had sushi. ' + (a.rb - a.bb) + ' went out with no sushi.</div></div></div>';
+    if (!ST.dday) return h + '<div class="sph-sub" style="margin-top:8px">Click any card for the last 7 days, day by day.</div>';
+    var dk = Object.keys(U.days).sort().filter(function(d){ return U.days[d][s.code]; }).slice(-7).reverse();
+    h += '<div class="sph-scroll" style="margin-top:12px"><table class="sph-t sph-dt"><thead><tr><th class="l">Last 7 days</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Per 100 covers</th><th>Ramen bowls</th><th>Sushi</th><th>Sushi per 10 ramen</th><th>Ramen tables with sushi</th><th>Covers</th></tr></thead><tbody>';
+    var T = { c: 0, u: [0, 0, 0, 0], b: 0, su: 0, rb: 0, bb: 0 };
+    var line = function(lab, x, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="l">' + lab + '</td><td>' + x.u[0] + '</td><td>' + x.u[1] + '</td><td>' + x.u[2] + '</td><td>' + x.u[3] + '</td><td class="big">' + tot(x) + '</td><td>' + n1(per(tot(x), x.c)) + '</td><td>' + x.b + '</td><td>' + x.su + '</td><td>' + n1(x.b ? x.su / x.b * 10 : null) + '</td><td>' + x.bb + ' of ' + x.rb + ' (' + pc(per(x.bb, x.rb)) + ')</td><td>' + (x.c || 0) + '</td></tr>'; };
+    dk.forEach(function(d){ var x = U.days[d][s.code]; h += line(dowdm(d), x); T.c += x.c || 0; T.b += x.b; T.su += x.su; T.rb += x.rb; T.bb += x.bb; for (var i = 0; i < 4; i++) T.u[i] += x.u[i]; });
+    if (dk.length > 1) h += line(dk.length + ' days', T, 'tot');
+    return h + '</tbody></table></div>' + (dk.length < 7 ? '<div class="sph-sub" style="margin-top:6px">' + dk.length + ' of the last 7 days on file so far; the rest land with the backfill.</div>' : '');
   }
 
   /* ---------- upsells ---------- */
@@ -250,8 +286,9 @@
   function init(){
     ROOT = document.getElementById('sphRoot'); if (!ROOT) return;
     ROOT.addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('button,th[data-sort]') : null; if (!b) return;
-      if (b.dataset.view) ST.view = b.dataset.view; else if (b.dataset.cl) ST.cluster = b.dataset.cl; else if (b.dataset.up) ST.up = b.dataset.up; else if (b.dataset.sort) ST.upSort = b.dataset.sort; else return;
+      var b = e.target.closest ? e.target.closest('button,th[data-sort],[data-dd],tr[data-site]') : null; if (!b) return;
+      if (b.dataset.dwk) ST.dwk = b.dataset.dwk; else if (b.dataset.dd) ST.dday = !ST.dday; else if (b.dataset.site) { ST.open = ST.open === b.dataset.site ? null : b.dataset.site; ST.dday = false; }
+      else if (b.dataset.view) ST.view = b.dataset.view; else if (b.dataset.cl) ST.cluster = b.dataset.cl; else if (b.dataset.up) ST.up = b.dataset.up; else if (b.dataset.sort) ST.upSort = b.dataset.sort; else return;
       save(); var y = window.scrollY; render(); window.scrollTo(0, y);
     });
     Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab="sph"]'), function(b){ b.addEventListener('click', function(){ load(false); }); });
