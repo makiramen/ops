@@ -157,7 +157,7 @@
     L.forEach(function(s, i){ var w = D.wtd && D.wtd.sites[s.code]; h += siteRow(s, row(i + 1, label(s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(s.cluster) + '</span>' : ''), s.sph.slice(-13), s.sph[n - 2], s.sph[n - 1], w ? w.sph : null)); });
     var gs = last13().map(function(_, j){ return groupWeek(n - 13 + j); });
     h += row('', ST.cluster === 'all' ? 'Group' : esc(ST.cluster), gs, groupWeek(n - 2), groupWeek(n - 1), groupWtd(), 'tot');
-    return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Click a site for its upsells and ramen with a sushi for the week, then click a card for the last 7 days. Ranked on last week, the last full week. This week so far moves day by day until Sunday closes. The dotted line on each trend is ' + gbp(D.target.now) + '.</div></div></div>';
+    return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Click a site for its upsells and ramen with a sushi for the week, then click a card for that week day by day. Ranked on last week, the last full week. This week so far moves day by day until Sunday closes. The dotted line on each trend is ' + gbp(D.target.now) + '.</div></div></div>';
   }
 
   function viewMom(){
@@ -203,14 +203,15 @@
     h += '<div class="sph-dgrid">' + UL.map(function(nm, i){ return '<div class="sph-stat sph-dd" data-dd="1"><div class="l">' + nm + '</div><div class="v">' + a.u[i] + '</div><div class="s">' + n1(per(a.u[i], a.c)) + ' per 100 covers</div></div>'; }).join('');
     var r10 = a.b ? a.su / a.b * 10 : null;
     h += '<div class="sph-stat sph-dd sph-pair" data-dd="1"><div class="l">Ramen with a sushi</div><div class="v">' + n1(r10) + ' <small>sushi for every 10 ramen</small></div><div class="sph-pbar"><i style="width:' + Math.max(0, Math.min(100, (r10 || 0) * 10)) + '%"></i></div><div class="s"><b>' + a.b + '</b> ramen bowls, <b>' + a.su + '</b> sushi. Per 100 covers: <b>' + (a.c ? Math.round(a.b / a.c * 100) : 'n/a') + '</b> ramen, <b>' + (a.c ? Math.round(a.su / a.c * 100) : 'n/a') + '</b> sushi.</div><div class="s"><b>' + a.bb + ' of ' + a.rb + '</b> ramen tables also had sushi. ' + (a.rb - a.bb) + ' went out with no sushi.</div></div></div>';
-    if (!ST.dday) return h + '<div class="sph-sub" style="margin-top:8px">Click any card for the last 7 days, day by day.</div>';
-    var dk = Object.keys(U.days).sort().filter(function(d){ return U.days[d][s.code]; }).slice(-7).reverse();
-    h += '<div class="sph-scroll" style="margin-top:12px"><table class="sph-t sph-dt"><thead><tr><th class="l">Last 7 days</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Per 100 covers</th><th>Ramen bowls</th><th>Sushi</th><th>Sushi per 10 ramen</th><th>Ramen tables with sushi</th><th>Covers</th></tr></thead><tbody>';
+    if (!ST.dday) return h + '<div class="sph-sub" style="margin-top:8px">Click any card for this week day by day, from Monday.</div>';
+    /* 02/12/2026 (Michael): the day table is the selected week only, Monday to Sunday, never days from another week */
+    var wkEnd = new Date(dt(o[2]).getTime() + 6 * 864e5).toISOString().slice(0, 10), dk = Object.keys(U.days).sort().filter(function(d){ return d >= o[2] && d <= wkEnd && U.days[d][s.code]; });
+    h += '<div class="sph-scroll" style="margin-top:12px"><table class="sph-t sph-dt"><thead><tr><th class="l">w/c ' + dm(o[2]) + ', day by day</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Per 100 covers</th><th>Ramen bowls</th><th>Sushi</th><th>Sushi per 10 ramen</th><th>Ramen tables with sushi</th><th>Covers</th></tr></thead><tbody>';
     var T = { c: 0, u: [0, 0, 0, 0], b: 0, su: 0, rb: 0, bb: 0 };
     var line = function(lab, x, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="l">' + lab + '</td><td>' + x.u[0] + '</td><td>' + x.u[1] + '</td><td>' + x.u[2] + '</td><td>' + x.u[3] + '</td><td class="big">' + tot(x) + '</td><td>' + n1(per(tot(x), x.c)) + '</td><td>' + x.b + '</td><td>' + x.su + '</td><td>' + n1(x.b ? x.su / x.b * 10 : null) + '</td><td>' + x.bb + ' of ' + x.rb + ' (' + pc(per(x.bb, x.rb)) + ')</td><td>' + (x.c || 0) + '</td></tr>'; };
     dk.forEach(function(d){ var x = U.days[d][s.code]; h += line(dowdm(d), x); T.c += x.c || 0; T.b += x.b; T.su += x.su; T.rb += x.rb; T.bb += x.bb; for (var i = 0; i < 4; i++) T.u[i] += x.u[i]; });
-    if (dk.length > 1) h += line(dk.length + ' days', T, 'tot');
-    return h + '</tbody></table></div>' + (dk.length < 7 ? '<div class="sph-sub" style="margin-top:6px">' + dk.length + ' of the last 7 days on file so far; the rest land with the backfill.</div>' : '');
+    if (dk.length > 1) h += line((o[0] === 'wk' ? 'Week so far' : 'Week') + ' (' + dk.length + ' days)', T, 'tot');
+    return h + '</tbody></table></div>' + (dk.length < 7 && o[0] !== 'wk' ? '<div class="sph-sub" style="margin-top:6px">' + dk.length + ' of 7 days on file for this week so far; the rest land with the backfill.</div>' : o[0] === 'wk' ? '<div class="sph-sub" style="margin-top:6px">Monday to ' + (dk.length ? dowdm(dk[dk.length - 1]) : 'date') + '. Each new day lands the next morning.</div>' : '');
   }
 
   /* ---------- upsells ---------- */
