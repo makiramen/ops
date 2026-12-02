@@ -1,3 +1,7 @@
+## Roo blanks ruled green (02/12/2026, Michael, every site, AM CC, period view and Area Room)
+- On a week or row Deliveroo has reported (open, prep or inaccuracy present), a blank rating means no ratings were left: shown as "No ratings", green. A blank rider wait means 0: shown as 0.0%, green. Neither holds the Overall off green any more, and the "rider wait missing" data gap is dropped.
+- A row with no Deliveroo figures at all still shows no data.
+
 
 ## Deliveroo (Roo) RAG bands re-ruled (01/12/2026, Michael, every site, AM CC and Area Room)
 - Rating: green 4.50 and above, amber 4.40 to 4.49, red below 4.40 (4.3 and below).

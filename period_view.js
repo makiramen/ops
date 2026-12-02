@@ -140,11 +140,14 @@
   // Deliveroo: canonical thresholds from index.html where present.
   var DELIV = (typeof DELIV_METRIC_DEFS !== 'undefined' && DELIV_METRIC_DEFS) ? DELIV_METRIC_DEFS :
     [['rating', 'rating', 4.7, 4.0, true], ['open_hours_pct', 'open', 98, 95, true], ['avg_prep_min', 'prep', 15, 18, false], ['inaccuracy_pct', 'inacc', 2, 3, false], ['rider_wait_5min_pct', 'rider', 2, 4, false]];
+  // 02/12/2026 (Michael): on a row Deliveroo has reported, a blank rating means no ratings were left and a blank rider wait means 0: both green.
+  function delivBlank(dv, k){ return (k === 'rating' || k === 'rider_wait_5min_pct') && dv && dv[k] == null && (dv.open_hours_pct != null || dv.avg_prep_min != null || dv.inaccuracy_pct != null); }
+  function delivBandK(dv, m){ return delivBlank(dv, m[0]) ? 'green' : delivBand1(dv[m[0]], m[2], m[3], m[4]); }
   function delivBand1(v, g, a, hb){ if (v == null) return ''; if (hb) return v >= g ? 'green' : v >= a ? 'amber' : 'red'; return v <= g ? 'green' : v <= a ? 'amber' : 'red'; }
   // Same rollup as the weekly Deliveroo RAG: any red = red, all five green = green, otherwise amber (a missing metric blocks green).
   function delivBand(dv){
     if (!dv || !dv.n) return '';
-    var bands = DELIV.map(function (m) { return delivBand1(dv[m[0]], m[2], m[3], m[4]) || 'missing'; });
+    var bands = DELIV.map(function (m) { return delivBandK(dv, m) || 'missing'; });
     if (bands.indexOf('red') >= 0) return 'red';
     return bands.every(function (b) { return b === 'green'; }) ? 'green' : 'amber';
   }
@@ -156,9 +159,9 @@
     var b = delivBand(dv), cls = 'txt' + (extraCls ? ' ' + extraCls : '') + (b ? ' pv-tint-' + b : '');
     if (!dv || !dv.n) return '<td class="' + cls + '"><span class="pv-wow na">no storefront</span></td>';
     var reds = 0, ambers = 0, lines = '';
-    DELIV.forEach(function (m) { var k = m[0], mb = delivBand1(dv[k], m[2], m[3], m[4]); if (mb === 'red') reds++; if (mb === 'amber') ambers++;
-      lines += '<div><span>' + DELIV_NAME[k] + '</span><b class="' + bandCls(mb) + '">' + delivFmt(k, dv[k]) + '</b></div>'; });
-    var sum = (dv.rating != null ? dv.rating.toFixed(2) + '★' : 'n/a');
+    DELIV.forEach(function (m) { var k = m[0], mb = delivBandK(dv, m); if (mb === 'red') reds++; if (mb === 'amber') ambers++;
+      lines += '<div><span>' + DELIV_NAME[k] + '</span><b class="' + bandCls(mb) + '">' + (delivBlank(dv, k) ? (k === 'rating' ? 'No ratings' : '0.0%') : delivFmt(k, dv[k])) + '</b></div>'; });
+    var sum = (dv.rating != null ? dv.rating.toFixed(2) + '★' : delivBlank(dv, 'rating') ? 'No ratings' : 'n/a');
     var sub = reds ? reds + ' red' + (ambers ? ', ' + ambers + ' amber' : '') : ambers ? ambers + ' amber' : b === 'green' ? 'all green' : 'missing data';
     return '<td class="' + cls + ' pv-x"><span class="pv-sum">' + sum + '</span><span class="pv-wow ' + (reds ? 'down' : 'na') + '">' + sub + '</span><div class="pv-detail">' + lines + '</div></td>';
   }

@@ -4994,7 +4994,7 @@ function renderRoadmap(){
 
 // --- Shared Deliveroo RAG primitives (used by both the active-week path and the
 //     fallback path so the row-rendering logic lives in one place). ---------------
-// Canonical 5-metric thresholds. null => 'missing' (NOT red; but blocks GREEN).
+// Canonical 5-metric thresholds. null => 'missing' (NOT red; but blocks GREEN), except a blank rating or rider wait on a reported row, which is green.
 const DELIV_METRIC_DEFS = [
   // [jsonField, shortLabel, greenTh, amberTh, higherBetter]
   // 01/12/2026 (Michael): bands re-ruled. Rating green 4.50+, amber 4.40 to 4.49, red below. Open green 98.5%+, amber 95.0 to 98.4, red below 95.
@@ -5012,8 +5012,13 @@ function _delivBand(v, g, a, higherBetter){
   if (higherBetter) return v >= g ? 'green' : (v >= a ? 'amber' : 'red');
   return v <= g ? 'green' : (v <= a ? 'amber' : 'red');
 }
+// 02/12/2026 (Michael): on a row Deliveroo has reported, a blank rating means no ratings were left and a blank rider wait means 0: both green.
+function _delivHasFigs(d){ return !!d && ['open_hours_pct', 'avg_prep_min', 'inaccuracy_pct'].some(f => d[f] != null); }
+function _delivBlankGreen(d, f){ return (f === 'rating' || f === 'rider_wait_5min_pct') && !!d && d[f] == null && _delivHasFigs(d); }
+function _delivBandOf(d, m){ return _delivBlankGreen(d, m[0]) ? 'green' : _delivBand(d ? d[m[0]] : null, m[2], m[3], m[4]); }
+function _delivTxt(d, f, dp, blank){ const v = d ? d[f] : null; if (v != null) return Number(v).toFixed(dp); return _delivBlankGreen(d, f) ? (f === 'rating' ? 'No ratings' : (0).toFixed(dp)) : blank; }
 function _delivRollup(d){
-  const bands = DELIV_METRIC_DEFS.map(m => _delivBand(d[m[0]], m[2], m[3], m[4]));
+  const bands = DELIV_METRIC_DEFS.map(m => _delivBandOf(d, m));
   let rag;
   if (bands.includes('red')) rag = 'red';
   else if (bands.every(b => b === 'green')) rag = 'green';
@@ -5096,8 +5101,8 @@ function _delivPaintRows(host, rows, wkLabel, fallbackNote, opts){
     const m = r.metrics || {};
     const cell = (field, g, a, hb) => {
       const v = (m[field] == null ? null : m[field]);
-      const band = _delivBand(v, g, a, hb);
-      return `<td style="padding:6px 8px; border:0.5px solid var(--line,#e3e3e3); text-align:center; font-size:12px; font-weight:700; ${bandStyle[band]}">${fmtVal(field, v)}</td>`;
+      const band = _delivBandOf(m, [field, '', g, a, hb]);
+      return `<td style="padding:6px 8px; border:0.5px solid var(--line,#e3e3e3); text-align:center; font-size:12px; font-weight:700; ${bandStyle[band]}">${_delivTxt(m, field, field === 'rating' ? 2 : 1, fmtVal(field, v))}</td>`;
     };
     const cells = DELIV_METRIC_DEFS.map(d => cell(d[0], d[2], d[3], d[4])).join('');
     const pill = `<span style="display:inline-block; min-width:52px; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.04em; ${bandStyle[r.rag]}">${r.rag.toUpperCase()}</span>`;
@@ -5667,20 +5672,20 @@ function renderPeopleBoard() {
       } else {
         const cells = DELIV_METRIC_DEFS.map(def => {
           const v = roo.metrics[def[0]];
-          const band = _delivBand(v, def[2], def[3], def[4]);
+          const band = _delivBandOf(roo.metrics, def);
           const bg = band === 'green' ? 'var(--green-bg)' : band === 'amber' ? 'var(--amber-bg)' : band === 'red' ? 'var(--red-bg)' : 'var(--surface-2)';
           const fg = band === 'green' ? 'var(--green)' : band === 'amber' ? 'var(--amber)' : band === 'red' ? 'var(--red)' : 'var(--ink-3)';
           const dp = def[0] === 'rating' ? 2 : 1;
-          return `<td style="background:${bg};color:${fg};font-weight:700;">${v == null ? '—' : v.toFixed(dp)}</td>`;
+          return `<td style="background:${bg};color:${fg};font-weight:700;">${_delivTxt(roo.metrics, def[0], dp, '—')}</td>`;
         }).join('');
         const siteRows = roo.sites.map(x => {
           const tds = DELIV_METRIC_DEFS.map(def => {
             const v = x.d[def[0]];
-            const band = _delivBand(v, def[2], def[3], def[4]);
+            const band = _delivBandOf(x.d, def);
             const bg = band === 'green' ? 'var(--green-bg)' : band === 'amber' ? 'var(--amber-bg)' : band === 'red' ? 'var(--red-bg)' : 'var(--surface-2)';
             const fg = band === 'green' ? 'var(--green)' : band === 'amber' ? 'var(--amber)' : band === 'red' ? 'var(--red)' : 'var(--ink-3)';
             const dp = def[0] === 'rating' ? 2 : 1;
-            return `<td style="background:${bg};color:${fg};font-weight:600;">${v == null ? '—' : v.toFixed(dp)}</td>`;
+            return `<td style="background:${bg};color:${fg};font-weight:600;">${_delivTxt(x.d, def[0], dp, '—')}</td>`;
           }).join('');
           return `<tr><td class="lbl">${x.code} <span style="color:var(--ink-3);font-weight:500;">${x.name}</span></td>${tds}<td style="font-weight:800;color:${x.rag === 'green' ? 'var(--green)' : x.rag === 'amber' ? 'var(--amber)' : 'var(--red)'};">${x.rag.toUpperCase()}</td></tr>`;
         }).join('');
@@ -6047,11 +6052,11 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     ${(useA && agg.target != null) ? tile('Delivery target', num(agg.target, 0, '£'), null, (agg.sales != null ? `<span style="color:${agg.sales >= agg.target ? 'var(--green)' : 'var(--red)'}; font-size:10px; font-weight:700;">${agg.sales >= agg.target ? '▲' : '▼'} ${Math.abs((agg.sales / agg.target - 1) * 100).toFixed(1)}% vs target</span>` : '')) : ''}
     ${tile(useA ? 'Orders (dailies)' : 'Orders' + (d.orders_estimated ? ' (est.)' : ''), ordHtml, null, ordWow)}
     ${tile('AOV', num(d.aov, 2, '£'), null, dlt('aov', 'up-is-good', '', 2))}
-    ${tile('Rating (tgt ≥4.5)', num(d.rating, 1, '', '★'), band('rating', d.rating), dlt('rating', 'up-is-good', '', 1))}
+    ${tile('Rating (tgt ≥4.5)', (_delivBlankGreen(d, 'rating') ? 'No ratings' : num(d.rating, 1, '', '★')), (_delivBlankGreen(d, 'rating') ? 'green' : band('rating', d.rating)), dlt('rating', 'up-is-good', '', 1))}
     ${tile('Open hours % (tgt ≥98.5)', num(d.open_hours_pct, 1, '', '%'), band('open_hours_pct', d.open_hours_pct), dlt('open_hours_pct', 'up-is-good', 'pp', 1))}
     ${tile('Avg prep (tgt ≤16.5 min)', num(d.avg_prep_min, 1, '', ' min'), band('avg_prep_min', d.avg_prep_min), dlt('avg_prep_min', 'down-is-good', ' min', 1))}
     ${tile('Inaccuracy % (tgt <3)', num(d.inaccuracy_pct, 1, '', '%'), band('inaccuracy_pct', d.inaccuracy_pct), dlt('inaccuracy_pct', 'down-is-good', 'pp', 1))}
-    ${tile('Rider wait >5 min % (tgt <5)', num(d.rider_wait_5min_pct, 1, '', '%'), band('rider_wait_5min_pct', d.rider_wait_5min_pct), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
+    ${tile('Rider wait >5 min % (tgt <5)', num(_delivBlankGreen(d, 'rider_wait_5min_pct') ? 0 : d.rider_wait_5min_pct, 1, '', '%'), (_delivBlankGreen(d, 'rider_wait_5min_pct') ? 'green' : band('rider_wait_5min_pct', d.rider_wait_5min_pct)), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
     ${tile('Busy mode %', num(d.busy_mode_pct, 1, '', '%'), busyBand(d.busy_mode_pct), dlt('busy_mode_pct', 'down-is-good', 'pp', 1))}
     ${tile('Rejections %', num(d.rejection_pct, 1, '', '%'), rejBand(d.rejection_pct), dlt('rejection_pct', 'down-is-good', 'pp', 1))}
   </div>
@@ -6766,7 +6771,7 @@ const MEETING_RISK = {
       h += '<tr><td>w/c ' + shortDate(w.monday) + (d.partial ? ' <span class="dly-m">(partial)</span>' : '') + '</td>'
         + '<td><b>' + (d.sales == null ? '·' : fmtG(d.sales)) + '</b>' + (d.wow && d.wow.gmv_pct != null ? '<span class="sub ' + (d.wow.gmv_pct >= 0 ? 'dly-g' : 'dly-r') + '">' + fmtSigned(d.wow.gmv_pct) + ' WoW</span>' : '') + '</td>'
         + '<td>' + (d.orders == null ? dotc : d.orders) + '</td><td>' + (d.aov == null ? dotc : fmtG2(d.aov)) + '</td>'
-        + cell('rating', d.rating, 2) + cell('open_hours_pct', d.open_hours_pct, 1) + cell('avg_prep_min', d.avg_prep_min, 1)
+        + (_delivBlankGreen(d, 'rating') ? '<td style="' + rooTint('green') + '">No ratings</td>' : cell('rating', d.rating, 2)) + cell('open_hours_pct', d.open_hours_pct, 1) + cell('avg_prep_min', d.avg_prep_min, 1)
         + cell('inaccuracy_pct', d.inaccuracy_pct, 1) + cell('rider_wait_5min_pct', d.rider_wait_5min_pct, 1)
         + busyCell(d.busy_mode_pct) + ovr(haveDefs ? _delivRollup(d) : { rag: 'missing', drivers: '' }) + '</tr>';
     });
