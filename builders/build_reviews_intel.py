@@ -30,7 +30,7 @@ UK = ZoneInfo("Europe/London")
 REGIONS = {
     "Scotland & Newcastle":    {"id": "scotland", "head": "Ka Ho",        "dam": "Óisín Patrick Darragh"},
     "North England & Midlands":{"id": "north",    "head": "Inka Cheung",  "dam": "Amy Tang"},
-    "South England":           {"id": "south",    "head": "Ziang Lin",    "dam": "Kaitlin Docherty"},
+    "South England":           {"id": "south",    "head": "Ziang Lin",    "dam": "Nichakorn Sornhirun"},
 }
 AM_ALIAS = {"Lincoln": "Ziang Lin", "Lincoln Z.": "Ziang Lin", "Lincoln (Ziang)": "Ziang Lin"}
 DISPLAY = {"M1": "Nicolson", "M3": "Fountainbridge", "M6": "Bath Street", "M7": "SJQ Edinburgh",

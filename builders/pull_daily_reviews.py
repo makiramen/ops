@@ -65,7 +65,7 @@ CLUSTERS = [
     # Midlands (it is closed after the 11/10 fire; the move applies to every week).
     ("North England & Midlands", "Inka Cheung", "Amy Tang",
      ["M9", "M10", "M11", "M14", "M16", "M21"]),
-    ("South England", "Lincoln (Ziang)", "Kaitlin Dorcherty",
+    ("South England", "Lincoln (Ziang)", "Nichakorn Sornhirun",
      ["M17", "M18", "M19", "M20", "MakiNori"]),
 ]
 # 26/11/2026 Michael: Maki Nori permanently closed (last traded 22/11/2026). A closed site is left out of every
