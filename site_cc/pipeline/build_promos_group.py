@@ -5,11 +5,13 @@ Sites, Details, Dates confirmed?, Lead, Memo link, Asana link, Notes). If that t
 promos.json files (the month grid, pull_promos.py) are merged instead, so the tab never goes blank.
 Writes site_cc/data/promos_group.json (already inside the nightly commit path). Corporate sites only: franchise sites
 are never listed here. Keeps the last good file on any failure.
+03/12/2026 (Michael): entries that are on the month grid but not on the Events tab yet (pull_promos.py marks them grid_only in
+the per site feeds) are added after the Events rows, flagged grid_only, so nothing on the calendar is missing from the tab.
 Usage: build_promos_group.py [--out FILE] [--csv EVENTS.csv] [--check]"""
 import argparse,csv,datetime,glob,json,os,re,sys
 from common import sites,save,sheet_values,HERE
 ap=argparse.ArgumentParser();ap.add_argument('--out',default=os.path.join(HERE,'..','data','promos_group.json'))
-ap.add_argument('--csv');ap.add_argument('--check',action='store_true')
+ap.add_argument('--csv');ap.add_argument('--check',action='store_true');ap.add_argument('--data',default=os.path.join(HERE,'..','data'))
 A=ap.parse_args()
 S=sites();SITES=S['sites'];SRC=S['sources'].get('marketing_calendar') or {}
 CORP=[c for c,v in SITES.items() if not v.get('franchise')]
@@ -54,21 +56,22 @@ def from_events(rows):
             'sites':sc,'sites_text':clean(g(r,'sites')) or 'All sites','details':clean(g(r,'details')),'confirmed':g(r,'conf').lower()!='no',
             'lead':clean(g(r,'lead')),'memo':g(r,'memo'),'asana':g(r,'asana'),'notes':clean(g(r,'notes'))})
     return out
-def from_grid():
+def from_grid(only_extra=False):
     M={}
-    for p in sorted(glob.glob(os.path.join(HERE,'..','data','*','promos.json'))):
+    for p in sorted(glob.glob(os.path.join(A.data,'*','promos.json'))):
         c=p.split(os.sep)[-2]
         if c not in CORP:continue
         try:d=json.load(open(p))
         except Exception:continue
         for i in d.get('items',[]):
+            if only_extra and not i.get('grid_only'):continue
             k=(i['start'],i.get('end'),i['name']);e=M.setdefault(k,{'i':i,'c':[]})
             if i.get('scope')=='site' and c in LIVE:e['c'].append(c)
     out=[]
     for (st,en,name),e in M.items():
         i=e['i'];allsites=i.get('scope')!='site'
         out.append({'id':'','name':clean(name),'type':i.get('type') or 'Promotion','start':st,'end':en or st,'sites':'ALL' if allsites else e['c'],
-            'sites_text':'All sites' if allsites else ', '.join(SITES[c]['name'] for c in e['c']),'details':clean(i.get('offer','')),'confirmed':'no dates in the calendar' not in i.get('offer',''),
+            'sites_text':('All sites'+(' (no site named in the calendar)' if i.get('assumed_all') else '')) if allsites else ', '.join(SITES[c]['name'] for c in e['c']),'details':clean(i.get('offer','').replace(' · whole month, no dates in the calendar','').replace('whole month, no dates in the calendar','')),'confirmed':i.get('confirmed','no dates in the calendar' not in i.get('offer','')),'grid_only':bool(i.get('grid_only')),
             'lead':'','memo':i.get('link',''),'asana':'','notes':''})
     return out
 src='';items=[]
@@ -77,15 +80,17 @@ try:
     if rows:items=from_events(rows);src='Events tab'
 except Exception as e:print('promos group: Events tab read failed:',str(e)[:200])
 grid=from_grid()
+extra=from_grid(True) if items else []
+if items and extra:items+=extra;src+=f' + {len(extra)} on the month grid only'
 if not items:items=grid;src='month grid (per site feeds)'
 if not items:sys.exit('promos group: nothing read; last good file kept')
 today=datetime.date.today().isoformat()
 items.sort(key=lambda x:(x['start'],x['name']))
 out={'src':'2026-2027 MAKI & RAMEN OFFICIAL CALENDAR (marketing team sheet), '+src,'sheet':SRC.get('id'),'pulled':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')+'Z',
-     'layout':src,'events_ahead':sum(1 for i in items if i['end']>=today),'grid_ahead':sum(1 for i in grid if i['end']>=today),
+     'layout':src,'events_ahead':sum(1 for i in items if i['end']>=today),'grid_ahead':0,'grid_only':sum(1 for i in items if i.get('grid_only') and i['end']>=today),
      'sites':{c:{'name':SITES[c]['name'],'cluster':SITES[c].get('cluster','')} for c in LIVE},'items':items,
      'note':'sites = ALL or a list of live corporate site codes. confirmed false = dates not confirmed by marketing. Franchise sites are never listed.'}
 if A.check:
     print(src,len(items),'events_ahead',out['events_ahead'],'grid_ahead',out['grid_ahead'])
-    [print(' ',i['start'],i['end'],i['type'],'|',i['name'],'|',i['sites'] if i['sites']=='ALL' else ','.join(i['sites'])) for i in items];sys.exit(0)
+    [print(' ',i['start'],i['end'],'GRID' if i.get('grid_only') else '    ',i['type'],'|',i['name'],'|',i['sites'] if i['sites']=='ALL' else ','.join(i['sites'])) for i in items];sys.exit(0)
 save(A.out,out);print(f'promos group: {len(items)} rows ({src})')

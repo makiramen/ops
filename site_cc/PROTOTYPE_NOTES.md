@@ -36,3 +36,19 @@
 
 ## 02/12/2026 (Michael): Employee of the Month
 Mapal is the only nomination route. The page nomination form is removed (it only queued in the browser outbox and never reached Hanna). The card has a Nominate in Mapal button (login.mapal-os.com) and shows feed results only (Guudjob surveys, Hanna sheet fallback). Nominations typed on the page before this date no longer show.
+
+## 03/12/2026 (Michael): Official Calendar, Events tab first, month grid only entries added (Site CC and AM CC)
+- Michael sent the 2026-2027 Maki & Ramen Official Calendar with entries marketing had added to the month grid only (12 Days of Ramen and its
+  January payoff, Roam for Ramen, Soho Expansion Opening, Little Moons Strawberry Matcha CRM, Perfect Ted seasonal matchas Feb to Apr). The AM CC
+  Promos tab read the Events tab only, so it never showed them; the Site CC read the grid but hid any cell naming no site.
+- pipeline/pull_promos.py: the Events tab is now the first read for every site page (explicit sites, dates, memo and Asana links, dates
+  confirmed flag, lead). Month grid entries with no matching Events row (shared name words 60%+, dates overlapping with 3 days of slack) are kept
+  and marked grid_only; a grid only cell naming no site is taken as all sites (assumed_all). Events tab unreadable = month grid alone, as before.
+  Grid parsing: "15th-28th of February", an impossible day (31/04) = month end, an ALL CAPS first line is the whole name and is title cased.
+- pipeline/build_promos_group.py: Events rows plus the grid only entries (flagged grid_only, count in the feed). index.html Promos tab: a
+  "Calendar grid only" tag on those cards and a footnote count instead of the old "ask marketing" warning.
+- src.html Marketing card: Events rows link the marketing memo and the Asana plan; "Dates not confirmed" and the lead shown when the sheet has
+  them. A calendar entry is only treated as covered by a brief that is itself in play at the site today (12 Days of Ramen was being swallowed
+  by any brief with "ramen" in it). No delivery sites (M7) never show a Deliveroo calendar entry.
+- Still "in play today only" on the Site CC (21/10 ruling unchanged). The Tasks tab of the sheet is not used: its task names and owners are blank.
+- Feeds and all live pages rebuilt from the sheet as read 03/12/2026 10:05 UTC; the nightly reads it the same way from here on.
