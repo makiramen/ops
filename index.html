@@ -2422,7 +2422,7 @@
     <script>
     (function(){
       var D=null, F={cluster:'', site:''};
-      var COL={'deliveroo':'#0E8F8A','slerp':'#1A1410','seasonal promotions':'#E94E1B','promotion':'#E94E1B','event':'#64748b','e-commerce':'#7C5C2E','red letter days':'#B5470B','campaign':'#2E6F8E','branch specific':'#8A6D3B','b2b':'#2E6F8E'};
+      var COL={'deliveroo':'#0E8F8A','slerp':'#1A1410','seasonal promotions':'#E94E1B','promotion':'#E94E1B','event':'#64748b','event / new opening':'#64748b','e-commerce':'#7C5C2E','red letter days':'#B5470B','campaign':'#2E6F8E','branch specific':'#8A6D3B','b2b':'#2E6F8E'};
       var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
       function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
       function col(t){ return COL[String(t||'').toLowerCase()]||'#94a3b8'; }
@@ -2441,6 +2441,7 @@
       function card(i,T){
         var tags='';
         if(!i.confirmed) tags+='<span class="pm-tag">Dates not confirmed</span>';
+        if(i.grid_only) tags+='<span class="pm-tag">Calendar grid only</span>';
         if(i.start<=T&&i.end>=T&&i.end===T) tags+='<span class="pm-tag end">Ends today</span>';
         else if(i.start<=T&&i.end>T&&i.end<=addDays(T,7)) tags+='<span class="pm-tag end">Ends '+dm(i.end)+'</span>';
         else if(i.start===addDays(T,1)) tags+='<span class="pm-tag end">Starts tomorrow</span>';
@@ -2486,7 +2487,7 @@
         }
         document.getElementById('pm-months').innerHTML=mh;
         document.getElementById('pm-key').innerHTML=Object.keys(seen).map(function(t){ return '<span class="pm-type" style="--pc:'+col(t)+'">'+esc(t)+'</span>'; }).join('');
-        var warn=(D.grid_ahead>D.events_ahead)?' The calendar grid has more upcoming entries than its Events tab ('+D.grid_ahead+' vs '+D.events_ahead+'): ask marketing to add the missing ones to the Events tab.':'';
+        var warn=D.grid_only?' '+D.grid_only+' upcoming '+(D.grid_only===1?'entry is':'entries are')+' on the calendar grid but not on its Events tab yet (tagged Calendar grid only, dates and sites read from the grid).':((D.grid_ahead>D.events_ahead)?' The calendar grid has more upcoming entries than its Events tab ('+D.grid_ahead+' vs '+D.events_ahead+'): ask marketing to add the missing ones to the Events tab.':'');
         document.getElementById('pm-src').innerHTML='Source: <a href="https://docs.google.com/spreadsheets/d/'+esc(D.sheet)+'/edit" target="_blank" rel="noopener" style="color:var(--maki-orange)">2026-2027 Maki &amp; Ramen Official Calendar</a> (marketing team) &middot; last pulled '+esc(D.pulled)+' &middot; corporate sites only.'+esc(warn);
       }
       function load(){
