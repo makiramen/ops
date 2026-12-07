@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-07",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-30 \u2013 2026-12-06",
+    "commencing": "2026-11-30",
+    "ending": "2026-12-06"
+  },
+  "sites": {
+    "M17": {
+      "code": "M17",
+      "name": "Maki 17",
+      "gm": "Kei Cannon",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 26519.63,
+          "target": 33000.0,
+          "var_pct": -19.64,
+          "prev": 26581.86,
+          "wow_abs": -62.23,
+          "wow_pct": -0.23
+        },
+        "covers": {
+          "actual": 1019,
+          "prev": 1013,
+          "wow_abs": 6,
+          "wow_pct": 0.59
+        },
+        "sph": {
+          "actual": 23.7,
+          "prev": 24.07,
+          "wow_abs": -0.37,
+          "wow_pct": -1.54,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.1,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 23.64,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 406.89
+        },
+        "waste": {
+          "actual": 112.21
+        },
+        "delivery_total": {
+          "sales": 2372.74,
+          "days": 7,
+          "target": 1650.0,
+          "target_days": 7,
+          "var_pct": 43.8,
+          "orders": 75,
+          "order_days": 6,
+          "prev": 2196.7,
+          "wow_abs": 176.04,
+          "wow_pct": 8.01,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 4.33,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 5.17,
+          "target": "\u00b15%",
+          "within_band": false
+        },
+        "week_commencing": "2026-11-30"
+      },
+      "efficiency_score": {
+        "score": 90,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 82.36,
+            "basis": "70% (100-19.64) + 30% (\u00a3gap -6480 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 80.38,
+            "basis": "\u00a323.70 vs \u00a322 tgt \u2014 level 100, WoW -1.54% \u2192 mom 35"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "23.64% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 83.5,
+            "basis": "22.10% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.71\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 98.64,
+            "basis": "5.17% outside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -19.6% vs target"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.7143,
+        "new_reviews": 14,
+        "star_breakdown": {
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 13
+        },
+        "negatives": 1,
+        "negative_reviews": [
+          {
+            "stars": 1,
+            "author": "Mayukh Guha",
+            "text": "I am not sure about the other reviews which rate this place wonderful, but my experience for the dinner has been underwhelming. Rarely do I give such poor review. It was a weekday dinner but that can't be an excuse of them running out of items on the menu like the firecracker or hell ramen. We ordered three different Ramens and all of them were way below expectations. The tonkotsu was topped up with a nasty chilli oil hurting the throat on every bite. The pumpkin rolls were underwhelming and forgotten about and brought just before the desserts. The mochi ice-cream was strictly ok and the mocktails were zero flavour. I would not recommend this place as there are many other great Japanese options around. Highly disappointed.",
+            "date": "2026-11-30",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-30..2026-12-06 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-07."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-30.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-06",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 2395.0,
+        "orders": 75,
+        "aov": 31.93,
+        "new_customers": null,
+        "rating": 4.44,
+        "open_hours_pct": 99.6,
+        "avg_prep_min": 11.9,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 4.5,
+        "rider_wait_5min_pct": 3.4,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": 19.1,
+          "orders_abs": null,
+          "prev_gmv": 2011.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": -5.5,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": []
+    }
+  }
+}

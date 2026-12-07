@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-07",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-30 \u2013 2026-12-06",
+    "commencing": "2026-11-30",
+    "ending": "2026-12-06"
+  },
+  "sites": {
+    "M18": {
+      "code": "M18",
+      "name": "Maki 18",
+      "gm": "Imre Balogh",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 46814.62,
+          "target": 42000.0,
+          "var_pct": 11.46,
+          "prev": 45858.04,
+          "wow_abs": 956.58,
+          "wow_pct": 2.09
+        },
+        "covers": {
+          "actual": 1919,
+          "prev": 1877,
+          "wow_abs": 42,
+          "wow_pct": 2.24
+        },
+        "sph": {
+          "actual": 23.42,
+          "prev": 23.61,
+          "wow_abs": -0.19,
+          "wow_pct": -0.8,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.17,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 21.37,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 704.84
+        },
+        "waste": {
+          "actual": 512.27
+        },
+        "delivery_total": {
+          "sales": 1873.03,
+          "days": 7,
+          "target": 6300.0,
+          "target_days": 7,
+          "var_pct": -70.27,
+          "orders": 64,
+          "order_days": 6,
+          "prev": 1539.33,
+          "wow_abs": 333.7,
+          "wow_pct": 21.68,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 1.21,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -4.4,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-30"
+      },
+      "efficiency_score": {
+        "score": 92,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+11.46) + 30% (\u00a3gap +4815 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 82.6,
+            "basis": "\u00a323.42 vs \u00a322 tgt \u2014 level 100, WoW -0.80% \u2192 mom 42"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "21.37% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 82.45,
+            "basis": "22.17% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.71\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-4.40% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.7059,
+        "new_reviews": 17,
+        "star_breakdown": {
+          "1": 0,
+          "2": 1,
+          "3": 0,
+          "4": 2,
+          "5": 14
+        },
+        "negatives": 1,
+        "negative_reviews": [
+          {
+            "stars": 2,
+            "author": "Chang",
+            "text": "(Translated by Google) The ramen was awful! Extremely salty!!\n\nI don't understand why there's such a long queue; the price is terrible.\n\nThere didn't seem to be enough servers; you had to wait forever for water. The sushi was okay, but the pieces were tiny, and the soy sauce was unbearably salty.\n\n(Original)\n\u5f88\u96be\u5403\u7684\u62c9\u9762\uff01\u7279\u522b\u7279\u522b\u54b8\uff01\uff01\n\u6211\u4e0d\u660e\u767d\u4e3a\u4ec0\u4e48\u4f1a\u6392\u957f\u961f\uff0c\u6027\u4ef7\u6bd4\u5f88\u5dee\n\u611f\u89c9\u670d\u52a1\u5458\u6570\u91cf\u4e5f\u4e0d\u591f\uff0c\u6c34\u90fd\u8981\u7b49\u534a\u5929\n\u5bff\u53f8\u5473\u9053\u8fd8\u884c\uff0c\u4f46\u662f\u4e2a\u5934\u54aa\u54aa\u5c0f\uff0c\u9171\u6cb9\u4e5f\u54b8\u7684\u4e0d\u884c",
+            "date": "2026-11-30",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-30..2026-12-06 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-07."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-30.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Toilet seat",
+            "priority": "\u2014",
+            "logged_week": "15/10/2026",
+            "owner": "Ross",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-06",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 1970.0,
+        "orders": 64,
+        "aov": 30.78,
+        "new_customers": null,
+        "rating": 5.0,
+        "open_hours_pct": 99.8,
+        "avg_prep_min": 15.6,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.3,
+        "rider_wait_5min_pct": 5.1,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": 48.3,
+          "orders_abs": null,
+          "prev_gmv": 1328.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": 24.0,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": []
+    }
+  }
+}
