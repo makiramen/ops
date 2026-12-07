@@ -520,7 +520,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
         <tbody id="dailyRows"></tbody>
       </table></div>
     </div>
-    <div class="card" id="rooCard"><div class="ch"><div><h3>Deliveroo · weekly and daily</h3><div class="small">Same ten columns, thresholds and tints as the Control Centre Deliveroo panel. Weekly rows are the week of the latest Deliveroo drop (week to date) and the week before; daily rows are the latest 7 posted days. Not tied to the week picker.</div></div><span class="tag t-auto">AUTO</span></div><div id="rooOps"></div></div>
+    <div class="card" id="rooCard"><div class="ch"><div><h3>Deliveroo · weekly and daily</h3><div class="small">Same ten columns, thresholds and tints as the Control Centre Deliveroo panel. Weekly rows are the week of the latest Deliveroo drop (week to date) and the week before; daily rows are the latest 7 posted days. Not tied to the week picker.</div></div><span class="tag t-auto">AUTO</span></div><div id="rooNote" class="small" style="display:none;font-weight:700;color:#E94E1B;margin:0 0 8px"></div><div id="rooOps"></div></div>
     <div class="card">
       <div class="ch"><h3>Broth quality · daily check</h3><span class="tag t-auto">MAPAL</span></div>
       <div class="small">Tonkotsu and Tori Paitan refractometer readings from the Mapal Broth Check, measured after the restaurant adds water. Spec is the AM Control Centre Broth tab spec. Out of spec or missed turns the day red; the HC fixes it and the DEC (<span class="decName"></span>) follows up.</div>
@@ -844,7 +844,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
 (function(){
 var WK=__WK__;
 /* Delivery: Auto Cash Up Raw Data 2, col E Delivery Target, col G Delivery (Gross £). All delivery platforms as cashed up, not Deliveroo only. */
-var DELJ=__DEL__,DEL=DELJ.d||{};var DROO=__DROO__,DD=DROO.d||{},DW=DROO.w||{};
+var DELJ=__DEL__,DEL=DELJ.d||{};var DROO=__DROO__,DD=DROO.d||{},DW=DROO.w||{};(function(){var e=document.getElementById('rooNote');if(e&&DROO.notice){e.textContent=DROO.notice;e.style.display=''}})();
 WK.forEach(function(w){var b=new Date(w.wc+'T00:00:00Z').getTime(),s=0,t=0,n=0;for(var i=0;i<7;i++){var r=DEL[new Date(b+i*864e5).toISOString().slice(0,10)];if(r){n++;s+=r[1];t+=r[0]||0}}w.del=n?s:null;w.delT=n&&t?t:null});
 var NOTES=__NOTES__;
 /* Reviews: Google Reviews sheet, this site. Labour budget: Mona Lisa. EOTM: Hanna's per site sheets. */

@@ -6074,6 +6074,7 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
   const tdS = 'font-size:12px; color:var(--ink); text-align:right; padding:4px 6px; border-bottom:1px solid var(--line);';
   const na  = '<span style="color:var(--ink-3);">n/a</span>';
   h += `<div class="panel-head" style="color:var(--ink-2); margin-top:4px;"><span class="dot" style="background:var(--ink-3);"></span>Last 7 days${monday ? ', ' + esc(rooPanelDate(monday)) + ' to ' + esc(rooPanelDate(rooPanelAddDays(monday, 6))) : ''}</div>`;
+  if (daily && daily.notice) h += `<div style="font-size:12px; font-weight:600; color:var(--amber); margin:0 0 10px;">${esc(daily.notice)}</div>`;
   if (!daily || !monday) {
     h += `<div style="font-size:12px; color:var(--ink-3); margin-bottom:14px;">No Deliveroo daily feed available (data/deliveroo_daily.json).</div>`;
   } else {
@@ -7245,6 +7246,7 @@ const MEETING_RISK = {
       + 'FOH and BOH are actual completed shifts, shown in £ and as a share of the final total labour cost. '
       + 'Wage % is total labour ÷ sales. Grouped by region, then sales highest first. '
       + 'Source: Auto Cash Up workbook, <b>Raw Data 2</b>. Refreshed daily at 12:15 Dubai.'
+      + (ROO && ROO.notice ? '<br><b style="color:var(--amber)">' + String(ROO.notice).replace(/</g,'&lt;') + '</b>' : '')
       + (ROO ? '<br><b>Deliveroo</b> is the day\'s orders delivered, estimated prep time (green to 16.50 min, amber to 18.50, red above, the Red Light rule) and any missing items %, restaurant error cancellations or rejections, from the Deliveroo Daily Master sheet (Deliveroo\'s morning CSV drops, ingested hourly), latest day ' + shortDate(ROO.to) + '. Red Light when prep is above 15.00 min or there is any issue (missing items, restaurant error cancellation or rejection). Click a cell for the last 7 days and the weekly figures. A dot means no Deliveroo row for that site and day.' : '')
       + (rv
         ? '<br><b>Google reviews</b> lead on the rolling <b>7 days</b> to ' + shortDate(rv.window_to)

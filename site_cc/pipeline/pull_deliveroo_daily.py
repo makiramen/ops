@@ -55,8 +55,14 @@ for r in rows[1:]:
         wc=monday(d);cur=WEEK.setdefault(code,{}).get(wc,[None,None,None])
         WEEK[code][wc]=[cur[i] if cur[i] is not None else w[i] for i in range(3)]
 # 07/12/2026 (Michael): orders fallback from Deliveroo's Daily Sales CSV, only where Daily Summary has no orders figure (data/deliveroo_orders_fallback.json)
-try:FB=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data','deliveroo_orders_fallback.json'))).get('d',{})
-except Exception:FB={}
+try:_FB=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data','deliveroo_orders_fallback.json')))
+except Exception:_FB={}
+FB=_FB.get('d',{});NOTICE=_FB.get('notice',{})
+def notice(has_prep,obj):
+    """Attach the notice for days that still have no prep figure, and let 'to' reach those days so the rest of the day shows."""
+    days=sorted(d for d in NOTICE if lo<=d<today.isoformat() and not has_prep(d))
+    if days:obj['notice']=' '.join(NOTICE[d] for d in days);obj['to']=max([x for x in [obj.get('to')]+days if x])
+    return obj
 for d,m in FB.items():
     if d<lo or d>=today.isoformat():continue
     for code,n in m.items():
@@ -75,6 +81,7 @@ def write(path,obj,label):
         diff=[k for k in set(list(old.get('d',{}))+list(obj['d'])) if old.get('d',{}).get(k)!=obj['d'].get(k)]
         print(label,'check: days differing',len(diff),sorted(diff)[-5:]);return
     obj['d']=merge(old.get('d'),obj['d']);obj['w']=merge(old.get('w'),obj['w']);obj['to']=latest(obj['d']) if 'site' in obj else obj['to']
+    notice((lambda d:(obj['d'].get(d) or [None,None])[1] is not None) if 'site' in obj else (lambda d:any(r[1] is not None for r in (obj['d'].get(d) or {}).values())),obj)
     save(path,obj);print(label,'days',len(obj['d']),'to',obj['to'])
 if A.site:
     if not A.data:sys.exit('--site needs --data')

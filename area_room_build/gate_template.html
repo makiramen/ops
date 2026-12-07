@@ -625,6 +625,7 @@ function drooDaily(codes,showCard){
     var meta=D.sites_meta[c];
     var h='<div class="roo-panel"><h4><span class="sitecell" data-site="'+c+'">Deliveroo · '+meta.name+'</span>'+(meta.support?' <span class="pill p-n">support</span>':'')+'</h4>';
     if(!meta.droo)return h+'<div class="sub">Not on Deliveroo.</div></div>';
+    if(Q.notice)h+='<div class="sub" style="font-weight:700;color:#E94E1B">'+String(Q.notice).replace(/</g,"&lt;")+'</div>';
     h+='<div class="tblwrap"><table class="roo-full"><colgroup><col class="c-lab"><col span="10" class="c-m"></colgroup><thead><tr><th></th><th>Revenue</th><th>Orders</th><th>AOV</th><th>Rating</th><th>Open %</th><th>Prep</th><th>Inacc %</th><th>Rider %</th><th>Busy %</th><th>Overall</th></tr></thead><tbody>';
     h+='<tr class="roo-band"><td colspan="11">Weekly · Deliveroo weekly summary</td></tr>';
     var wr=0;
