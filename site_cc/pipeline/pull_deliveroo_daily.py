@@ -54,6 +54,14 @@ for r in rows[1:]:
     if any(x is not None for x in w):
         wc=monday(d);cur=WEEK.setdefault(code,{}).get(wc,[None,None,None])
         WEEK[code][wc]=[cur[i] if cur[i] is not None else w[i] for i in range(3)]
+# 07/12/2026 (Michael): orders fallback from Deliveroo's Daily Sales CSV, only where Daily Summary has no orders figure (data/deliveroo_orders_fallback.json)
+try:FB=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','data','deliveroo_orders_fallback.json'))).get('d',{})
+except Exception:FB={}
+for d,m in FB.items():
+    if d<lo or d>=today.isoformat():continue
+    for code,n in m.items():
+        row=DAY.setdefault(code,{}).setdefault(d,[None]*11)
+        if row[0] is None:row[0]=int(n)
 pulled=today.isoformat();src='Deliveroo Daily Master, Daily Summary (Deliveroo daily ops CSVs, ingested hourly)'
 def latest(dd):
     ds=[d for d,v in dd.items() if v[1] is not None];return max(ds) if ds else None
