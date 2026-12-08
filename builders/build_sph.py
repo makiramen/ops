@@ -70,6 +70,7 @@ def main():
     # 08/12/2026 (Michael: attach names to who sold what): initials -> first name + surname initial, from the upsell archive
     try: NM = json.load(open(os.path.join(R, 'data', 'upsell', 'names.json')))
     except Exception: NM = {}
+    qr = lambda n: 'QR code' if re.match(r'CIC(\s*\d|$)', n, re.I) else n      # 08/12/2026 (Michael): CIC is QR code payments, not a person
     seen = {}
     for w in uweeks:
         for c, P in srv.get(w, {}).items(): seen.setdefault(c, set()).update(P)
@@ -86,7 +87,9 @@ def main():
                 'weeks': {w: uw[w] for w in uweeks},
                 'days': {d: {c: {k: v[k] for k in ('c', 'u', 'b', 'su', 't', 'rb', 'bb')} for c, v in days[d].items() if c in meta} for d in last_days},
                 'srv': {w: {c: [[i] + p for i, p in sorted(P.items(), key=lambda x: -sum(x[1][:4]))] for c, P in srv[w].items()} for w in uweeks},
-                'names': {c: {i: NM[c][i] for i in sorted(I) if i in NM.get(c, {})} for c, I in seen.items() if isinstance(NM.get(c), dict)},
+                'names': {c: {i: qr(NM[c][i]) for i in sorted(I) if i in NM.get(c, {})} for c, I in seen.items() if isinstance(NM.get(c), dict)},
+                # 08/12/2026 (Michael: Individuals tab, This week and Last week show daily upsells): servers day by day for the last two weeks on file
+                'srv_days': {d: {c: v.get('srv') or [] for c, v in days[d].items() if c in meta} for d in sorted(days) if monday(d) in uweeks[-2:]},
                 'srv_day': ({c: v.get('srv') or [] for c, v in days[last_days[-1]].items() if c in meta} if last_days else {})},
     }
     dst = os.path.join(R, 'data', 'sph'); os.makedirs(dst, exist_ok=True); fp = os.path.join(dst, 'sph.json')
