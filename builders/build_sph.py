@@ -68,6 +68,17 @@ def main():
         for c, v in wtd['sites'].items():
             dd = [day for day, d in ((K.get('sites') or {}).get(c, {}).get('days') or {}).items() if d and d.get('covers') and d.get('sit_in_gross')]
             v['ly'], v['lyc'] = ly_of(c, dd, len(dd))      # the same days of the week last year, all of them or no figure
+    # 08/12/2026 (Michael: Site CC SPH tab, yesterday and the same day last year): SPH day by day for the last two Kobas weeks,
+    # dsph[day][site] = [sph, covers, last year sph, last year covers] (same weekday 364 days back)
+    dsph = {}
+    for f in kf[-2:]:
+        try: K2 = json.load(open(f))
+        except Exception: continue
+        for c, s2 in (K2.get('sites') or {}).items():
+            if c not in meta: continue
+            for day, d in (s2.get('days') or {}).items():
+                if d and d.get('covers') and d.get('sit_in_gross'):
+                    l, lc = ly_of(c, [day], 1); dsph.setdefault(day, {})[c] = [round(d['sit_in_gross'] / d['covers'], 2), int(d['covers']), l, lc]
     # upsell days
     days = {}
     for f in sorted(glob.glob(os.path.join(R, 'data', 'upsell', 'days', '*.json'))):
@@ -105,6 +116,7 @@ def main():
                    'sph': [sph.get(c, {}).get(w) for w in weeks], 'cov': [cov.get(c, {}).get(w) for w in weeks],
                    'ly': [x[0] for x in lys[c]], 'lyc': [x[1] for x in lys[c]]} for c in order],
         'wtd': wtd,
+        'dsph': {d: dsph[d] for d in sorted(dsph)},
         'ups': {'first': min(days) if days else None, 'last': max(days) if days else None, 'ndays': len(days),
                 'weeks': {w: uw[w] for w in uweeks},
                 'days': {d: {c: {k: v[k] for k in ('c', 'u', 'b', 'su', 't', 'rb', 'bb')} for c, v in days[d].items() if c in meta} for d in last_days},
