@@ -5,6 +5,7 @@ Reads only files already in the repo, no network:
   data/kobas/wc_<this Monday>.json the week in progress, day by day (sit in gross / covers, the same SPH basis)
   data/upsell/days/*.json          upsell units, ramen bills and server initials per finished day (site_cc/live/archive_upsell.py)
   site_cc/sites.json               site names and clusters
+  site_cc/data/<site>/ly.json      last year's daily cash up (sales, covers, delivery), for the year on year comparison
 
 Rulings (Michael, 02/12/2026): SPH target is 23.50 now (OKR), then 25, then 30. Sites run week on week, month on month and
 over the last 13 weeks. A week belongs to the month its Monday falls in (same rule as the period view). Corporate sites only.
@@ -47,6 +48,26 @@ def main():
                         g += d['sit_in_gross']; n += d['covers']; dn += 1; last = max(last or day, day)
                 if n: S[c] = {'sph': round(g / n, 2), 'cov': int(n), 'days': dn}
             if S: wtd = {'wc': wc, 'through': last, 'sites': S}
+    # 08/12/2026 (Michael: show the previous year in SPH too). Last year = the same weekdays 52 weeks earlier (364 days back,
+    # the Site CC rule), sit in sales per cover from the cash up: site_cc/data/<site>/ly.json d[date] = [sales, covers, delivery],
+    # sit in = sales less delivery. A closed week needs 6 or more of its 7 days cashed up last year, otherwise no figure.
+    LYD = {}
+    for c in meta:
+        try: LYD[c] = json.load(open(os.path.join(R, 'site_cc', 'data', c, 'ly.json'))).get('d') or {}
+        except Exception: LYD[c] = {}
+    def ly_of(c, dates, need):
+        g = n = 0.0; k = 0
+        for iso in dates:
+            r = LYD.get(c, {}).get((datetime.date.fromisoformat(iso) - datetime.timedelta(364)).isoformat())
+            if r and r[1] and r[0] - (r[2] or 0) > 0: g += r[0] - (r[2] or 0); n += r[1]; k += 1
+        return (round(g / n, 2), int(n)) if n and k >= need else (None, None)
+    def wk_days(wc): return [(datetime.date.fromisoformat(wc) + datetime.timedelta(i)).isoformat() for i in range(7)]
+    lys = {c: [ly_of(c, wk_days(w), 6) if w in sph.get(c, {}) else (None, None) for w in weeks] for c in meta}
+    if wtd:
+        K = json.load(open(kf[-1]))
+        for c, v in wtd['sites'].items():
+            dd = [day for day, d in ((K.get('sites') or {}).get(c, {}).get('days') or {}).items() if d and d.get('covers') and d.get('sit_in_gross')]
+            v['ly'], v['lyc'] = ly_of(c, dd, len(dd))      # the same days of the week last year, all of them or no figure
     # upsell days
     days = {}
     for f in sorted(glob.glob(os.path.join(R, 'data', 'upsell', 'days', '*.json'))):
@@ -81,7 +102,8 @@ def main():
         'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'target': TARGET, 'weeks': weeks,
         'clusters': {g: {'am': v.get('am'), 'dam': v.get('dam')} for g, v in (SJ.get('clusters') or {}).items()},
         'sites': [{'code': c, 'name': meta[c].get('name') or c, 'cluster': (info.get(c) or {}).get('cluster') or meta[c].get('cluster'),
-                   'sph': [sph.get(c, {}).get(w) for w in weeks], 'cov': [cov.get(c, {}).get(w) for w in weeks]} for c in order],
+                   'sph': [sph.get(c, {}).get(w) for w in weeks], 'cov': [cov.get(c, {}).get(w) for w in weeks],
+                   'ly': [x[0] for x in lys[c]], 'lyc': [x[1] for x in lys[c]]} for c in order],
         'wtd': wtd,
         'ups': {'first': min(days) if days else None, 'last': max(days) if days else None, 'ndays': len(days),
                 'weeks': {w: uw[w] for w in uweeks},
