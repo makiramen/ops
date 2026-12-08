@@ -10,7 +10,7 @@ the project doc claude/kobas-live-route.md:
 Michael's rulings 24/11/2026:
   * covers, revenue, SPH and wage % only count tables that are CLOSED (audit action finalpayment on the tab)
   * upsell units and ramen with sushi counts show as rung; their per cover versions use closed tables only
-  * eat in only, staff tabs excluded, corporate sites, server initials only (the repo is public), no upsell targets yet
+  * eat in only, staff tabs excluded, corporate sites, servers as first name + surname initial (08/12/2026, Michael: attach names to who sold what; the repo is public, so never the full surname), no upsell targets yet
   * live wage % is an ESTIMATE: hours clocked in so far x the site's cost per hour last completed week / closed sales
   * a missing input is flagged by name and left null, never filled with zero
 26/11/2026 (Michael: make it as tight as humanly possible against the cash up, last pull at midnight):
@@ -38,6 +38,13 @@ def gbp(s):
     try: return float(re.sub(r'[^0-9.\-]', '', s) or 0)
     except ValueError: return 0.0
 def initials(name): return ''.join(w[0] for w in re.split(r'[\s\-]+', name.strip()) if w).upper()[:4] or '?'
+def who(name):
+    """08/12/2026 (Michael): first name + surname initial, e.g. 'Wei T.'. Never the full surname (public repo)."""
+    w = [p for p in re.split(r'\s+', name.strip()) if p]
+    if not w: return '?'
+    f = w[0][:1].upper() + w[0][1:]
+    if len(w) == 1: return f
+    return name.strip() if not w[-1][:1].isalpha() else f + ' ' + w[-1][:1].upper() + '.'      # a till login such as 'Cashier 4' stays as it is
 
 
 def parse_orders(page):
@@ -472,8 +479,11 @@ def build(site, day, now, k, vnames=None):
     for x in rows:
         if x['closed'] and not x['staff']: HA[x['time'][:2]] = round(HA.get(x['time'][:2], 0.0) + x['rev'], 2)
     S = {}
-    for x in E: S.setdefault(initials(re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I)), []).append(x)
-    o['servers'] = sorted(({'i': i, **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
+    NM = {}
+    for x in E:
+        nm = re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I); i = initials(nm); S.setdefault(i, []).append(x)
+        if who(nm) not in NM.setdefault(i, []): NM[i].append(who(nm))
+    o['servers'] = sorted(({'i': i, 'n': ' / '.join(sorted(NM[i])), **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
     if A is not None:
         rid = None
         try: rota, rid = rota_today(k, vid, day)

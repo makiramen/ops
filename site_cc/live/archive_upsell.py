@@ -2,7 +2,9 @@
 upselling most items and how many bills have ramen on them, run the sites WoW, MoM and the last 13 weeks").
 
 The Site CC Live tab only ever holds one day (branch live-data is force pushed). This keeps every finished day:
-  data/upsell/days/<YYYY-MM-DD>.json   one file per trading day, every corporate site, server initials only (public repo)
+  data/upsell/days/<YYYY-MM-DD>.json   one file per trading day, every corporate site, servers keyed by initials
+  data/upsell/names.json               site -> initials -> first name + surname initial (08/12/2026, Michael: attach names
+                                       to who sold what; never a full surname, the repo is public)
 
 It does not re-implement anything: each site and day is built by site_cc/live/pull_live.py build(), the same code and the
 same rulings as the Live tab (eat in, staff tabs excluded, covers and sit in sales on the cash up basis once cashed up).
@@ -11,7 +13,8 @@ The wage side of build() is switched off here (no rota pages are read), so a 13 
 Usage: archive_upsell.py --root OPS_ROOT [--days 3] [--minutes 20]
   --days N      look back N finished days (3 for the daily run, 91 for the 13 week backfill)
   --minutes M   stop starting new days after M minutes; the next run carries on from where this one stopped
-A day is pulled when its file is missing, or (last 3 days only) when a site's covers were not yet from the Cash Log.
+A day is pulled when its file is missing, or (last 3 days only) when a site's covers were not yet from the Cash Log,
+or when it holds a server whose name is not in names.json yet (so one run with --days 91 names the whole history).
 Env: KOBAS_COMPANY_ID / KOBAS_USERNAME / KOBAS_PASSWORD, LIVE_SITES.
 """
 import os, sys, json, argparse, datetime, time
@@ -50,14 +53,19 @@ def main():
     last = now.date() - datetime.timedelta(1 if now.hour >= 6 else 2)
     sites = [s.strip() for s in (os.environ.get('LIVE_SITES') or DEFAULT_SITES).split(',') if s.strip()]
     sites = [s for s in sites if s in PL.V and s not in PL.FRANCHISE]
+    nf = os.path.join(A.root, 'data', 'upsell', 'names.json')
+    try: NAMES = json.load(open(nf))
+    except Exception: NAMES = {}
+    tried = set(NAMES.pop('_tried', []))      # days already re-read for names: never pulled twice for that reason
     todo = []
     for n in range(max(1, A.days)):
         d = last - datetime.timedelta(n); f = os.path.join(out, d.isoformat() + '.json')
         if not os.path.exists(f): todo.append(d); continue
-        if n < 3:
-            try:
-                if any(not v.get('cs') for v in json.load(open(f)).get('sites', {}).values()): todo.append(d)
-            except Exception: todo.append(d)
+        try:
+            SS = json.load(open(f)).get('sites', {})
+            if n < 3 and any(not v.get('cs') for v in SS.values()): todo.append(d)
+            elif d.isoformat() not in tried and any(r[0] not in NAMES.get(s, {}) for s, v in SS.items() for r in v.get('srv') or []): todo.append(d)
+        except Exception: todo.append(d)
     if not todo: print('upsell archive: nothing to pull, newest day', last); return 0
     k = PL.Kobas()
     if not k.login(): print('LOGIN FAILED', file=sys.stderr); return 30
@@ -65,7 +73,11 @@ def main():
     for d in todo:                                        # newest first
         if time.time() - t0 > A.minutes * 60: print('time box reached,', len(todo) - done, 'days left for the next run'); break
         def one(s):
-            try: return s, compact(PL.build(s, d, now, k, {}))
+            try:
+                o = PL.build(s, d, now, k, {})
+                for r in o.get('servers') or []:
+                    if r.get('n'): NAMES.setdefault(s, {})[r['i']] = r['n']
+                return s, compact(o)
             except Exception as e: print('ERR', s, d, repr(e)[:200], file=sys.stderr); return s, 'ERR'
         with ThreadPoolExecutor(4) as ex: res = list(ex.map(one, sites))
         errs = [s for s, o in res if o == 'ERR']; S = {s: o for s, o in res if o and o != 'ERR'}
@@ -77,6 +89,8 @@ def main():
                     if s in errs: S[s] = v
             except Exception: pass
         json.dump({'day': d.isoformat(), 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
+        if not errs: tried.add(d.isoformat())
+        json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
         done += 1
         print(d, 'sites', len(S), 'upsells', sum(sum(v['u']) for v in S.values()), 'ramen bills', sum(v['rb'] for v in S.values()), 'errors', errs or 'none', flush=True)
     return 0
