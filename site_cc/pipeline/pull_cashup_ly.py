@@ -18,6 +18,13 @@ for i,e in V.EXPECTED_HEADERS.items():
     if _got!=e.strip() and _got!=e.strip()+' Kobas':sys.exit(f'FATAL: {RNG} column {i} is {h[i] if i<len(h) else None!r}, expected {e!r}')   # 11/11/2026: RAW Data Franchisee heads col 24 'No. Of Customers Kobas', same column
 T=C.today();hi=(T-datetime.timedelta(357)).isoformat();lo='2025-04-01'
 d={}
+# 08/12/2026 (Michael: Newcastle was open last year): days the sheet does not hold come from ly_kobas.json beside ly.json, the
+# Kobas Cash Log pulled once by kobas_weekly/probe_ly_cashlog.py (same sales, covers, delivery). A sheet row always wins.
+try:
+    for dt,v in (__import__('json').load(open(os.path.join(a.data,'ly_kobas.json'))).get('d') or {}).items():
+        if lo<=dt<=hi and v and v[0]:d[dt]=[round(v[0],2),int(v[1] or 0),round(v[2] or 0.0,2)]
+except Exception:pass
+kb=len(d)
 for r in rows[1:]:
     r=r+['']*(30-len(r))
     if r[V.IDX_VENUE].strip().lower()!=cfg['cashup_venue'].strip().lower():continue   # 12/11/2026: case-insensitive (franchise labels)
@@ -27,5 +34,5 @@ for r in rows[1:]:
     if not sales:continue   # a £0 row is not cashed up
     d[dt]=[round(sales,2),int(V.num(r[V.IDX_COVERS]) or 0),round(V.num(r[V.IDX_DELIVERY]) or 0.0,2)]
 P=os.path.join(a.data,'ly.json')
-o={'src':'Auto Cash Up, Raw Data 2 (last year)','pulled':T.isoformat(),'from':min(d) if d else None,'to':max(d) if d else None,'d':dict(sorted(d.items()))}
+o={'src':'Auto Cash Up, Raw Data 2 (last year)'+(' + Kobas Cash Log for days not on the sheet' if kb else ''),'pulled':T.isoformat(),'from':min(d) if d else None,'to':max(d) if d else None,'d':dict(sorted(d.items()))}
 C.save(P,o);print('cash up LY',a.site,'days',len(d),'to',o['to'])

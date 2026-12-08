@@ -17,9 +17,9 @@
    ===================================================================== */
 (function(){
   var ROOT, D = null, ERR = null, LOADING = false;
-  var ST = { view: 'wow', cluster: 'all', up: null, upSort: 'p100', open: null, dwk: 'lw', dday: false };
-  try { var sv = JSON.parse(localStorage.getItem('amcc_sph_v1') || '{}'); if (sv.view) ST.view = sv.view; if (sv.cluster) ST.cluster = sv.cluster; } catch (e) {}
-  function save(){ try { localStorage.setItem('amcc_sph_v1', JSON.stringify({ view: ST.view, cluster: ST.cluster })); } catch (e) {} }
+  var ST = { view: 'wow', cluster: 'all', yv: 'q', up: null, upSort: 'p100', open: null, dwk: 'lw', dday: false };
+  try { var sv = JSON.parse(localStorage.getItem('amcc_sph_v1') || '{}'); if (sv.view) ST.view = sv.view; if (sv.cluster) ST.cluster = sv.cluster; if (sv.yv) ST.yv = sv.yv; } catch (e) {}
+  function save(){ try { localStorage.setItem('amcc_sph_v1', JSON.stringify({ view: ST.view, cluster: ST.cluster, yv: ST.yv })); } catch (e) {} }
   var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   function dt(iso){ return new Date(iso + 'T00:00:00Z'); }
@@ -117,7 +117,7 @@
   function monthVal(s, key, M){ var p = (M[key] || []).map(function(i){ return [s.sph[i], s.cov[i]]; }); if (D.wtd && D.wtd.wc.slice(0, 7) === key) { var w = D.wtd.sites[s.code]; if (w) p.push([w.sph, w.cov]); } return wavg(p); }
   /* ---------- last year (08/12/2026) ---------- */
   /* items = [this year SPH, covers, last year SPH, last year covers]. Like for like: only items with both years count. */
-  function yoy(items){ var a = [], b = [], n = 0; items.forEach(function(p){ if (p[0] != null && p[1] && p[2] != null && p[3]) { a.push([p[0], p[1]]); b.push([p[2], p[3]]); n++; } }); return { ty: wavg(a), ly: wavg(b), n: n, d: n ? wavg(a) - wavg(b) : null }; }
+  function yoy(items){ var a = [], b = [], n = 0; items.forEach(function(p){ if (p[0] != null && p[1] && p[2] != null && p[3]) { a.push([p[0], p[1]]); b.push([p[2], p[3]]); n++; } }); var ct = 0, cl = 0; a.forEach(function(x){ ct += x[1]; }); b.forEach(function(x){ cl += x[1]; }); return { ty: wavg(a), ly: wavg(b), n: n, d: n ? wavg(a) - wavg(b) : null, ct: ct, cl: cl }; }
   function lyAt(s, i){ return s.ly ? s.ly[i] : null; }
   function wkItem(s, i){ return [s.sph[i], s.cov[i], lyAt(s, i), s.lyc ? s.lyc[i] : null]; }
   function wtdItem(s){ var w = D.wtd && D.wtd.sites[s.code]; return w ? [w.sph, w.cov, w.ly == null ? null : w.ly, w.lyc] : [null, 0, null, 0]; }
@@ -205,20 +205,51 @@
     return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Each column is a week commencing Monday. 13 week change is the last week shown against the first.' + (prevQ ? ' These are the 13 weeks before the last 13, ranked on the last of them.' : '') + '</div></div></div>';
   }
 
-  /* 08/12/2026 (Michael: comparison with the previous year): the last 13 weeks, each against the same week last year */
+  /* 08/12/2026 (Michael: comparison with the previous year, with sub comparisons under it: this week, last week, the month,
+     13 weeks, the 13 before, 26 weeks). Every one is the same days or weeks 52 weeks earlier. */
+  function pch(a, b){ if (a == null || !b) return '<span class="sph-na">n/a</span>'; var v = (a - b) / b * 100; if (Math.abs(v) < 0.05) return '<span class="sph-flat">0.0%</span>'; return '<span class="' + (v > 0 ? 'sph-up' : 'sph-dn') + '">' + (v > 0 ? '▲ +' : '▼ -') + Math.abs(v).toFixed(1) + '%</span>'; }
+  function headMonth(){ var M = monthsOf(), keys = Object.keys(M).sort(), cur = D.wtd ? D.wtd.wc.slice(0, 7) : null; if (cur && keys.indexOf(cur) < 0) keys.push(cur); var hi = keys.length - 1; while (hi > 0 && (M[keys[hi]] || []).length < 2) hi--; return { M: M, key: keys[hi], cur: cur }; }
+  function yoySubs(){
+    var n = N(), H = headMonth(), P = [];
+    if (D.wtd) P.push({ k: 'wk', lab: 'This week so far', sub: 'w/c ' + dm(D.wtd.wc) + ' to ' + dowdm(D.wtd.through) + ', against the same days last year', items: function(s){ return [wtdItem(s)]; } });
+    P.push({ k: 'lw', lab: 'Last week', sub: 'w/c ' + dm(D.weeks[n - 1]) + ', against the same week last year', items: function(s){ return [wkItem(s, n - 1)]; } });
+    if (n > 1) P.push({ k: 'pw', lab: 'Week before', sub: 'w/c ' + dm(D.weeks[n - 2]) + ', against the same week last year', items: function(s){ return [wkItem(s, n - 2)]; } });
+    P.push({ k: 'mo', lab: MONTHS[+H.key.slice(5, 7) - 1], sub: MONTHS[+H.key.slice(5, 7) - 1] + (H.key === H.cur ? ' so far' : '') + ', every week whose Monday falls in it, against the same weeks last year', items: function(s){ var it = monthItems(s, H.key, H.M); return it.every(function(p){ return p[2] != null && p[3]; }) ? it : []; } });
+    P.push({ k: 'q', lab: 'Last 13 weeks', grid: 1 });
+    if (n > 13) P.push({ k: 'pq', lab: 'Previous 13 weeks', grid: 2 });
+    if (n > 13) P.push({ k: 'h', lab: 'Last ' + n + ' weeks', sub: 'w/c ' + dm(D.weeks[0]) + ' to w/c ' + dm(D.weeks[n - 1]) + ', only the weeks with a figure in both years', items: function(s){ return D.weeks.map(function(_, i){ return wkItem(s, i); }); } });
+    return P;
+  }
   function viewYoy(){
-    var n = N(), W = last13(), o = n - W.length, tot = sites().length;
+    var P = yoySubs(); if (!P.some(function(p){ return p.k === ST.yv; })) ST.yv = 'q';
+    var p = P.filter(function(x){ return x.k === ST.yv; })[0];
+    var h = '<div class="sph-bar" style="margin:0 0 10px"><div class="sph-sub"><b>Year on year</b>' + (p.sub ? ' · ' + p.sub : p.grid === 2 ? ' · the 13 weeks before the last 13, week by week' : ' · week by week') + '</div><div class="sph-seg" role="group" aria-label="Year on year comparison">' + P.map(function(x){ return '<button data-yv="' + x.k + '" aria-pressed="' + (x.k === ST.yv) + '">' + esc(x.lab) + '</button>'; }).join('') + '</div></div>';
+    return h + (p.grid ? yoyGrid(p.grid === 2) : yoyPeriod(p));
+  }
+  /* one period: SPH and covers, this year against last year, like for like */
+  function yoyPeriod(p){
+    var tot = sites().length, L = sites().map(function(s){ return { s: s, y: yoy(p.items(s)) }; }).sort(function(a, b){ return (b.y.d == null ? -99 : b.y.d) - (a.y.d == null ? -99 : a.y.d); });
+    var h = '<div class="sph-card"><div class="sph-scroll"><table class="sph-t"><thead><tr><th class="l" colspan="2">Site</th><th>SPH<br>this year</th><th class="ly">SPH<br>last year</th><th class="ly">Year on year</th><th class="ly">Year on year<br>%</th><th>vs ' + gbp(D.target.now) + '</th><th class="c">Light</th><th>Covers<br>this year</th><th class="ly">Covers<br>last year</th><th class="ly">Covers<br>year on year</th></tr></thead><tbody>';
+    var row = function(rk, lab, y, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="rk">' + rk + '</td><td class="l">' + lab + '</td><td class="big">' + gbp(y.ty) + '</td><td class="ly">' + gbp(y.ly) + '</td><td class="ly">' + chg(y.d) + '</td><td class="ly">' + pch(y.ty, y.ly) + '</td><td>' + gap(y.ty) + '</td><td class="c">' + light(y.ty) + '</td><td>' + (y.n ? y.ct.toLocaleString('en-GB') : '<span class="sph-na">n/a</span>') + '</td><td class="ly">' + (y.n ? y.cl.toLocaleString('en-GB') : '<span class="sph-na">n/a</span>') + '</td><td class="ly">' + (y.n ? pch(y.ct, y.cl) : '<span class="sph-na">n/a</span>') + '</td></tr>'; };
+    var gi = [], gl = 0, k = 0;
+    L.forEach(function(x){ if (x.y.n) { gl++; gi = gi.concat(p.items(x.s)); } h += siteRow(x.s, row(x.y.n ? ++k : '', label(x.s) + (ST.cluster === 'all' ? '<span class="sph-cl">' + esc(x.s.cluster) + '</span>' : ''), x.y)); });
+    h += row('', (ST.cluster === 'all' ? 'Group' : esc(ST.cluster)) + (gl < tot ? '<span class="sph-lfl">like for like, ' + gl + ' of ' + tot + ' sites</span>' : ''), yoy(gi), 'tot');
+    return h + '</tbody></table></div><div class="sph-note">' + KEY() + '<div style="margin-top:6px">Ranked on the year on year change in SPH. Covers are for the same days in both years, so SPH and covers read together: SPH down with covers up is more guests spending less each. The light is this year against ' + gbp(D.target.now) + '. ' + LYNOTE() + '</div></div></div>';
+  }
+  /* 13 weeks, week by week, each against the same week last year (prevQ: the 13 weeks before the last 13) */
+  function yoyGrid(prevQ){
+    var n = prevQ ? Math.max(0, N() - 13) : N(), W = D.weeks.slice(Math.max(0, n - 13), n), o = n - W.length, tot = sites().length;
     var acc = function(s){ return yoy(W.map(function(_, j){ return wkItem(s, o + j); })); };
     var L = sites().map(function(s){ return { s: s, y: acc(s) }; }).sort(function(a, b){ return (b.y.d == null ? -99 : b.y.d) - (a.y.d == null ? -99 : a.y.d); });
     var cell = function(y){ if (y.d == null) return '<td class="c"><span class="sph-h sph-na">n/a</span></td>'; return '<td class="c"><span class="sph-h sph-' + (y.d >= 0 ? 'g' : 'r') + '" title="' + gbp(y.ty) + ' this year, ' + gbp(y.ly) + ' last year' + (y.n > 1 ? ', ' + y.n + ' sites like for like' : '') + '">' + (y.d >= 0 ? '+' : '-') + Math.abs(y.d).toFixed(2) + '</span></td>'; };
     var h = '<div class="sph-card"><div class="sph-scroll"><table class="sph-t heat"><thead><tr><th class="l">Site</th>' + W.map(function(w){ return '<th class="c">' + dm(w).replace(' ', '<br>') + '</th>'; }).join('') + '<th>13 wk<br>this year</th><th class="ly">13 wk<br>last year</th><th class="ly">Year on<br>year</th><th>Weeks up on<br>last year</th></tr></thead><tbody>';
-    var row = function(lab, ys, y, cls, nt){ var have = ys.filter(function(x){ return x.d != null; }), up = have.filter(function(x){ return x.d >= 0; }).length;
+    var row = function(lab, ys, y, cls){ var have = ys.filter(function(x){ return x.d != null; }), up = have.filter(function(x){ return x.d >= 0; }).length;
       return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="l">' + lab + '</td>' + ys.map(cell).join('') + '<td class="big">' + gbp(y.ty) + '</td><td class="ly">' + gbp(y.ly) + '</td><td class="ly">' + chg(y.d) + '</td><td>' + (have.length ? up + ' of ' + have.length : '<span class="sph-na">n/a</span>') + '</td></tr>'; };
     L.forEach(function(x){ h += siteRow(x.s, row(label(x.s), W.map(function(_, j){ return yoy([wkItem(x.s, o + j)]); }), x.y)); });
     var gi = []; sites().forEach(function(s){ W.forEach(function(_, j){ gi.push(wkItem(s, o + j)); }); });
     var gl = sites().filter(function(s){ return acc(s).n; }).length;
     h += row((ST.cluster === 'all' ? 'Group' : esc(ST.cluster)) + (gl < tot ? '<span class="sph-lfl">like for like, ' + gl + ' of ' + tot + ' sites</span>' : ''), W.map(function(_, j){ return groupYoy(o + j); }), yoy(gi), 'tot');
-    return h + '</tbody></table></div><div class="sph-note"><div class="sph-key"><span><i class="sph-light sph-g"></i>Up on last year</span><span><i class="sph-light sph-r"></i>Down on last year</span></div><div style="margin-top:6px">Each cell is that week\u2019s SPH less the same week last year, in pounds per cover; hover for both figures. The 13 week columns only count the weeks with a figure in both years. Ranked on year on year change. ' + LYNOTE() + '</div></div></div>';
+    return h + '</tbody></table></div><div class="sph-note"><div class="sph-key"><span><i class="sph-light sph-g"></i>Up on last year</span><span><i class="sph-light sph-r"></i>Down on last year</span></div><div style="margin-top:6px">Each cell is that week’s SPH less the same week last year, in pounds per cover; hover for both figures. The 13 week columns only count the weeks with a figure in both years. Ranked on year on year change. ' + LYNOTE() + '</div></div></div>';
   }
 
   /* ---------- site drill down (02/12/2026, Michael: click a site row for the weekly roll up of the Site CC Live tab's upsell
@@ -329,7 +360,7 @@
     ROOT.addEventListener('click', function(e){
       var b = e.target.closest ? e.target.closest('button,th[data-sort],[data-dd],tr[data-site]') : null; if (!b) return;
       if (b.dataset.dwk) ST.dwk = b.dataset.dwk; else if (b.dataset.dd) ST.dday = !ST.dday; else if (b.dataset.site) { ST.open = ST.open === b.dataset.site ? null : b.dataset.site; ST.dday = false; }
-      else if (b.dataset.view) ST.view = b.dataset.view; else if (b.dataset.cl) ST.cluster = b.dataset.cl; else if (b.dataset.up) ST.up = b.dataset.up; else if (b.dataset.sort) ST.upSort = b.dataset.sort; else return;
+      else if (b.dataset.yv) ST.yv = b.dataset.yv; else if (b.dataset.view) ST.view = b.dataset.view; else if (b.dataset.cl) ST.cluster = b.dataset.cl; else if (b.dataset.up) ST.up = b.dataset.up; else if (b.dataset.sort) ST.upSort = b.dataset.sort; else return;
       save(); var y = window.scrollY; render(); window.scrollTo(0, y);
     });
     Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab="sph"]'), function(b){ b.addEventListener('click', function(){ load(false); }); });
