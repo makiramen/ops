@@ -2,7 +2,7 @@
    INDIVIDUALS TAB  (AM Control Centre, 08/12/2026, Michael)
    ---------------------------------------------------------------------
    Who sold what, one line per person. Reads data/sph/sph.json (the SPH tab's feed: ups.srv per week and site,
-   ups.srv_days, ups.srv_day, ups.names). Fills #indivRoot inside #tab-indiv, nothing else.
+   ups.srv_days, ups.srv_day, ups.names). Fills #indivRoot, which sits inside the SPH tab (#tab-sph) and is shown by sph_view.js under its Individuals header (19:41 ruling).
    Rulings 08/12/2026 (Michael):
      - individuals keep their own tab (19:21), laid out like the SPH tab: Yesterday, This week, Week view (Last week,
        Last 4 weeks, Last 13 weeks), Month (last six months, Quarter to date, Last quarter) and Week on week
@@ -169,7 +169,7 @@
     if (D.sites.every(function(s){ return s.cluster !== ST.cluster; })) ST.cluster = 'all';
     var P = period(), S = SM(), cl = []; D.sites.forEach(function(s){ if (cl.indexOf(s.cluster) < 0) cl.push(s.cluster); });
     var seg = function(attr, opts, cur, cls){ return '<div class="sph-seg' + (cls || '') + '">' + opts.map(function(o){ return '<button data-' + attr + '="' + esc(o[0]) + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; };
-    var h = '<div class="sph-head"><h2>Individuals</h2></div><div class="sph-bar"><div class="sph-top">' + seg('per', [['yd', 'Yesterday'], ['wk', 'This week'], ['wv', 'Week view'], ['mo', 'Month'], ['wow', 'Week on week']], ST.per) + seg('cl', [['all', 'All regions']].concat(cl.map(function(c){ return [c, c]; })), ST.cluster, ' rg') + '</div>' + (P.subs.length ? seg('sub', P.subs, ST.sub[ST.per], ' sub') : '') + '</div>';
+    var h = '<div class="sph-bar"><div class="sph-top">' + seg('per', [['yd', 'Yesterday'], ['wk', 'This week'], ['wv', 'Week view'], ['mo', 'Month'], ['wow', 'Week on week']], ST.per) + seg('cl', [['all', 'All regions']].concat(cl.map(function(c){ return [c, c]; })), ST.cluster, ' rg') + '</div>' + (P.subs.length ? seg('sub', P.subs, ST.sub[ST.per], ' sub') : '') + '</div>';
     var L = people(P.sets), T = sum(L), q = ST.q.trim().toLowerCase(), show = function(p){ return !q || p.n.toLowerCase().indexOf(q) >= 0 || p.c.toLowerCase().indexOf(q) >= 0 || S[p.c].name.toLowerCase().indexOf(q) >= 0; };
     var card = function(lab, big, small){ return '<div class="sph-card"><div class="sph-llab">' + lab + '</div><div class="sph-big">' + big + '</div><div class="sph-small">' + small + '</div></div>'; };
     var site = function(p){ return '<td><b>' + esc(p.c) + '</b> ' + esc(S[p.c].name) + '</td>'; }, search = '<input class="sph-q" type="search" placeholder="Search a name or site" value="' + esc(ST.q) + '">';
@@ -214,9 +214,7 @@
       var y = window.scrollY; render(); window.scrollTo(0, y);
     });
     ROOT.addEventListener('input', function(e){ if (e.target.classList && e.target.classList.contains('sph-q')) { ST.q = e.target.value; render(); } });
-    Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab="indiv"]'), function(b){ b.addEventListener('click', function(){ load(false); }); });
-    var pn = document.getElementById('tab-indiv'); if (pn && pn.classList.contains('active')) load(false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.INDIV_VIEW = { reload: function(){ load(true); } };
+  window.INDIV_VIEW = { reload: function(){ load(true); }, show: function(){ load(false); } };
 })();

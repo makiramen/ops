@@ -223,6 +223,14 @@
   }
 
   /* ---------- league table: every site ranked for the chosen period, then the regions ---------- */
+  function siteTable(P){
+    var L = sites();
+    var row = function(a){ return cell(a.sph, '<b>' + money(a.sph) + '</b>') + cell(diff(a.sph, T()), chg(a.sph, T())) + cell(a.d, chg(a.ly == null ? null : a.lty, a.ly)) + cell(a.sph, light(a.sph)); };
+    var rows = L.map(function(s){ return '<tr class="sph-p" data-open="' + esc(s.code) + '" title="Click for ' + esc(s.name) + '’s own figures"><td style="text-align:left"><b>' + esc(s.code) + '</b> ' + esc(s.name) + (ST.cluster === 'all' ? '<span class="sph-cl" title="' + esc(s.cluster) + '">' + esc(clAb(s.cluster)) + '</span>' : '') + '</td>' + row(agg([s], P.units)) + '</tr>'; });
+    rows.push('<tr class="sph-tot"><td style="text-align:left">' + esc(scope()) + '</td>' + row(agg(L, P.units)) + '</tr>');
+    var key = '<div class="sph-leg"><span><span class="sph-light g"></span>£' + T().toFixed(2) + ' or above</span><span><span class="sph-light a"></span>within £2.00</span><span><span class="sph-light r"></span>more than £2.00 under</span><span style="font-weight:600">Click a site for its own figures</span></div>';
+    return '<div class="sph-card"><div class="sph-ch"><h3>' + (ST.cluster === 'all' ? 'All sites' : esc(ST.cluster)) + ' · ' + P.lab + '</h3>' + key + '</div>' + tbl('sites', ['Site', 'SPH', 'Against target', 'Against last year', 'Light'], rows) + '</div>';
+  }
   function ord(n){ var v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function ranked(list, units){ var R = {}; list.map(function(s){ return [s.code, agg([s], units).sph]; }).filter(function(x){ return x[1] != null; }).sort(function(x, y){ return y[1] - x[1]; }).forEach(function(x, i){ R[x[0]] = i + 1; }); return R; }
   function posOf(s, P){ var R = ranked(sites(), P.units), n = Object.keys(R).length; return R[s.code] ? ord(R[s.code]) + ' of ' + n + (ST.cluster === 'all' ? ' sites' : ' in the region') : ''; }
@@ -280,21 +288,27 @@
       var th = tb.tHead.rows[0].cells[st.c]; if (th) th.setAttribute('aria-sort', st.d > 0 ? 'ascending' : 'descending'); });
   }
 
+  function HEAD(){ return '<div class="sph-head"><h2>SPH</h2>' + [['site', 'Site'], ['league', 'League table'], ['indiv', 'Individuals']].map(function(o){ return '<button data-view="' + o[0] + '" aria-pressed="' + (ST.view === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function render(){
     if (!ROOT) return; css();
     if (!D) { ROOT.innerHTML = '<div class="sph-card"><div class="sph-empty">' + (ERR ? 'The SPH feed could not be read (' + esc(ERR) + '). Nothing is wrong with the tills: try again in a minute.' : 'Loading SPH') + '</div></div>'; return; }
     if (D.sites.every(function(s){ return s.cluster !== ST.cluster; })) ST.cluster = 'all';
+    var IR = document.getElementById('indivRoot');
+    if (ST.view === 'indiv' && IR && window.INDIV_VIEW) { ROOT.innerHTML = HEAD(); IR.style.display = ''; window.INDIV_VIEW.show(); return; }
+    if (ST.view === 'indiv') ST.view = 'site';
+    if (IR) IR.style.display = 'none';
     var P = period(), cl = []; D.sites.forEach(function(s){ if (cl.indexOf(s.cluster) < 0) cl.push(s.cluster); });
     var seg = function(attr, opts, cur, cls){ return '<div class="sph-seg' + (cls || '') + '">' + opts.map(function(o){ return '<button data-' + attr + '="' + esc(o[0]) + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; };
     if (ST.site && !sites().some(function(s){ return s.code === ST.site; })) ST.site = null;
     var one = ST.site ? sites().filter(function(s){ return s.code === ST.site; }) : null, lg = ST.view === 'league';
-    var h = '<div class="sph-head"><h2>SPH</h2>' + [['site', 'Site'], ['league', 'League table']].map(function(o){ return '<button data-view="' + o[0] + '" aria-pressed="' + (ST.view === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    var h = HEAD();
+
     h += '<div class="sph-bar"><div class="sph-top">' + seg('per', [['yd', 'Yesterday'], ['wk', 'This week'], ['wv', 'Week view'], ['mo', 'Month'], ['yoy', 'YOY']], ST.per) + seg('cl', [['all', 'All regions']].concat(cl.map(function(c){ return [c, c]; })), ST.cluster, ' rg') + '</div>' + (P.subs.length ? seg('sub', P.subs, ST.sub[ST.per], ' sub') : '');
     if (!lg) h += '<div class="sph-seg pick">' + [['', ST.cluster === 'all' ? 'All sites' : 'Whole region']].concat(sites().map(function(s){ return [s.code, s.code + ' ' + s.name]; })).map(function(o){ return '<button data-pick="' + esc(o[0]) + '" aria-pressed="' + ((ST.site || '') === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
     h += '</div>';
     if (lg) h += league(P) + upsells();
     else if (one) h += cards(one, P, one[0].code + ' ' + one[0].name, posOf(one[0], P)) + blocks(one, P, '_' + one[0].code, false);
-    else h += cards(sites(), P, scope()) + blocks(sites(), P, '', true);
+    else h += cards(sites(), P, scope()) + siteTable(P) + blocks(sites(), P, '', true);
     ROOT.innerHTML = h; applySort();
   }
   function load(force){
