@@ -54,7 +54,7 @@ Mapal is the only nomination route. The page nomination form is removed (it only
 - Feeds and all live pages rebuilt from the sheet as read 03/12/2026 10:05 UTC; the nightly reads it the same way from here on.
 
 ## Annotate tab (08/12/2026, Michael)
-- Own tab straight after Live, two sub tabs: Form and Results. The form is the Staff Annotation Form PDF, checkpoint for checkpoint: 8 critical at 5 points (40), 12 service standards at 1 point (12), total 52, or 51 when #16 is N/A.
+- Own tab straight after Live, named SPH (Michael, 08/12: renamed from Annotate), heading Annotate, two sub tabs: Form and Results. The form is the Staff Annotation Form PDF, checkpoint for checkpoint: 8 critical at 5 points (40), 12 service standards at 1 point (12), total 52, or 51 when #16 is N/A.
 - Bands follow the form: green 92% and above, amber 85 to 91.99%, red below 85%. A missed allergen question is an automatic red whatever the score. (The handbook draft of 04/12 said green from 90; the form is the newer document, so 92 is used.)
 - Next annotation: green 13 weeks, amber 4 weeks, red 2 weeks. Second red in a row is flagged "refer to HR". A score of 100 is flagged "£100, AM to verify".
 - Who: GM, AGM, AM and EC positions can fill the form and see results; HC and supervisors see neither.

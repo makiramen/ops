@@ -465,7 +465,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
       <button role="tab" data-t="overview">Overview<span class="tv" id="tvOverview"></span> <span class="caret" data-menu="overview" title="Choose the view" aria-label="Choose the Overview view">▾</span></button>
       <button role="tab" data-t="daily">Daily</button>
       <button role="tab" data-t="live" id="tabLive" hidden><span class="ldot"></span>Live</button>
-      <button role="tab" data-t="annot">Annotate<span class="tv" id="tvAnnot"></span></button>
+      <button role="tab" data-t="annot">SPH<span class="tv" id="tvAnnot"></span></button>
       <button role="tab" data-t="reviews">Reviews</button>
       <button role="tab" data-t="actions">Actions &amp; Compliance</button>
       <button role="tab" data-t="kpi">Weekly KPI Sheet<span class="tv" id="tvKpi"></span> <span class="caret" data-menu="kpi" title="Choose the view" aria-label="Choose the KPI Sheet view">▾</span></button>
@@ -2388,7 +2388,7 @@ function anResults(){if(!anCan())return '<div class="card"><div class="small">An
   return h}
 function renderAnnot(){var el=$('#annotBody');if(!el)return;var od=0,today=nowIso(),seen={};anRows().forEach(function(r){var k=anKey(r.name);if(seen[k])return;seen[k]=1;if(anDue(r)<today)od++});
   var tv=$('#tvAnnot');if(tv)tv.textContent=od?' · '+od:'';if(S.tab!=='annot')return;
-  el.innerHTML='<div class="row"><div><div class="eyebrow">Service Excellence · staff annotation</div><h2>Annotate · '+esc(SITE.label)+'</h2><div class="small" style="margin-top:4px">Score = points earned out of 52, shown as a percentage. Green 92% and above · amber 85 to 91.99% · red below 85%.</div></div><div class="seg" role="tablist" aria-label="Annotate views"><button type="button" data-anv="form" aria-pressed="'+(S.an.v==='form')+'">Form</button><button type="button" data-anv="results" aria-pressed="'+(S.an.v==='results')+'">Results</button></div></div>'+(S.an.v==='form'?anForm():anResults());
+  el.innerHTML='<div class="row"><div><div class="eyebrow">SPH · Service Excellence · staff annotation</div><h2>Annotate · '+esc(SITE.label)+'</h2><div class="small" style="margin-top:4px">Score = points earned out of 52, shown as a percentage. Green 92% and above · amber 85 to 91.99% · red below 85%.</div></div><div class="seg" role="tablist" aria-label="Annotate views"><button type="button" data-anv="form" aria-pressed="'+(S.an.v==='form')+'">Form</button><button type="button" data-anv="results" aria-pressed="'+(S.an.v==='results')+'">Results</button></div></div>'+(S.an.v==='form'?anForm():anResults());
   if(S.an.v==='form')anBar()}
 function anSubmit(){var d=S.an.d,s=anScore(d.a),nm=anWho(d),miss=[];
   if(!nm)miss.push('team member');if(!d.date)miss.push('date');if(!d.shift)miss.push('shift');if(!d.by.trim())miss.push('annotated by');if(!s.done)miss.push((20-s.n)+' checkpoint'+(20-s.n===1?'':'s'));if(!d.gmOk)miss.push('GM sign off');
