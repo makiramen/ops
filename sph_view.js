@@ -8,7 +8,7 @@
      - target is 23.50 now (OKR), then 25, then 30
      - sites run week on week, month on month and over the last 13 weeks
      - upsells are the Site CC Live tab's own: still water, sparkling water, edamame, kimchi, units only,
-       eat in, staff tabs excluded, server initials only; plus how many bills have ramen on them
+       eat in, staff tabs excluded, servers by first name + surname initial (08/12/2026, Michael: attach names to who sold what); plus how many bills have ramen on them
      - a week belongs to the month its Monday falls in (same as the period view)
      - RAG against the target, same shape as the page's SPH rule: green at or above, amber within 2.00 below, red further below
    ===================================================================== */
@@ -188,6 +188,15 @@
 
   /* ---------- site drill down (02/12/2026, Michael: click a site row for the weekly roll up of the Site CC Live tab's upsell
      cards and Ramen with a sushi card; click a card for the last 7 days, day by day) ---------- */
+  /* 08/12/2026 (Michael): names on who sold what. data/upsell/names.json via sph.json; initials until a name is on file */
+  function nm(c, i){ var N = (D.ups.names || {})[c] || {}; return N[i] || i; }
+  function whoTable(c, list, cap){
+    var sv = (list || []).filter(function(r){ return r[5] >= 1; }).map(function(r){ return { r: r, t: r[1] + r[2] + r[3] + r[4] }; }).sort(function(a, b){ return b.t - a.t || b.r[5] - a.r[5]; });
+    if (!sv.length) return '';
+    var h = '<div class="sph-scroll" style="margin-top:12px"><table class="sph-t sph-dt"><thead><tr><th class="l">' + cap + '</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Bills</th><th>Per 100 bills</th><th>Ramen bills</th><th>Ramen + sushi</th><th>Ramen bowls</th><th>Sushi</th></tr></thead><tbody>';
+    sv.forEach(function(x){ var r = x.r; h += '<tr><td class="l"><b>' + esc(nm(c, r[0])) + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td class="big">' + x.t + '</td><td>' + r[5] + '</td><td>' + n1(per(x.t, r[5])) + '</td><td>' + r[6] + '</td><td>' + r[7] + ' (' + pc(per(r[7], r[6])) + ')</td><td>' + r[8] + '</td><td>' + r[9] + '</td></tr>'; });
+    return h + '</tbody></table></div>';
+  }
   function siteRow(s, r){
     var open = ST.open === s.code;
     return r.replace('<tr', '<tr data-site="' + esc(s.code) + '" class="sph-click' + (open ? ' sph-open' : '') + '" title="Click for upsells and ramen with a sushi"') + (open ? '<tr class="sph-det"><td colspan="40">' + detail(s) + '</td></tr>' : '');
@@ -203,7 +212,8 @@
     h += '<div class="sph-dgrid">' + UL.map(function(nm, i){ return '<div class="sph-stat sph-dd" data-dd="1"><div class="l">' + nm + '</div><div class="v">' + a.u[i] + '</div><div class="s">' + n1(per(a.u[i], a.c)) + ' per 100 covers</div></div>'; }).join('');
     var r10 = a.b ? a.su / a.b * 10 : null;
     h += '<div class="sph-stat sph-dd sph-pair" data-dd="1"><div class="l">Ramen with a sushi</div><div class="v">' + n1(r10) + ' <small>sushi for every 10 ramen</small></div><div class="sph-pbar"><i style="width:' + Math.max(0, Math.min(100, (r10 || 0) * 10)) + '%"></i></div><div class="s"><b>' + a.b + '</b> ramen bowls, <b>' + a.su + '</b> sushi. Per 100 covers: <b>' + (a.c ? Math.round(a.b / a.c * 100) : 'n/a') + '</b> ramen, <b>' + (a.c ? Math.round(a.su / a.c * 100) : 'n/a') + '</b> sushi.</div><div class="s"><b>' + a.bb + ' of ' + a.rb + '</b> ramen tables also had sushi. ' + (a.rb - a.bb) + ' went out with no sushi.</div></div></div>';
-    if (!ST.dday) return h + '<div class="sph-sub" style="margin-top:8px">Click any card for this week day by day, from Monday.</div>';
+    var wt = whoTable(s.code, (U.srv[o[2]] || {})[s.code], 'Who sold what, w/c ' + dm(o[2]));
+    if (!ST.dday) return h + wt + '<div class="sph-sub" style="margin-top:8px">Click any card for this week day by day, from Monday.</div>';
     /* 02/12/2026 (Michael): the day table is the selected week only, Monday to Sunday, never days from another week */
     var wkEnd = new Date(dt(o[2]).getTime() + 6 * 864e5).toISOString().slice(0, 10), dk = Object.keys(U.days).sort().filter(function(d){ return d >= o[2] && d <= wkEnd && U.days[d][s.code]; });
     h += '<div class="sph-scroll" style="margin-top:12px"><table class="sph-t sph-dt"><thead><tr><th class="l">w/c ' + dm(o[2]) + ', day by day</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Per 100 covers</th><th>Ramen bowls</th><th>Sushi</th><th>Sushi per 10 ramen</th><th>Ramen tables with sushi</th><th>Covers</th></tr></thead><tbody>';
@@ -211,7 +221,7 @@
     var line = function(lab, x, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="l">' + lab + '</td><td>' + x.u[0] + '</td><td>' + x.u[1] + '</td><td>' + x.u[2] + '</td><td>' + x.u[3] + '</td><td class="big">' + tot(x) + '</td><td>' + n1(per(tot(x), x.c)) + '</td><td>' + x.b + '</td><td>' + x.su + '</td><td>' + n1(x.b ? x.su / x.b * 10 : null) + '</td><td>' + x.bb + ' of ' + x.rb + ' (' + pc(per(x.bb, x.rb)) + ')</td><td>' + (x.c || 0) + '</td></tr>'; };
     dk.forEach(function(d){ var x = U.days[d][s.code]; h += line(dowdm(d), x); T.c += x.c || 0; T.b += x.b; T.su += x.su; T.rb += x.rb; T.bb += x.bb; for (var i = 0; i < 4; i++) T.u[i] += x.u[i]; });
     if (dk.length > 1) h += line((o[0] === 'wk' ? 'Week so far' : 'Week') + ' (' + dk.length + ' days)', T, 'tot');
-    return h + '</tbody></table></div>' + (dk.length < 7 && o[0] !== 'wk' ? '<div class="sph-sub" style="margin-top:6px">' + dk.length + ' of 7 days on file for this week so far; the rest land with the backfill.</div>' : o[0] === 'wk' ? '<div class="sph-sub" style="margin-top:6px">Monday to ' + (dk.length ? dowdm(dk[dk.length - 1]) : 'date') + '. Each new day lands the next morning.</div>' : '');
+    return h + '</tbody></table></div>' + wt + (dk.length < 7 && o[0] !== 'wk' ? '<div class="sph-sub" style="margin-top:6px">' + dk.length + ' of 7 days on file for this week so far; the rest land with the backfill.</div>' : o[0] === 'wk' ? '<div class="sph-sub" style="margin-top:6px">Monday to ' + (dk.length ? dowdm(dk[dk.length - 1]) : 'date') + '. Each new day lands the next morning.</div>' : '');
   }
 
   /* ---------- upsells ---------- */
@@ -265,10 +275,10 @@
     var sv = []; Object.keys(p.srv || {}).forEach(function(c){ if (!inCl[c]) return; (p.srv[c] || []).forEach(function(r){ var t = r[1] + r[2] + r[3] + r[4]; if (r[5] >= 3) sv.push({ c: c, r: r, t: t, pb: per(t, r[5]) }); }); });
     sv.sort(function(a, b){ return b.t - a.t || (b.pb || 0) - (a.pb || 0); });
     var top = sv.filter(function(x){ return x.t > 0; }).slice(0, 15), zero = sv.filter(function(x){ return x.t === 0; }).length;
-    h += '<div class="sph-card"><table class="sph-t"><thead><tr><th class="l" colspan="2">Who is upselling most</th><th>Upsells</th><th>Bills</th><th>Per 100 bills</th></tr></thead><tbody>';
-    if (!top.length) h += '<tr><td colspan="5" class="l" style="color:var(--ink-2)">No upsells rung in this period.</td></tr>';
-    top.forEach(function(x, i){ var r = x.r; h += '<tr title="Still ' + r[1] + ', sparkling ' + r[2] + ', edamame ' + r[3] + ', kimchi ' + r[4] + ' · ' + r[6] + ' ramen bills"><td class="rk">' + (i + 1) + '</td><td class="l"><b>' + esc(r[0]) + '</b> <span class="sph-cl" style="margin-left:4px">' + esc(x.c) + ' ' + esc(inCl[x.c].name) + '</span></td><td class="big">' + x.t + '</td><td>' + r[5] + '</td><td>' + n1(x.pb) + '</td></tr>'; });
-    h += '</tbody></table><div class="sph-note">Server initials from the till, top 15 by units. ' + zero + ' of ' + sv.length + ' servers with 3 or more bills rang no upsell at all. Hover a row for the split.</div></div></div>';
+    h += '<div class="sph-card"><table class="sph-t"><thead><tr><th class="l" colspan="2">Who is upselling most</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Upsells</th><th>Bills</th><th>Per 100 bills</th></tr></thead><tbody>';
+    if (!top.length) h += '<tr><td colspan="9" class="l" style="color:var(--ink-2)">No upsells rung in this period.</td></tr>';
+    top.forEach(function(x, i){ var r = x.r; h += '<tr title="Still ' + r[1] + ', sparkling ' + r[2] + ', edamame ' + r[3] + ', kimchi ' + r[4] + ' · ' + r[6] + ' ramen bills"><td class="rk">' + (i + 1) + '</td><td class="l"><b>' + esc(nm(x.c, r[0])) + '</b> <span class="sph-cl" style="margin-left:4px">' + esc(x.c) + ' ' + esc(inCl[x.c].name) + '</span></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td class="big">' + x.t + '</td><td>' + r[5] + '</td><td>' + n1(x.pb) + '</td></tr>'; });
+    h += '</tbody></table><div class="sph-note">Names from the till (first name and surname initial), top 15 by units. Click a site row above for everyone at that site. ' + zero + ' of ' + sv.length + ' servers with 3 or more bills rang no upsell at all. Hover a row for the split.</div></div></div>';
     return h;
   }
 
