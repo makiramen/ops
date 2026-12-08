@@ -61,3 +61,4 @@ Mapal is the only nomination route. The page nomination form is removed (it only
 - Storage: AsanaSync.gs op 'annot' writes one row per annotation to the Google Sheet "Site CC Staff Annotation Log" (created on first use) and ?annot=<site> reads it back. The score is recalculated in the script. Nothing is baked into the repo, so no scores or feedback sit in the public repo. Offline: the record waits on the device and is sent when the page is back online.
 - Mapal: the Mapal link is the broker's read only export API, so the record is not written into Mapal. Team member names come from the onboarding tracker (first name + surname initial).
 - Needs one new version of the AsanaSync web app deployment (same /exec URL) before records leave the device.
+- 08/12 (Michael): Form and Results sit directly under the tab as a second row of tabs. F-Supervisor sees neither the Live tab nor the SPH tab. The SPH tab only shows for GM, AGM, AM and EC; HC and K-Supervisor keep Live.

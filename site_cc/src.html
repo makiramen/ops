@@ -390,6 +390,8 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
 .poschip{display:inline-flex;align-items:center;gap:6px;background:var(--maki-orange-bg);border:1px solid var(--maki-orange-ring);color:var(--maki-orange);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .poschip small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--maki-orange-deep)}
 /* 08/12/2026 (Michael): Annotate tab, the Staff Annotation Form with Form and Results sub tabs */
+/* 08/12/2026 (Michael): Form and Results sit directly under the tab, as a second row of tabs */
+.an-sub{display:flex;gap:4px;margin-top:-8px;border-bottom:2px solid var(--line)}.an-sub button{border:0;background:transparent;padding:10px 22px;font-size:14px;font-weight:800;color:var(--ink-2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.an-sub button[aria-pressed="true"]{color:var(--maki-orange);border-bottom-color:var(--maki-orange)}
 #annotBody{display:flex;flex-direction:column;gap:16px;padding-bottom:84px}
 .an-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .an-f label,.an-dg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-2)}
@@ -2388,7 +2390,7 @@ function anResults(){if(!anCan())return '<div class="card"><div class="small">An
   return h}
 function renderAnnot(){var el=$('#annotBody');if(!el)return;var od=0,today=nowIso(),seen={};anRows().forEach(function(r){var k=anKey(r.name);if(seen[k])return;seen[k]=1;if(anDue(r)<today)od++});
   var tv=$('#tvAnnot');if(tv)tv.textContent=od?' · '+od:'';if(S.tab!=='annot')return;
-  el.innerHTML='<div class="row"><div><div class="eyebrow">SPH · Service Excellence · staff annotation</div><h2>Annotate · '+esc(SITE.label)+'</h2><div class="small" style="margin-top:4px">Score = points earned out of 52, shown as a percentage. Green 92% and above · amber 85 to 91.99% · red below 85%.</div></div><div class="seg" role="tablist" aria-label="Annotate views"><button type="button" data-anv="form" aria-pressed="'+(S.an.v==='form')+'">Form</button><button type="button" data-anv="results" aria-pressed="'+(S.an.v==='results')+'">Results</button></div></div>'+(S.an.v==='form'?anForm():anResults());
+  el.innerHTML='<div class="an-sub" role="tablist" aria-label="Annotate views"><button type="button" data-anv="form" aria-pressed="'+(S.an.v==='form')+'">Form</button><button type="button" data-anv="results" aria-pressed="'+(S.an.v==='results')+'">Results</button></div><div class="row"><div><div class="eyebrow">SPH · Service Excellence · staff annotation</div><h2>Annotate · '+esc(SITE.label)+'</h2><div class="small" style="margin-top:4px">Score = points earned out of 52, shown as a percentage. Green 92% and above · amber 85 to 91.99% · red below 85%.</div></div></div>'+(S.an.v==='form'?anForm():anResults());
   if(S.an.v==='form')anBar()}
 function anSubmit(){var d=S.an.d,s=anScore(d.a),nm=anWho(d),miss=[];
   if(!nm)miss.push('team member');if(!d.date)miss.push('date');if(!d.shift)miss.push('shift');if(!d.by.trim())miss.push('annotated by');if(!s.done)miss.push((20-s.n)+' checkpoint'+(20-s.n===1?'':'s'));if(!d.gmOk)miss.push('GM sign off');
@@ -2463,6 +2465,8 @@ function renderLive(){var el=$('#liveBody');if(!el||!LIVE_ON)return;var d=LV.d;
 setInterval(function(){if(LIVE_ON&&S.per==='week'&&S.tab==='live'&&!document.hidden){liveFetch();renderLive()}},60000);
 document.addEventListener('visibilitychange',function(){if(LIVE_ON&&!document.hidden&&S.tab==='live')liveFetch(true)});
 function renderAll(){
+  /* 08/12/2026 (Michael): F-Supervisor sees neither the Live tab nor the SPH (Annotate) tab; the SPH tab only shows for the positions that annotate (GM, AGM, AM, EC) */
+  var _fs=S.pos==='F-Supervisor',_tl=$('#tabLive'),_ta=document.querySelector('nav.tabs [data-t="annot"]');if(_tl)_tl.hidden=!LIVE_ON||_fs;if(_ta)_ta.hidden=!anCan();if((S.tab==='live'&&(_fs||!LIVE_ON))||(S.tab==='annot'&&!anCan()))S.tab='overview';
   var mo=S.per==='month';
   $$('[data-per]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.per===S.per)});
   $$('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.role===S.role)});
