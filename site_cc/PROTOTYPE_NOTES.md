@@ -52,3 +52,9 @@ Mapal is the only nomination route. The page nomination form is removed (it only
   by any brief with "ramen" in it). No delivery sites (M7) never show a Deliveroo calendar entry.
 - Still "in play today only" on the Site CC (21/10 ruling unchanged). The Tasks tab of the sheet is not used: its task names and owners are blank.
 - Feeds and all live pages rebuilt from the sheet as read 03/12/2026 10:05 UTC; the nightly reads it the same way from here on.
+
+## 08/12/2026 19:33 Dubai (Michael): SPH tab rolled out to every live site
+- src.html: WHO_SITES = LIVE_SITES (the 19 corporate sites: M1, M3, M6, M7, M8, IKI2, M12, M13, M15, M9, M10, M11, M14, M16, M17, M18, M19, M20, M21). The SPH tab (SPH over time, Annotate, Service results) and Who has sold what on the Live tab now show on all of them, same set up as M7.
+- Franchise pages (MAF1 to MAF4) carry no SPH tab (no till names feed, not scored). F-Supervisor still does not see Live or SPH.
+- Tested in a headless browser before the push, one site per region: M12 (Scotland & Newcastle), M14 (North England & Midlands), M18 (South England), plus M7 unchanged, M14 as F-Supervisor (tab hidden) and MAF3 (tab hidden). Every period view carries names, no page errors, no sideways scroll.
+- Annotate storage: ANN_URL still empty, scores stay on the device. Mapal write not wired: the only Mapal link we hold is the GetCompliant external reporting API (export endpoints, read only, key inside the Mapal Broker Apps Script). Waiting on Michael before any other store is chosen.
