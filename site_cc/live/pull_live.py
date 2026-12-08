@@ -40,6 +40,7 @@ def gbp(s):
 def initials(name): return ''.join(w[0] for w in re.split(r'[\s\-]+', name.strip()) if w).upper()[:4] or '?'
 def who(name):
     """08/12/2026 (Michael): first name + surname initial, e.g. 'Wei T.'. Never the full surname (public repo)."""
+    if re.match(r'CIC(\s*\d|$)', name.strip(), re.I): return 'QR code'      # 08/12/2026 (Michael): CIC is QR code payments, not a person
     w = [p for p in re.split(r'\s+', name.strip()) if p]
     if not w: return '?'
     f = w[0][:1].upper() + w[0][1:]
