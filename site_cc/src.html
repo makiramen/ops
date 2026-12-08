@@ -2378,7 +2378,7 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
   var last=st.sph.length?st.sph[st.sph.length-1]:null,prev=st.sph.length>1?st.sph[st.sph.length-2]:null,l13=st.sph.slice(-13),w13=W.slice(-13),c13=st.cov.slice(-13),sn=0,sc=0;l13.forEach(function(v,i){if(v!=null&&c13[i]){sn+=v*c13[i];sc+=c13[i]}});var avg13=sc?sn/sc:null;
   /* 08/12/2026 (Michael): the period buttons sit at the top under SPH and drive the whole tab; opens on This week; Yesterday and Last week
      beside it; every period shows the same time last year (same weekdays 364 days back, from the cash up). No running commentary. */
-  var DS=D.dsph||{},dk=Object.keys(DS).filter(function(k){return DS[k][SCODE]}).sort(),yd=dk.length?dk[dk.length-1]:null,sec=ANN.sec||'time',per=sec==='svc'&&ANN.per==='yoy'?'wk':(ANN.per||'wk'),P;
+  var DS=D.dsph||{},dk=Object.keys(DS).filter(function(k){return DS[k][SCODE]}).sort(),yd=dk.length?dk[dk.length-1]:null,sec=ANN.sec||'time',per=ANN.per||'wk',P;
   var nW=st.sph.length,MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
   /* months: a week belongs to the month its Monday falls in (the period view rule); the week in progress joins its month as "so far" */
   var MO={},mk=function(w){return w.slice(0,7)},madd=function(w,v,c,l,lc,part){if(v==null||!c)return;var m=MO[mk(w)]=MO[mk(w)]||{k:mk(w),g:0,c:0,lg:0,lc:0,weeks:[],part:false};m.g+=v*c;m.c+=c;m.weeks.push(w);if(l!=null&&lc){m.lg+=l*lc;m.lc+=lc}if(part)m.part=true};
@@ -2407,9 +2407,9 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
   /* 08/12/2026 17:12 (Michael): three headers inside the SPH tab. SPH over time = the period views (cards, tables, chart);
      Service results = who has sold what and the coaching cards; Annotate = asks first, then Form and Results.
      Every table header sorts its table (sphSort), Week on week opens and closes. */
-  var pbtn=[['yd','Yesterday'],['wk','This week'],['wv','Week view'],['mo','Month']];if(sec==='time')pbtn.push(['yoy','YOY']);
-  var h='<div class="sphhead" role="tablist">'+[['time','SPH over time'],['svc','Service results'],['ann','Annotate']].map(function(o){return '<button data-ssec="'+o[0]+'" aria-pressed="'+(sec===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
-  if(sec!=='ann')h+='<div class="row" style="margin-bottom:14px"><div><div class="seg">'+pbtn.map(function(o){return '<button data-sper="'+o[0]+'" aria-pressed="'+(per===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+(subs.length?'<div><div class="seg sphsub">'+subs.map(function(o){return '<button data-ssub="'+o[0]+'" aria-pressed="'+(SUB[per]===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>':'')+'</div></div>';
+  var pbtn=[['yd','Yesterday'],['wk','This week'],['wv','Week view'],['mo','Month'],['yoy','YOY']];
+  var h='<div class="sphhead" role="tablist">'+[['time','SPH over time'],['ann','Annotate'],['svc','Service results']].map(function(o){return '<button data-ssec="'+o[0]+'" aria-pressed="'+(sec===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  if(sec==='time')h+='<div class="row" style="margin-bottom:14px"><div><div class="seg">'+pbtn.map(function(o){return '<button data-sper="'+o[0]+'" aria-pressed="'+(per===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+(subs.length?'<div><div class="seg sphsub">'+subs.map(function(o){return '<button data-ssub="'+o[0]+'" aria-pressed="'+(SUB[per]===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>':'')+'</div></div>';
   var m6=months.slice(-6),chg=function(a,b){if(a==null||b==null)return NA;var d=a-b;return '<span style="font-weight:700;color:var(--'+(d>=0?'green':'red')+'-ink)">'+(d>=0?'+':'-')+'£'+Math.abs(d).toFixed(2)+'</span>'};
   if(sec==='time'){
   h+='<div class="grid"><div class="card s3"><div class="llab">SPH · '+P.lab+'</div><div class="big">'+money(P.sph)+gap(P.sph)+'</div><div class="small">'+(P.cov!=null?P.cov+' covers':'No finished day yet')+'</div></div>';
@@ -2423,45 +2423,45 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
   h+='<div class="grid"><div class="card s12"><div class="ch"><h3>'+(per==='yoy'?'Year on year · week by week':'SPH week by week')+'</h3><div class="lleg"><span><i style="background:var(--ink-3)"></i>This year</span><span><b style="display:inline-block;width:14px;border-top:3px solid var(--ly)"></b> Last year</span><span><b style="display:inline-block;width:14px;border-top:2px dashed var(--maki-orange)"></b> Target</span></div></div><div class="sphbars" style="--t:'+((T-mn)/(mx-mn)).toFixed(3)+'">'+l13.map(function(v,i){var l=ly13[i];return '<div class="sb" title="w/c '+dm(w13[i])+': '+(v==null?'n/a':'£'+v.toFixed(2))+', last year '+(l==null?'n/a':'£'+l.toFixed(2))+'"><div class="v">'+(v==null?'':v.toFixed(2))+'</div><div class="bw"><div class="b '+(v==null?'':v>=T?'g':v>=T-2?'a':'r')+'" style="height:'+(v==null?0:ht(v))+'%"></div>'+(l==null?'':'<i class="ly" style="bottom:'+ht(l)+'%"></i>')+'</div><div class="t">'+dm(w13[i])+'</div></div>'}).join('')+'</div></div></div>';
   }
   if(per==='wv'){var wo=ANN.wow!==false;h+='<div class="grid"><div class="card s12"><div class="ch sphtog" data-swow="1"><h3>Week on week</h3><div class="chips"><span class="pill p-n">Last 13 weeks</span><button class="btn" style="height:30px">'+(wo?'Close':'Open')+'</button></div></div>'+(wo?'<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Week</th><th>SPH</th><th>Against target</th><th>Against the week before</th><th class="lyc">Last year</th><th>Against last year</th></tr></thead><tbody>'+w13.map(function(w,i){return [w,l13[i],i>0?l13[i-1]:(st.sph.length>13?st.sph[st.sph.length-14]:null),ly13[i]]}).reverse().map(function(r){return '<tr'+(selW.indexOf(r[0])>=0?' class="sphsel"':'')+'><td data-v="'+r[0]+'"><b>w/c '+dm(r[0])+'</b></td><td><b>'+money(r[1])+'</b></td><td>'+chg(r[1],T)+'</td><td>'+chg(r[1],r[2])+'</td><td class="lyc"><b>'+money(r[3])+'</b></td><td>'+chg(r[1],r[3])+'</td></tr>'}).join('')+'</tbody></table></div>':'')+'</div></div>'}
+  h+=whoCard(LV.d||{servers:[],day:''},false,'',per==='yoy'?{v:'weeks',weeks:w13,lab:'Last 13 weeks'}:{v:per==='yd'?'day':per==='mo'?'weeks':per==='wv'?(SUB.wv==='w1'?'lw':'weeks'):'wk',day:yd,weeks:selW,lab:P.lab});
   }
-  /* service results: the handbook triggers + who has sold what for the chosen period */
-  var agg=function(weeks){var M={};weeks.forEach(function(w){((U.srv[w]||{})[SCODE]||[]).forEach(function(r){var n=whoQR(N[r[0]]||r[0]);if(n==='QR code')return;var p=M[n]=M[n]||{n:n,t:0,b:0,bb:0};p.t+=r[1]+r[2]+r[3]+r[4];p.b+=r[5];p.bb+=r[7]})});return Object.keys(M).map(function(k){return M[k]})};
+  /* 08/12/2026 18:57 (Michael): names sit under every period of SPH over time; Annotate is the second header (asks, then pick a person and
+     the handbook form); Service results is the third = the MRSEC results: annotation scores plus the breakdown of every team member. */
+  var agg=function(weeks){var M={};weeks.forEach(function(w){((U.srv[w]||{})[SCODE]||[]).forEach(function(r){var n=whoQR(N[r[0]]||r[0]);if(n==='QR code')return;var p=M[n]=M[n]||{n:n,u:[0,0,0,0],t:0,b:0,bb:0};for(var i=0;i<4;i++)p.u[i]+=r[i+1];p.t+=r[1]+r[2]+r[3]+r[4];p.b+=r[5];p.bb+=r[7]})});return Object.keys(M).map(function(k){return M[k]})};
   var wk=Object.keys(U.srv||{}).sort(),P4=agg(wk.slice(-4)).filter(function(p){return p.b>=20}).sort(function(a,b){return a.t/a.b-b.t/b.b}),q=Math.max(1,Math.floor(P4.length/4)),bottom={};P4.slice(0,q).forEach(function(p){bottom[p.n]=1});
   var shift=[];((U.srv_day||{})[SCODE]||[]).forEach(function(r){var n=whoQR(N[r[0]]||r[0]);if(n!=='QR code'&&r[5]>=10)shift.push({n:n,t:r[1]+r[2]+r[3]+r[4],b:r[5]})});shift.sort(function(a,b){return a.t/a.b-b.t/b.b});
   var pc=function(n,b){return b?Math.round(n/b*100)+'%':NA};
-  if(sec==='svc'){
-  h+='<div class="grid"><div class="card s6"><div class="llab">Coach today · lowest upseller on the last shift</div><div class="big" style="font-size:22px">'+(shift.length?esc(shift[0].n):NA)+'</div><div class="small">'+(shift.length?shift[0].t+' upsells on '+shift[0].b+' bills ('+pc(shift[0].t,shift[0].b)+') on '+dayName(U.last)+' '+dm(U.last)+'. Handbook: coached that day.':'No finished shift on file yet.')+'</div></div>';
-  h+='<div class="card s6"><div class="llab">Bottom quarter for upsells · last 4 weeks</div><div class="big" style="font-size:22px">'+(P4.length?P4.slice(0,q).map(function(p){return esc(p.n)}).join(', '):NA)+'</div><div class="small">'+(P4.length?P4.slice(0,q).map(function(p){return esc(p.n)+' '+pc(p.t,p.b)}).join(' · ')+'. A green score here is re-annotated by the AM, not the GM.':'Needs 20 bills in the last 4 weeks.')+'</div></div></div>';
-  h+=whoCard(LV.d||{servers:[],day:''},false,'',{v:per==='yd'?'day':per==='mo'?'weeks':per==='wv'?(SUB.wv==='w1'?'lw':'weeks'):'wk',day:yd,weeks:selW,lab:P.lab});
-  }
-  /* annotate: asks first, then Form (pick a team member, the handbook form) and Results (scores, history, flags) */
-  if(sec==='ann'){
+  if(sec!=='time'){
   var log=annLoad(),latest={},hist={};log.forEach(function(r){(hist[r.n]=hist[r.n]||[]).push(r);if(!latest[r.n]||r.date>=latest[r.n].date)latest[r.n]=r});
-  var today=new Date().toISOString().slice(0,10),people=agg(wk.slice(-4)).filter(function(p){return p.b>0});Object.keys(latest).forEach(function(n){if(!people.some(function(p){return p.n===n}))people.push({n:n,t:0,b:0,bb:0})});
+  var today=new Date().toISOString().slice(0,10),people=agg(wk.slice(-4)).filter(function(p){return p.b>0});Object.keys(latest).forEach(function(n){if(!people.some(function(p){return p.n===n}))people.push({n:n,u:[0,0,0,0],t:0,b:0,bb:0})});
   people.sort(function(a,b){var la=latest[a.n],lb=latest[b.n],da=la?annDue(la):'0',db=lb?annDue(lb):'0';return da<db?-1:da>db?1:b.b-a.b});
   var cnt={g:0,a:0,r:0,none:0,due:0};people.forEach(function(p){var l=latest[p.n];if(!l){cnt.none++;cnt.due++}else{cnt[l.band]++;if(annDue(l)<=today)cnt.due++}});
   var chips='<div class="chips">'+annPill('g',cnt.g+' green')+' '+annPill('a',cnt.a+' amber')+' '+annPill('r',cnt.r+' red')+' <span class="pill p-n">'+cnt.none+' not annotated</span> <span class="pill p-o">'+cnt.due+' due now</span></div>';
   var dueCell=function(l){var due=l?annDue(l):null;return '<td data-v="'+(due||'0')+'">'+(!l||due<=today?'<span class="pill p-o">Due now</span>':dm(due))+'</td>'},scoreCell=function(l){return '<td data-v="'+(l?l.pct:'')+'">'+(l?annPill(l.band,l.pct.toFixed(l.pct%1?2:0)+'%'):'<span class="pill p-n">Not annotated</span>')+'</td>'};
-  if(!ANN.asub){
-    h+='<div class="grid"><div class="card s12 annask"><div class="eyebrow">MRSEC · staff annotation</div><div class="big" style="font-size:24px">Do you want to start an annotation of staff for the MRSEC?</div><div class="small">The GM watches one full table per team member and answers the 20 checkpoints of the Service Excellence Handbook.</div><div class="annbtns"><button class="btn primary" data-asub="form">Yes, start an annotation</button><button class="btn" data-asub="res">No, show the results</button></div>'+chips+'</div></div>';
-  }else{
-    h+='<div class="row" style="margin-bottom:14px"><div class="seg">'+[['form','Form'],['res','Results']].map(function(o){return '<button data-asub="'+o[0]+'" aria-pressed="'+(ANN.asub===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+chips+'</div>';
-    if(ANN.asub==='form'){
-      h+='<div class="grid"><div class="card s12"><div class="ch"><h3>Who are you annotating?</h3><span class="pill p-n">Most overdue first</span></div><div class="small" style="margin:-4px 0 10px">Watch one full table, then answer the 20 checkpoints. Green 92% and above, amber 85 to 91.99%, red below 85%. The AM verifies every 100% and every red.'+(ANN_URL?'':' <b>For now scores are saved on this device only.</b>')+'</div>';
-      h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th></th></tr></thead><tbody>'+people.map(function(p){var l=latest[p.n];return '<tr><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td><button class="btn primary" data-ann="'+esc(p.n)+'" style="height:30px">Annotate</button></td></tr>'}).join('')+'</tbody></table></div></div></div>';
-    }else{
-      h+='<div class="grid"><div class="card s12"><div class="ch"><h3>Annotation results</h3><span class="pill p-n">Click a team member for their history</span></div>';
-      h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th>Upsells vs bills, 4 wks</th><th>Ramen + sushi on 1 bill</th><th>Flags</th></tr></thead><tbody>';
-      people.forEach(function(p){var l=latest[p.n],fl=[];
-        if(l&&l.band==='g'&&bottom[p.n])fl.push('<span class="pill p-a">Green but bottom quarter: AM re-annotates</span>');
-        if(l&&l.pct===100)fl.push('<span class="pill p-g">100%: £100, AM to verify</span>');
-        if(l&&l.band==='r'){fl.push('<span class="pill p-r">'+(l.auto?'Allergen missed: automatic red':'Red')+', AM to verify</span>');var hh=(hist[p.n]||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});if(hh[1]&&hh[1].band==='r')fl.push('<span class="pill p-r">Two reds in a row: HR</span>')}
-        var op=ANN.open===p.n;
-        h+='<tr class="lwhop'+(op?' on':'')+'" data-annrow="'+esc(p.n)+'"><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td>'+(p.b?'<b>'+pc(p.t,p.b)+'</b> <span style="color:var(--ink-3)">('+p.t+' on '+p.b+')</span>':NA)+'</td><td>'+(p.b?pc(p.bb,p.b):NA)+'</td><td style="white-space:normal;text-align:left">'+fl.join(' ')+'</td></tr>';
-        if(op)h+='<tr class="lwhod"><td colspan="7">'+((hist[p.n]||[]).length?'<table class="lwho"><thead><tr><th>'+esc(p.n)+', annotation history</th><th>Score</th><th>Points</th><th>By</th><th>Missed</th><th>Staff voice</th></tr></thead><tbody>'+(hist[p.n]||[]).slice().sort(function(a,b){return a.date<b.date?1:-1}).map(function(r){return '<tr><td data-v="'+r.date+'">'+dayName(r.date)+' '+dm(r.date)+'</td><td data-v="'+r.pct+'">'+annPill(r.band,r.pct+'%')+'</td><td>'+r.got+' of '+r.tot+'</td><td>'+esc(r.by||'')+'</td><td style="white-space:normal;text-align:left">'+(r.missed.length?r.missed.map(function(i){return i+'. '+esc(ANN_CP[i-1][2].replace(/ \(.*$/,''))}).join('; '):'None')+'</td><td style="white-space:normal;text-align:left">'+esc(r.voice||'')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="small">No annotation on file yet for '+esc(p.n)+'.</div>')+'</td></tr>'});
-      h+='</tbody></table></div></div></div>';
-    }
   }
+  if(sec==='ann'){
+  if(!ANN.asub){
+    h+='<div class="grid"><div class="card s12 annask"><div class="eyebrow">MRSEC · staff annotation</div><div class="big" style="font-size:24px">Do you want to start an annotation of staff for the MRSEC?</div><div class="small">The GM watches one full table per team member and answers the 20 checkpoints of the Service Excellence Handbook.</div><div class="annbtns"><button class="btn primary" data-asub="form">Yes, start an annotation</button><button class="btn" data-ssec="svc">No, show the service results</button></div>'+chips+'</div></div>';
+  }else{
+    h+='<div class="grid"><div class="card s12"><div class="ch"><h3>Who are you annotating?</h3><div class="chips"><span class="pill p-n">Most overdue first</span></div></div><div class="small" style="margin:-4px 0 10px">Watch one full table, then answer the 20 checkpoints. Green 92% and above, amber 85 to 91.99%, red below 85%. The AM verifies every 100% and every red.'+(ANN_URL?'':' <b>For now scores are saved on this device only.</b>')+'</div>';
+    h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th></th></tr></thead><tbody>'+people.map(function(p){var l=latest[p.n];return '<tr><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td><button class="btn primary" data-ann="'+esc(p.n)+'" style="height:30px">Annotate</button></td></tr>'}).join('')+'</tbody></table></div></div></div>';
+  }
+  }
+  if(sec==='svc'){
+  h+='<div class="row" style="margin-bottom:14px"><div class="eyebrow">MRSEC results</div>'+chips+'</div>';
+  h+='<div class="grid"><div class="card s6"><div class="llab">Coach today · lowest upseller on the last shift</div><div class="big" style="font-size:22px">'+(shift.length?esc(shift[0].n):NA)+'</div><div class="small">'+(shift.length?shift[0].t+' upsells on '+shift[0].b+' bills ('+pc(shift[0].t,shift[0].b)+') on '+dayName(U.last)+' '+dm(U.last)+'. Handbook: coached that day.':'No finished shift on file yet.')+'</div></div>';
+  h+='<div class="card s6"><div class="llab">Bottom quarter for upsells · last 4 weeks</div><div class="big" style="font-size:22px">'+(P4.length?P4.slice(0,q).map(function(p){return esc(p.n)}).join(', '):NA)+'</div><div class="small">'+(P4.length?P4.slice(0,q).map(function(p){return esc(p.n)+' '+pc(p.t,p.b)}).join(' · ')+'. A green score here is re-annotated by the AM, not the GM.':'Needs 20 bills in the last 4 weeks.')+'</div></div></div>';
+  h+='<div class="grid"><div class="card s12"><div class="ch"><h3>Every team member</h3><span class="pill p-n">Annotation score beside the last 4 weeks of upsells · click a name for their annotations</span></div>';
+  h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Total upsells</th><th>Bills</th><th>Upsells vs bills</th><th>Ramen + sushi on 1 bill</th><th>Flags</th></tr></thead><tbody>';
+  people.forEach(function(p){var l=latest[p.n],fl=[];
+    if(l&&l.band==='g'&&bottom[p.n])fl.push('<span class="pill p-a">Green but bottom quarter: AM re-annotates</span>');
+    if(l&&l.pct===100)fl.push('<span class="pill p-g">100%: £100, AM to verify</span>');
+    if(l&&l.band==='r'){fl.push('<span class="pill p-r">'+(l.auto?'Allergen missed: automatic red':'Red')+', AM to verify</span>');var hh=(hist[p.n]||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});if(hh[1]&&hh[1].band==='r')fl.push('<span class="pill p-r">Two reds in a row: HR</span>')}
+    if(!l&&bottom[p.n])fl.push('<span class="pill p-a">Bottom quarter</span>');
+    var op=ANN.open===p.n;
+    h+='<tr class="lwhop'+(op?' on':'')+'" data-annrow="'+esc(p.n)+'"><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td>'+p.u[0]+'</td><td>'+p.u[1]+'</td><td>'+p.u[2]+'</td><td>'+p.u[3]+'</td><td><b>'+p.t+'</b></td><td>'+p.b+'</td><td>'+(p.b?'<b>'+pc(p.t,p.b)+'</b>':NA)+'</td><td>'+(p.b?p.bb+' <span style="color:var(--ink-3)">('+pc(p.bb,p.b)+')</span>':NA)+'</td><td style="white-space:normal;text-align:left">'+fl.join(' ')+'</td></tr>';
+    if(op)h+='<tr class="lwhod"><td colspan="13">'+((hist[p.n]||[]).length?'<table class="lwho"><thead><tr><th>'+esc(p.n)+', annotation history</th><th>Score</th><th>Points</th><th>By</th><th>Missed</th><th>Staff voice</th></tr></thead><tbody>'+(hist[p.n]||[]).slice().sort(function(a,b){return a.date<b.date?1:-1}).map(function(r){return '<tr><td data-v="'+r.date+'">'+dayName(r.date)+' '+dm(r.date)+'</td><td data-v="'+r.pct+'">'+annPill(r.band,r.pct+'%')+'</td><td>'+r.got+' of '+r.tot+'</td><td>'+esc(r.by||'')+'</td><td style="white-space:normal;text-align:left">'+(r.missed.length?r.missed.map(function(i){return i+'. '+esc(ANN_CP[i-1][2].replace(/ \(.*$/,''))}).join('; '):'None')+'</td><td style="white-space:normal;text-align:left">'+esc(r.voice||'')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="small">No annotation on file yet for '+esc(p.n)+'. <button class="btn" data-ann="'+esc(p.n)+'" style="height:28px;margin-left:8px">Annotate now</button></div>')+'</td></tr>'});
+  h+='</tbody></table></div></div></div>';
   }
   /* annotation form */
   if(ANN.form){var f=ANN.form,s=annScore(f.a);
@@ -2481,7 +2481,7 @@ function sphSort(el){ANN.sort=ANN.sort||{};[].forEach.call(el.querySelectorAll('
     G.sort(function(a,b){if(a.v==null||b.v==null)return a.v==null?(b.v==null?0:1):-1;var na=typeof a.v==='number',nb=typeof b.v==='number';if(na!==nb)return na?-1:1;return (a.v<b.v?-1:a.v>b.v?1:0)*st.d});
     G.forEach(function(g){body.appendChild(g.r);g.x.forEach(function(x){body.appendChild(x)})});tail.forEach(function(r){body.appendChild(r)});
     var th=tb.tHead.rows[0].cells[st.c];if(th)th.setAttribute('aria-sort',st.d>0?'ascending':'descending')})}
-function per0(){return ANN.sec==='svc'&&ANN.per==='yoy'?'wk':(ANN.per||'wk')}
+function per0(){return ANN.per||'wk'}
 document.addEventListener('click',function(e){var t=e.target,b;
   if(!document.getElementById('sphBody')||!t.closest('#sphBody'))return;
   if((b=t.closest('th'))&&b.closest('table.lwho')&&b.textContent.trim()){var tb=b.closest('table.lwho'),k=sphKey(tb),o=(ANN.sort=ANN.sort||{})[k];ANN.sort[k]=o&&o.c===b.cellIndex?{c:o.c,d:-o.d}:{c:b.cellIndex,d:0};annKeep();renderSph();return}
@@ -2490,8 +2490,8 @@ document.addEventListener('click',function(e){var t=e.target,b;
   if((b=t.closest('[data-asub]'))){ANN.asub=b.dataset.asub;renderSph();return}
   if((b=t.closest('[data-anna]'))){var q=b.dataset.anna.split('|');annKeep();ANN.form.a[+q[0]]=ANN.form.a[+q[0]]===q[1]?null:q[1];renderSph();return}
   if(t.closest('[data-annsave]')){annKeep();var f=ANN.form,s=annScore(f.a);if(s.done<20)return;var rec={n:f.n,date:new Date().toISOString().slice(0,10),by:f.by,voice:f.voice,a:f.a,got:s.got,tot:s.tot,pct:s.pct,band:s.band,auto:s.auto,missed:ANN_CP.filter(function(c){return f.a[c[0]]==='n'}).map(function(c){return c[0]}),site:SCODE};
-    annLoad().push(rec);annStore();if(ANN_URL){try{fetch(ANN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rec)})}catch(x){}}ANN.form=null;ANN.open=rec.n;ANN.asub='res';renderSph();return}
-  if((b=t.closest('[data-ann]'))){ANN.form={n:b.dataset.ann,a:{},voice:'',by:(SITE.gm&&!/vacant/i.test(SITE.gm)?SITE.gm:'')};renderSph();return}
+    annLoad().push(rec);annStore();if(ANN_URL){try{fetch(ANN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rec)})}catch(x){}}ANN.form=null;ANN.open=rec.n;ANN.sec='svc';renderSph();return}
+  if((b=t.closest('[data-ann]'))){ANN.sec='ann';ANN.asub='form';ANN.form={n:b.dataset.ann,a:{},voice:'',by:(SITE.gm&&!/vacant/i.test(SITE.gm)?SITE.gm:'')};renderSph();return}
   if(t.closest('.annbox')&&!t.closest('[data-annx]'))return;
   if(t.closest('[data-annx]')){ANN.form=null;renderSph();return}
   if(t.closest('tr.lwhod'))return;
