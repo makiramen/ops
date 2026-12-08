@@ -92,11 +92,71 @@ function signRows_(site) {
   });
   return out;
 }
+/* 08/12/2026 (Michael): staff annotation log. The Annotate tab on a Site CC page POSTs every Staff Annotation Form here (op 'annot') and
+ * every page open GETs ?annot=<site>, so the GM, AGM and AM see the same results on any device. Rows live in a Google Sheet created on first
+ * use ("Site CC Staff Annotation Log", id in Script Properties ANNOT_SHEET): one readable row per annotation plus the full record as JSON.
+ * The score is worked out again here from the answers (8 critical checkpoints at 5 points, 12 service standards at 1 point, #16 N/A takes a
+ * point off the total; green 92% and above, amber 85 to 91.99%, red below 85%, missed allergen question = automatic red), never taken from the page. */
+var ANNOT_H = ['id', 'site', 'date', 'shift', 'team_member', 'role', 'annotated_by', 'table', 'covers', 'qr_table', 'sph', 'critical_pts',
+               'service_pts', 'total_pts', 'max_pts', 'pct', 'band', 'allergen_missed', 'second_red', 'reannotate_due', 'missed_checkpoints',
+               'what_went_well', 'priority_areas', 'agreed_actions', 'team_member_signed', 'gm_signed', 'position', 'received', 'record_json'];
+function annotSheet_() {
+  var pr = PropertiesService.getScriptProperties(), id = pr.getProperty('ANNOT_SHEET'), ss;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (x) { ss = null; } }
+  if (!ss) { ss = SpreadsheetApp.create('Site CC Staff Annotation Log'); pr.setProperty('ANNOT_SHEET', ss.getId()); }
+  var sh = ss.getSheets()[0];
+  if (sh.getLastRow() === 0) { sh.appendRow(ANNOT_H); sh.setFrozenRows(1); }
+  return sh;
+}
+function txt_(s, n) { s = clean_(s, n).replace(/\s+/g, ' ').trim(); return /^[=+\-@]/.test(s) ? "'" + s : s; }   /* free text never lands as a formula */
+function annotScore_(a) {
+  var c = 0, s = 0, n = 0, q;
+  for (q = 1; q <= 20; q++) { var v = a[q]; if (v === 'y' || v === 'n' || (q === 16 && v === 'na')) n++; if (v === 'y') { if (q <= 8) c += 5; else s++; } }
+  var max = a[16] === 'na' ? 51 : 52, pct = (c + s) / max * 100, alg = a[1] === 'n';
+  return { c: c, s: s, tot: c + s, max: max, pct: pct, n: n, alg: alg, band: alg ? 'red' : pct >= 92 ? 'green' : pct >= 85 ? 'amber' : 'red' };
+}
+function annotRows_(site) {
+  var sh = annotSheet_(), n = sh.getLastRow(); if (n < 2) return [];
+  var v = sh.getRange(2, 1, n - 1, ANNOT_H.length).getValues(), out = [];
+  v.forEach(function (r) { if (String(r[1]) !== site) return; try { var o = JSON.parse(r[ANNOT_H.length - 1]); if (o && o.id && o.a) out.push(o); } catch (x) {} });
+  return out;
+}
+function annotAdd_(m) {
+  var r = m.rec || {}, a = {}, notes = {}, q;
+  if (!/^[A-Za-z0-9]+-[a-z0-9]{6,20}$/.test(r.id || '') || String(r.id).indexOf(m.site + '-') !== 0) return { ok: false, error: 'bad record id' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) return { ok: false, error: 'bad date' };
+  var name = clean_(r.name, 40).replace(/\s+/g, ' ').trim(); if (!name) return { ok: false, error: 'no team member' };
+  for (q = 1; q <= 20; q++) { var v = (r.a || {})[q]; if (v === 'y' || v === 'n' || (q === 16 && v === 'na')) a[q] = v; if ((r.notes || {})[q]) notes[q] = clean_(r.notes[q], 200).trim(); }
+  var sc = annotScore_(a); if (sc.n !== 20) return { ok: false, error: 'all 20 checkpoints must be answered' };
+  var prior = annotRows_(m.site);
+  if (prior.some(function (x) { return x.id === r.id; })) return { ok: true, dup: true };
+  var key = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var mine = prior.filter(function (x) { return key(x.name) === key(name) && String(x.date + (x.ts || '')) <= String(r.date + (r.ts || '')); })
+                  .sort(function (x, y) { return String(x.date + (x.ts || '')) < String(y.date + (y.ts || '')) ? 1 : -1; });
+  var red2 = sc.band === 'red' && mine.length > 0 && annotScore_(mine[0].a).band === 'red';
+  var due = new Date(Date.parse(r.date + 'T00:00:00Z') + (sc.band === 'green' ? 91 : sc.band === 'amber' ? 28 : 14) * 864e5).toISOString().slice(0, 10);
+  var rec = { id: r.id, ts: clean_(r.ts, 16), date: r.date, shift: clean_(r.shift, 12), name: name, role: clean_(r.role, 40), by: clean_(r.by, 40),
+              table: clean_(r.table, 10), covers: clean_(r.covers, 4), qr: r.qr === 'y' ? 'y' : r.qr === 'n' ? 'n' : '', sph: clean_(r.sph, 8), a: a, notes: notes,
+              well: clean_(r.well, 1200), improve: clean_(r.improve, 1200), actions: clean_(r.actions, 1200), tmOk: !!r.tmOk, gmOk: !!r.gmOk };
+  var missed = []; for (q = 1; q <= 20; q++) if (a[q] === 'n') missed.push('#' + q);
+  var sh = annotSheet_();
+  sh.appendRow([rec.id, m.site, rec.date, txt_(rec.shift, 12), txt_(name, 40), txt_(rec.role, 40), txt_(rec.by, 40), txt_(rec.table, 10), txt_(rec.covers, 4),
+                rec.qr === 'y' ? 'Yes' : rec.qr === 'n' ? 'No' : '', txt_(rec.sph, 8), sc.c, sc.s, sc.tot, sc.max, Math.floor(sc.pct * 100) / 100, sc.band,
+                sc.alg ? 'Yes' : 'No', red2 ? 'Yes (refer to HR)' : 'No', due, missed.join(' '), txt_(rec.well, 1200), txt_(rec.improve, 1200), txt_(rec.actions, 1200),
+                rec.tmOk ? 'Yes' : 'No', rec.gmOk ? 'Yes' : 'No', txt_(m.pos, 20), new Date().toISOString(), JSON.stringify(rec)]);
+  var last = sh.getLastRow(); sh.getRange(last, 3).setNumberFormat('@').setValue(rec.date); sh.getRange(last, 20).setNumberFormat('@').setValue(due);
+  return { ok: true, band: sc.band, pct: Math.floor(sc.pct * 100) / 100, second_red: red2, due: due };
+}
 function doGet(e) {
   var q = (e && e.parameter) || {};
   if (q.onb) {
     if (!SECTIONS[q.onb]) return out_({ ok: false, error: 'unknown site' });
     try { var rows = onbRows_(q.onb); return rows ? out_({ ok: true, site: q.onb, rows: rows }) : out_({ ok: false, error: 'no tracker tab for ' + q.onb }); }
+    catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
+  }
+  if (q.annot) {
+    if (!SECTIONS[q.annot]) return out_({ ok: false, error: 'unknown site' });
+    try { return out_({ ok: true, site: q.annot, rows: annotRows_(q.annot) }); }
     catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
   }
   if (q.signoffs) {
@@ -114,6 +174,8 @@ function doPost(e) {
     var m = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var sec = SECTIONS[m.site];
     if (!sec) return out_({ ok: false, error: 'unknown site' });
+
+    if (m.op === 'annot') return out_(annotAdd_(m));
 
     if (m.op === 'sign') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(m.wc || '')) return out_({ ok: false, error: 'bad week' });
@@ -171,3 +233,5 @@ function doPost(e) {
 
 /* Run once from the editor to grant the Sheets permission; creates the sign-off log sheet. */
 function authoriseSheets() { var sh = signSheet_(); Logger.log(sh.getParent().getUrl()); }
+/* Run once from the editor after adding the annotation log (08/12/2026): creates the sheet and logs its link. */
+function authoriseAnnot() { var sh = annotSheet_(); Logger.log(sh.getParent().getUrl()); }

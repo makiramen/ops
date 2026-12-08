@@ -389,6 +389,38 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
 #gate.open{overflow-y:auto}.gate-card.has-gw{margin:auto}
 .poschip{display:inline-flex;align-items:center;gap:6px;background:var(--maki-orange-bg);border:1px solid var(--maki-orange-ring);color:var(--maki-orange);padding:5px 12px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .poschip small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--maki-orange-deep)}
+/* 08/12/2026 (Michael): Annotate tab, the Staff Annotation Form with Form and Results sub tabs */
+#annotBody{display:flex;flex-direction:column;gap:16px;padding-bottom:84px}
+.an-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.an-f label,.an-dg label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-2)}
+.an-f input,.an-f select,.an-f textarea,.an-t input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:14px;font-weight:500;color:var(--ink);min-height:40px;width:100%}
+.an-f textarea{resize:vertical}.an-f input:disabled{background:var(--surface-2);color:var(--ink-2)}
+.an-prev{min-height:40px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--ink)}
+.an-warn{background:var(--red-bg);border:1px solid var(--red-ring);color:var(--red-ink);border-radius:10px;padding:9px 12px;font-size:13px}
+.an-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto 62px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.an-row.an-no{background:linear-gradient(90deg,var(--red-bg),transparent 70%)}
+.an-n{font-size:20px;font-weight:800;color:var(--maki-orange);text-align:center;line-height:1.1}.an-n span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.an-t{display:flex;flex-direction:column;gap:6px;min-width:0}.an-t b{font-size:14.5px}.an-t input{min-height:34px;padding:5px 10px;font-size:13px;max-width:520px}
+.an-alg .an-t b{color:var(--red-ink)}
+.an-yn{display:inline-flex;gap:6px}.an-yn button{min-width:58px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.an-yn button[aria-pressed="true"][data-ana="y"],.an-yn button[aria-pressed="true"][data-anq]{background:var(--green);border-color:var(--green);color:#fff}
+.an-yn button[aria-pressed="true"][data-ana="n"]{background:var(--red);border-color:var(--red);color:#fff}
+.an-yn button[aria-pressed="true"][data-ana="na"]{background:var(--ink-2);border-color:var(--ink-2);color:#fff}
+.an-p{font-weight:800;text-align:right;white-space:nowrap;color:var(--ink-2)}
+.an-ck{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer}.an-ck input{width:20px;height:20px;accent-color:var(--maki-orange)}
+.btn.an-go{background:var(--maki-orange);border-color:var(--maki-orange);color:#fff;height:44px;padding:0 22px;font-size:14px}
+.an-bar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--maki-ink);color:#fff;display:flex;gap:8px 26px;flex-wrap:wrap;align-items:center;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--maki-orange)}
+.an-bar div{display:flex;flex-direction:column;line-height:1.2}.an-bar .mini{color:#c9b9ac;font-size:10px;letter-spacing:.08em;text-transform:uppercase}.an-bar b{font-size:16px}.an-bar .an-bd{flex-direction:row}
+.an-out{border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}.an-out.an-g{background:var(--green-bg);border-color:var(--green-ring)}.an-out.an-a{background:var(--amber-bg);border-color:var(--amber-ring)}.an-out.an-r{background:var(--red-bg);border-color:var(--red-ring)}
+.an-out .pill{vertical-align:6px;margin-left:6px}
+.an-tab{width:100%;border-collapse:collapse}.an-tab th{background:var(--maki-orange);color:#fff;text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;white-space:nowrap}.an-tab th.r,.an-tab td.r{text-align:right}
+.an-tab td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}.an-tab tr.an-pr{cursor:pointer}.an-tab tr.an-pr:hover td{background:var(--maki-orange-bg)}
+.an-tab tr.an-open td{white-space:normal;background:var(--surface-2);padding:6px 14px 14px}
+.an-det{padding:12px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}.an-det:first-child{border-top:0}.an-det ul{margin:4px 0 0;padding-left:18px}.an-det .mini{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.an-dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.an-cnt{display:inline-flex;gap:8px}.an-cnt i{font-style:normal;min-width:44px;text-align:center;border-radius:10px;padding:4px 8px;font-size:22px}.an-cnt .g{background:var(--green-bg);color:var(--green-ink)}.an-cnt .a{background:var(--amber-bg);color:var(--amber-ink)}.an-cnt .r{background:var(--red-bg);color:var(--red-ink)}
+.an-miss{display:flex;flex-direction:column;gap:10px}.an-miss>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(60px,3fr) 70px;gap:12px;align-items:center;font-size:13.5px}.an-miss em{font-style:normal;font-size:10px;font-weight:800;color:var(--red-ink);text-transform:uppercase;letter-spacing:.06em}.an-miss>div>b{text-align:right}
+@media(max-width:640px){.an-row{grid-template-columns:40px minmax(0,1fr);gap:8px 10px}.an-row .an-yn{grid-column:2}.an-row .an-p{grid-column:2;text-align:left}.an-yn button{min-width:72px;height:44px}.an-bar{gap:6px 16px}.an-bar b{font-size:14px}}
 </style>
 
 <div id="gate" role="dialog" aria-modal="true" aria-label="Who are you">
@@ -433,6 +465,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
       <button role="tab" data-t="overview">Overview<span class="tv" id="tvOverview"></span> <span class="caret" data-menu="overview" title="Choose the view" aria-label="Choose the Overview view">▾</span></button>
       <button role="tab" data-t="daily">Daily</button>
       <button role="tab" data-t="live" id="tabLive" hidden><span class="ldot"></span>Live</button>
+      <button role="tab" data-t="annot">Annotate<span class="tv" id="tvAnnot"></span></button>
       <button role="tab" data-t="reviews">Reviews</button>
       <button role="tab" data-t="actions">Actions &amp; Compliance</button>
       <button role="tab" data-t="kpi">Weekly KPI Sheet<span class="tv" id="tvKpi"></span> <span class="caret" data-menu="kpi" title="Choose the view" aria-label="Choose the KPI Sheet view">▾</span></button>
@@ -533,6 +566,9 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
   <!-- REVIEWS: Reviews Intelligence for this site, interactive -->
   <!-- LIVE (24/11/2026, Michael): today's trading from Kobas, refreshed every 30 minutes 11:00 to 23:00 UK. Pilot M18 only to start (Michael 24/11/2026), M11 next. -->
   <section class="pane" data-p="live" hidden><div id="liveBody" class="pane"></div></section>
+
+  <!-- ANNOTATE (08/12/2026, Michael): Staff Annotation Form, sub tabs Form and Results. Filled by renderAnnot(). -->
+  <section class="pane" data-p="annot" hidden><div id="annotBody"></div></section>
 
   <section class="pane" data-p="reviews" hidden>
     <div class="row"><div><div class="eyebrow">Reviews</div><h2 id="rvTitle">What guests are saying</h2>
@@ -2256,6 +2292,132 @@ function rvClick(e){var t=e.target.closest('[data-rp],[data-rs],[data-rst],[data
 
 /* 26/11/2026 (Michael: as tight as possible against the cash up): sit in = eat in + takeaway, covers on the cash up basis, a final
    pull at midnight (d.final) counts the whole day, and once the nightly Kobas pull has the day the wage % is the actual one. */
+/* ===== Annotate tab (08/12/2026, Michael): the Staff Annotation Form (Service Excellence Handbook) on the page, own tab straight after Live,
+   two sub tabs: Form and Results. One full table watched per team member, 20 Yes / No checkpoints: 8 critical at 5 points (40) and 12 service
+   standards at 1 point (12), total 52 (51 when #16 is N/A). Bands as on the form: green 92% and above, amber 85 to 91.99%, red below 85%;
+   a missed allergen question is an automatic red whatever the score. Green = no annotation for a quarter (13 weeks), amber = re-annotated in
+   4 weeks, red = re-annotated in 2 weeks, two reds in a row = refer to HR. Records are POSTed to the Site CC web app (AsanaSync.gs op 'annot',
+   Google Sheet "Site CC Staff Annotation Log") and read back with ?annot=<site>, so every device sees the same results. Offline: the record is
+   held on the device (S.an.q) and sent as soon as the page is online again. Names are first name + surname initial, as everywhere on the page.
+   Mapal: the Mapal link is read only (export API through the broker), so the record cannot be written into Mapal from here. */
+var AN_CRIT=[[1,2,'Allergen question asked (missed = automatic red)'],[2,3,'Still or sparkling water offered'],[3,3,'Edamame or kimchi offered'],[4,4,'Drinks order asked for'],[5,4,'Specific ramen extra suggested'],[6,4,'Sushi roll or side recommended'],[7,7,'Second drink offered'],[8,8,'Dessert or more drinks offered']];
+var AN_SERV=[[9,1,'Guests at the door acknowledged'],[10,2,'Warm greeting, booking checked'],[11,2,'Drum and "Irrashaimase"'],[12,3,'Menus, specials and hot sellers introduced'],[13,3,'Loyalty app asked, server gave their name'],[14,5,'Each dish introduced, right guest'],[15,6,'2-2-2 check-back done'],[16,6,'Concerns resolved and followed up'],[17,7,'Table kept tidy: water, napkins, plates'],[18,8,'Plates cleared only once guests finished'],[19,9,'Bill, service charge, Post-it notes'],[20,10,'Thanked and invited back']];
+var AN_ALL=AN_CRIT.concat(AN_SERV),AN_BAND={g:'Green',a:'Amber',r:'Red'},AN_NEXT={g:91,a:28,r:14},AN_SPH=28,AN={busy:0,live:null,err:null};
+if(!S.an||typeof S.an!=='object')S.an={};if(['form','results'].indexOf(S.an.v)<0)S.an.v='form';if(!Array.isArray(S.an.q))S.an.q=[];if(!Array.isArray(S.an.rows))S.an.rows=[];
+function anBlank(){return {name:'',other:'',role:'',date:nowIso(),shift:'',by:'',table:'',covers:'',qr:'',sph:'',a:{},notes:{},well:'',improve:'',actions:'',tmOk:false,gmOk:false}}
+if(!S.an.d||typeof S.an.d!=='object'||!S.an.d.a)S.an.d=anBlank();
+function anCan(){return posSide()!=='VIEW'}
+function anWho(d){return (d.name==='__other'?d.other:d.name||'').replace(/\s+/g,' ').trim()}
+function anScore(a){a=a||{};var c=0,s=0,n=0;AN_CRIT.forEach(function(x){if(a[x[0]]==='y')c+=5;if(a[x[0]])n++});AN_SERV.forEach(function(x){if(a[x[0]]==='y')s++;if(a[x[0]])n++});
+  var na=a[16]==='na',max=na?51:52,tot=c+s,pct=tot/max*100,alg=a[1]==='n';
+  return {c:c,s:s,sm:na?11:12,tot:tot,max:max,pct:pct,n:n,done:n===20,alg:alg,band:alg?'r':pct>=92?'g':pct>=85?'a':'r'}}
+function anPct(p){return (Math.floor(p*100+1e-9)/100).toFixed(2)+'%'}
+function anKey(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function anRows(){var seen={},out=[];S.an.rows.concat(S.an.q).forEach(function(r){if(!r||!r.id||seen[r.id]||!r.a)return;seen[r.id]=1;out.push(r)});
+  return out.sort(function(x,y){return String(x.date+(x.ts||''))<String(y.date+(y.ts||''))?1:-1})}
+function anFor(name){var k=anKey(name);return anRows().filter(function(r){return anKey(r.name)===k})}
+function anDue(r){return addD(r.date,AN_NEXT[anScore(r.a).band])}
+function anRed2(r){var h=anFor(r.name),i=h.map(function(x){return x.id}).indexOf(r.id),p=h[i+1];return anScore(r.a).band==='r'&&!!p&&anScore(p.a).band==='r'}
+function anPill(b,lab){return '<span class="pill p-'+b+'">'+(lab||AN_BAND[b])+'</span>'}
+function anStaff(){var T=(TEAM&&TEAM.team)||{},foh=[],mg=[];Object.keys(T).forEach(function(k){if(/foh|bar/i.test(k))foh=foh.concat(T[k]);else if(/man|mgmt/i.test(k))mg=mg.concat(T[k])});return {foh:foh,mg:mg}}
+function anSave(){clearTimeout(AN.st);AN.st=setTimeout(save,400)}
+function anYN(q,v,opts){return '<div class="an-yn" data-q="'+q+'">'+opts.map(function(o){return '<button type="button" data-ana="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'}
+function anLine(x,pts,d){var q=x[0],v=d.a[q],got=v==='y'?pts:0;
+  return '<div class="an-row'+(q===1?' an-alg':'')+'" data-row="'+q+'"><div class="an-n">'+q+'<span>Step '+x[1]+'</span></div><div class="an-t"><b>'+esc(x[2])+'</b>'+(q===16?'<span class="small">Tick N/A if there were no concerns: the point comes off the total.</span>':'')+
+    '<input type="text" data-ann="'+q+'" placeholder="Note (optional)" value="'+esc(d.notes[q]||'')+'" maxlength="200"></div>'+anYN(q,v,q===16?[['y','Yes'],['n','No'],['na','N/A']]:[['y','Yes'],['n','No']])+
+    '<div class="an-p" data-pts="'+q+'">'+(v==='na'?'N/A':(v?got:'·')+' / '+pts)+'</div></div>'}
+function anPrevHtml(name){if(!name)return '<span class="small">Pick the team member</span>';var h=anFor(name);if(!h.length)return '<span class="small">First annotation</span>';
+  var p=h[0],s=anScore(p.a);return '<b>'+anPct(s.pct)+'</b> '+anPill(s.band)+' <span class="small">'+dmy(p.date)+'</span>'}
+function anBar(){var d=S.an.d,s=anScore(d.a),el=$('#anBar');if(!el)return;
+  el.innerHTML='<div><span class="mini">Critical</span><b>'+s.c+' / 40</b></div><div><span class="mini">Service</span><b>'+s.s+' / '+s.sm+'</b></div><div><span class="mini">Total</span><b>'+s.tot+' / '+s.max+'</b></div><div><span class="mini">Score</span><b>'+(s.n?anPct(s.pct):'n/a')+'</b></div>'+
+    '<div class="an-bd">'+(s.done?anPill(s.band,AN_BAND[s.band]+(s.alg?' · allergen missed':'')):s.alg?anPill('r','Automatic red · allergen missed'):'<span class="pill p-n">'+s.n+' of 20 answered</span>')+'</div>';
+  var o=$('#anOut');if(o){var nm=anWho(d),prev=nm?anFor(nm)[0]:null,r2=s.done&&s.band==='r'&&prev&&anScore(prev.a).band==='r';
+    o.innerHTML=!s.done?'<div class="small">Answer all 20 checkpoints to see the band, what happens next and the re-annotation date.</div>':
+      '<div class="an-out an-'+s.band+'"><div class="big">'+anPct(s.pct)+' '+anPill(s.band)+'</div><div><b>'+(s.band==='g'?'No annotation for a quarter, unless upsell metrics drop.':s.band==='a'?'Coached, re-annotated in 4 weeks.':'Retrained, re-annotated in 2 weeks.')+'</b> Re-annotation due <b>'+dmy(addD(d.date||nowIso(),AN_NEXT[s.band]))+'</b>.'+
+      (s.alg?' <b>Allergen question missed: automatic red, whatever the score.</b>':'')+(r2?' <b>Second red in a row: refer to HR for performance management.</b>':'')+(s.pct===100?' <b>Score of 100: £100, AM to verify.</b>':'')+'</div></div>'}}
+function anForm(){var d=S.an.d,st=anStaff(),nm=anWho(d);
+  if(!anCan())return '<div class="card"><div class="small">The annotation is done by the GM or AGM and verified by the AM. Open the page as GM, AGM or AM to fill it in.</div></div>';
+  var opt=function(n){return '<option'+(d.name===n?' selected':'')+'>'+esc(n)+'</option>'};
+  var h='<div class="card an-f"><div class="ch"><h3>Details</h3><span class="small">Watch one full table per team member. Tick Yes or No for each checkpoint.</span></div><div class="an-dg">'+
+    '<label>Team member<select data-anf="name"><option value="">Choose</option>'+(st.foh.length?'<optgroup label="FOH and bar">'+st.foh.map(opt).join('')+'</optgroup>':'')+(st.mg.length?'<optgroup label="Management">'+st.mg.map(opt).join('')+'</optgroup>':'')+'<option value="__other"'+(d.name==='__other'?' selected':'')+'>Someone else (type the name)</option></select></label>'+
+    (d.name==='__other'?'<label>Name<input type="text" data-anf="other" value="'+esc(d.other)+'" placeholder="First name and surname initial" maxlength="40"></label>':'')+
+    '<label>Role<input type="text" data-anf="role" value="'+esc(d.role)+'" placeholder="Server, bartender, host" maxlength="40" list="anRoles"><datalist id="anRoles"><option>Server</option><option>Bartender</option><option>Host</option><option>F-Supervisor</option><option>AGM</option></datalist></label>'+
+    '<label>Site<input type="text" value="'+esc(SITE.label+' · '+SITE.name)+'" disabled></label>'+
+    '<label>Date<input type="date" data-anf="date" value="'+esc(d.date)+'" max="'+nowIso()+'"></label>'+
+    '<label>Shift<select data-anf="shift"><option value="">Choose</option>'+['Lunch','Dinner','All day'].map(function(x){return '<option'+(d.shift===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
+    '<label>Annotated by<input type="text" data-anf="by" value="'+esc(d.by)+'" placeholder="GM name" maxlength="40"></label>'+
+    '<label>Table number<input type="text" data-anf="table" value="'+esc(d.table)+'" maxlength="10" inputmode="numeric"></label>'+
+    '<label>Covers<input type="number" data-anf="covers" value="'+esc(d.covers)+'" min="1" max="40" inputmode="numeric"></label>'+
+    '<label>QR table?<div class="an-yn an-qr">'+[['y','Yes'],['n','No']].map(function(o){return '<button type="button" data-anq="'+o[0]+'" aria-pressed="'+(d.qr===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></label>'+
+    '<label>Current SPH (target £'+AN_SPH+')<input type="number" data-anf="sph" value="'+esc(d.sph)+'" step="0.01" min="0" placeholder="£" inputmode="decimal"></label>'+
+    '<label>Previous score and band<div class="an-prev" id="anPrev">'+anPrevHtml(nm)+'</div></label></div></div>';
+  h+='<div class="card"><div class="ch"><h3>Part 1 · Critical checkpoints</h3><span class="pill p-o">5 points each · 40 total</span></div><div class="an-warn">A missed allergen question is an <b>automatic red</b>, whatever the score.<span id="anQrNote"'+(d.qr==='y'?'':' hidden')+'> QR table: checkpoints 5 and 6 are scored on recommending <b>before</b> the guest orders.</span></div>'+AN_CRIT.map(function(x){return anLine(x,5,d)}).join('')+'</div>';
+  h+='<div class="card"><div class="ch"><h3>Part 2 · Service standards</h3><span class="pill p-o">1 point each · 12 total</span></div>'+AN_SERV.map(function(x){return anLine(x,1,d)}).join('')+'</div>';
+  h+='<div class="card"><div class="ch"><h3>Outcome</h3></div><div id="anOut"></div></div>';
+  h+='<div class="card an-f"><div class="ch"><h3>Feedback</h3></div><label>What went well<textarea data-anf="well" rows="3" maxlength="1200">'+esc(d.well)+'</textarea></label><label>Priority areas to improve (missed critical checkpoints first)<textarea data-anf="improve" rows="3" maxlength="1200">'+esc(d.improve)+'</textarea></label><label>Agreed actions and support (training, shadowing, buddy)<textarea data-anf="actions" rows="3" maxlength="1200">'+esc(d.actions)+'</textarea></label></div>';
+  h+='<div class="card"><div class="ch"><h3>Sign off</h3></div><label class="an-ck"><input type="checkbox" data-anc="tmOk"'+(d.tmOk?' checked':'')+'> Team member has seen the score and the feedback and signs it off</label><label class="an-ck"><input type="checkbox" data-anc="gmOk"'+(d.gmOk?' checked':'')+'> General Manager signs off this annotation</label>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn an-go" id="anSubmit">Save annotation</button><button type="button" class="btn" id="anReset">Clear the form</button></div><div class="small">Saved to the annotation log the moment you press save. With no signal it is kept on this device and sent when the page is back online.</div></div>';
+  return h+'<div class="an-bar" id="anBar"></div>'}
+function anMissed(r){return AN_ALL.filter(function(x){return r.a[x[0]]==='n'})}
+function anDetail(r){var s=anScore(r.a),m=anMissed(r),fb=function(l,t){return t?'<div><span class="mini">'+l+'</span><div>'+esc(t)+'</div></div>':''};
+  return '<div class="an-det"><div class="an-dh"><b>'+dmy(r.date)+(r.shift?' · '+esc(r.shift):'')+'</b> '+anPill(s.band)+' <b>'+anPct(s.pct)+'</b> <span class="small">'+s.tot+' / '+s.max+' · critical '+s.c+' / 40 · service '+s.s+' / '+s.sm+(r.table?' · table '+esc(r.table):'')+(r.covers?' · '+esc(r.covers)+' covers':'')+(r.qr==='y'?' · QR table':'')+(r.sph?' · SPH £'+esc(r.sph):'')+(r.by?' · by '+esc(r.by):'')+'</span>'+
+    (s.alg?' '+anPill('r','Allergen missed'):'')+(anRed2(r)?' '+anPill('r','Second red · refer to HR'):'')+(s.pct===100?' '+anPill('g','100 · £100 · AM to verify'):'')+(S.an.q.some(function(x){return x.id===r.id})?' <span class="pill p-n">Waiting to sync</span>':'')+'</div>'+
+    (m.length?'<div><span class="mini">Missed checkpoints</span><ul>'+m.map(function(x){return '<li>'+(x[0]<=8?'<b>':'')+'#'+x[0]+' '+esc(x[2])+(x[0]<=8?'</b>':'')+(r.notes&&r.notes[x[0]]?' <span class="small">· '+esc(r.notes[x[0]])+'</span>':'')+'</li>'}).join('')+'</ul></div>':'<div class="small">No checkpoint missed.</div>')+
+    fb('What went well',r.well)+fb('Priority areas to improve',r.improve)+fb('Agreed actions and support',r.actions)+
+    '<div class="small">Sign off: team member '+(r.tmOk?'✓':'not yet')+' · GM '+(r.gmOk?'✓':'not yet')+' · re-annotation due '+dmy(anDue(r))+'</div></div>'}
+function anResults(){if(!anCan())return '<div class="card"><div class="small">Annotation results are for the GM, AGM and AM.</div></div>';
+  var R=anRows(),st=anStaff(),today=nowIso(),ppl={},order=[];
+  st.foh.forEach(function(n){var k=anKey(n);if(!ppl[k]){ppl[k]={n:n,h:[]};order.push(k)}});
+  R.forEach(function(r){var k=anKey(r.name);if(!ppl[k]){ppl[k]={n:r.name,h:[]};order.push(k)}ppl[k].h.push(r)});
+  var P=order.map(function(k){return ppl[k]}),done=P.filter(function(p){return p.h.length}),cnt={g:0,a:0,r:0},od=0,sum=0;
+  done.forEach(function(p){var s=anScore(p.h[0].a);cnt[s.band]++;sum+=s.pct;if(anDue(p.h[0])<today)od++});
+  var sync=S.an.q.length?'<span class="pill p-a">'+S.an.q.length+' waiting to sync on this device</span>':AN.live?'<span class="pill p-g">Synced with the annotation log</span>':AN.live===false?'<span class="pill p-n">Annotation log not connected yet · records are held on this device</span>':'';
+  var h='<div class="grid">'+tile('Team annotated',done.length+' <small>of '+P.length+'</small>','FOH and bar team with at least one annotation',null,'<span class="tag t-auto">LIVE</span>')+
+    tile('Latest bands','<span class="an-cnt"><i class="g">'+cnt.g+'</i><i class="a">'+cnt.a+'</i><i class="r">'+cnt.r+'</i></span>','Green · amber · red, latest annotation per person',cnt.r?'r':cnt.a?'a':done.length?'g':null)+
+    tile('Average score',done.length?anPct(sum/done.length):NA,'Latest annotation per person · green from 92%',done.length?(sum/done.length>=92?'g':sum/done.length>=85?'a':'r'):null)+
+    tile('Re-annotations overdue',od,'Amber 4 weeks · red 2 weeks · green a quarter',done.length?(od?'r':'g'):null)+'</div>';
+  P.sort(function(x,y){var a=x.h[0],b=y.h[0];if(!a||!b)return a?-1:b?1:x.n<y.n?-1:1;return anDue(a)<anDue(b)?-1:1});
+  h+='<div class="card"><div class="ch"><h3>Team results</h3>'+sync+'</div><div class="small">Click a name to open every annotation, the missed checkpoints and the feedback. Sorted by who is due next.</div><div class="tscroll"><table class="an-tab"><thead><tr><th>Team member</th><th>Last annotated</th><th class="r">Score</th><th>Band</th><th class="r">Critical</th><th class="r">Service</th><th>Next due</th><th class="r">Annotations</th><th></th></tr></thead><tbody>'+
+    P.map(function(p){var r=p.h[0],k=anKey(p.n);if(!r)return '<tr><td><b>'+esc(p.n)+'</b></td><td colspan="7" class="small">Not annotated yet</td><td class="r"><button type="button" class="btn sm" data-annew="'+esc(p.n)+'">Annotate</button></td></tr>';
+      var s=anScore(r.a),due=anDue(r),late=due<today,open=S.an.open===k;
+      return '<tr class="an-pr'+(open?' sel':'')+'" data-anopen="'+esc(k)+'"><td><b>'+esc(p.n)+'</b>'+(r.role?' <span class="small">'+esc(r.role)+'</span>':'')+'</td><td>'+dmy(r.date)+'</td><td class="r"><b>'+anPct(s.pct)+'</b></td><td>'+TL(s.band,AN_BAND[s.band])+(s.alg?' '+anPill('r','Allergen'):'')+(anRed2(r)?' '+anPill('r','HR'):'')+(s.pct===100?' '+anPill('g','£100'):'')+'</td><td class="r">'+s.c+' / 40</td><td class="r">'+s.s+' / '+s.sm+'</td><td'+(late?' class="c-r"':'')+'>'+dmy(due)+(late?' · overdue':'')+'</td><td class="r">'+p.h.length+'</td><td class="r"><button type="button" class="btn sm" data-annew="'+esc(p.n)+'">Annotate</button></td></tr>'+
+        (open?'<tr class="an-open"><td colspan="9">'+p.h.map(anDetail).join('')+'</td></tr>':'')}).join('')+
+    (P.length?'':'<tr><td colspan="9" class="small">No team on file for this site yet.</td></tr>')+'</tbody></table></div></div>';
+  var cut=addD(today,-91),rec=R.filter(function(r){return r.date>=cut}),miss=AN_ALL.map(function(x){var n=0,of=0;rec.forEach(function(r){var v=r.a[x[0]];if(v==='y'||v==='n')of++;if(v==='n')n++});return {x:x,n:n,of:of}}).filter(function(m){return m.n}).sort(function(a,b){return b.n/b.of-a.n/a.of||a.x[0]-b.x[0]});
+  h+='<div class="card"><div class="ch"><h3>Most missed checkpoints</h3><span class="pill p-n">Last 13 weeks · '+rec.length+' annotation'+(rec.length===1?'':'s')+'</span></div>'+(miss.length?'<div class="an-miss">'+miss.slice(0,8).map(function(m){var p=Math.round(m.n/m.of*100);return '<div><span>'+(m.x[0]<=8?'<b>':'')+'#'+m.x[0]+' '+esc(m.x[2].replace(' (missed = automatic red)',''))+(m.x[0]<=8?'</b> <em>critical</em>':'')+'</span><div class="lbar"><i style="width:'+p+'%"></i></div><b>'+m.n+' of '+m.of+'</b></div>'}).join('')+'</div>':'<div class="small">'+(rec.length?'No checkpoint missed in the last 13 weeks.':'Shows once the first annotation is saved.')+'</div>')+'</div>';
+  return h}
+function renderAnnot(){var el=$('#annotBody');if(!el)return;var od=0,today=nowIso(),seen={};anRows().forEach(function(r){var k=anKey(r.name);if(seen[k])return;seen[k]=1;if(anDue(r)<today)od++});
+  var tv=$('#tvAnnot');if(tv)tv.textContent=od?' · '+od:'';if(S.tab!=='annot')return;
+  el.innerHTML='<div class="row"><div><div class="eyebrow">Service Excellence · staff annotation</div><h2>Annotate · '+esc(SITE.label)+'</h2><div class="small" style="margin-top:4px">Score = points earned out of 52, shown as a percentage. Green 92% and above · amber 85 to 91.99% · red below 85%.</div></div><div class="seg" role="tablist" aria-label="Annotate views"><button type="button" data-anv="form" aria-pressed="'+(S.an.v==='form')+'">Form</button><button type="button" data-anv="results" aria-pressed="'+(S.an.v==='results')+'">Results</button></div></div>'+(S.an.v==='form'?anForm():anResults());
+  if(S.an.v==='form')anBar()}
+function anSubmit(){var d=S.an.d,s=anScore(d.a),nm=anWho(d),miss=[];
+  if(!nm)miss.push('team member');if(!d.date)miss.push('date');if(!d.shift)miss.push('shift');if(!d.by.trim())miss.push('annotated by');if(!s.done)miss.push((20-s.n)+' checkpoint'+(20-s.n===1?'':'s'));if(!d.gmOk)miss.push('GM sign off');
+  if(miss.length){var f=AN_ALL.filter(function(x){return !d.a[x[0]]})[0],row=f&&document.querySelector('[data-row="'+f[0]+'"]');if(row&&nm&&d.date&&d.shift&&d.by.trim())row.scrollIntoView({block:'center'});return toast('Still needed: '+miss.join(', '))}
+  var notes={};Object.keys(d.notes).forEach(function(k){if(d.notes[k]&&d.notes[k].trim())notes[k]=d.notes[k].trim()});
+  var rec={id:SCODE+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString().slice(0,16),date:d.date,shift:d.shift,name:nm,role:d.role.trim(),by:d.by.trim(),table:String(d.table).trim(),covers:String(d.covers).trim(),qr:d.qr,sph:String(d.sph).trim(),a:d.a,notes:notes,well:d.well.trim(),improve:d.improve.trim(),actions:d.actions.trim(),tmOk:!!d.tmOk,gmOk:!!d.gmOk};
+  S.an.q.push(rec);var by=d.by;S.an.d=anBlank();S.an.d.by=by;S.an.v='results';S.an.open=anKey(nm);save();renderAnnot();window.scrollTo(0,0);toast(nm+': '+anPct(s.pct)+' '+AN_BAND[s.band]+'. Saving to the annotation log');anFlush()}
+function anFlush(){if(!ASH||navigator.onLine===false||!S.an.q.length||AN.busy||location.protocol==='file:')return;AN.busy=1;var rec=S.an.q[0];
+  fetch(ASH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'annot',site:SCODE,pos:S.pos||'',rec:rec})}).then(function(x){return x.json()}).then(function(x){AN.busy=0;
+    if(x&&x.ok){S.an.q=S.an.q.filter(function(r){return r.id!==rec.id});if(!S.an.rows.some(function(r){return r.id===rec.id}))S.an.rows.push(rec);AN.live=true;save();renderAnnot();if(S.an.q.length)anFlush();else toast('Saved to the annotation log')}
+    else{AN.err=(x&&x.error)||'error';if(AN.err==='unknown op')AN.live=false;renderAnnot()}}).catch(function(){AN.busy=0})}
+function anPull(){if(!ASH||navigator.onLine===false||location.protocol==='file:')return;fetch(ASH+'?annot='+encodeURIComponent(SCODE)).then(function(r){return r.json()}).then(function(r){
+    if(!r||!r.ok||!Array.isArray(r.rows)){AN.live=false;return renderAnnot()}
+    AN.live=true;S.an.rows=r.rows;var ids={};r.rows.forEach(function(x){ids[x.id]=1});S.an.q=S.an.q.filter(function(x){return !ids[x.id]});save();
+    if(!(S.tab==='annot'&&S.an.v==='form'))renderAnnot();else{var p=$('#anPrev');if(p)p.innerHTML=anPrevHtml(anWho(S.an.d))}anFlush()}).catch(function(){})}
+document.addEventListener('click',function(e){var b=e.target.closest('#annotBody button, #annotBody tr[data-anopen]');if(!b)return;var ds=b.dataset,d=S.an.d;
+  if(ds.anv){S.an.v=ds.anv;save();renderAnnot();if(ds.anv==='results')anPull();return}
+  if(ds.ana){var q=+b.parentNode.dataset.q;d.a[q]=d.a[q]===ds.ana?undefined:ds.ana;if(!d.a[q])delete d.a[q];$$('.an-yn[data-q="'+q+'"] button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.ana===d.a[q])});
+    var pts=q<=8?5:1,pc=document.querySelector('[data-pts="'+q+'"]');if(pc)pc.textContent=d.a[q]==='na'?'N/A':(d.a[q]?(d.a[q]==='y'?pts:0):'·')+' / '+pts;var rw=document.querySelector('[data-row="'+q+'"]');if(rw)rw.classList.toggle('an-no',d.a[q]==='n');anSave();return anBar()}
+  if(ds.anq){d.qr=d.qr===ds.anq?'':ds.anq;$$('.an-qr button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.anq===d.qr)});var n=$('#anQrNote');if(n)n.hidden=d.qr!=='y';return anSave()}
+  if(ds.annew){e.stopPropagation();var nm=ds.annew,st=anStaff(),by=d.by;S.an.d=anBlank();S.an.d.by=by;if(st.foh.concat(st.mg).indexOf(nm)>=0)S.an.d.name=nm;else{S.an.d.name='__other';S.an.d.other=nm}var last=anFor(nm)[0];if(last)S.an.d.role=last.role||'';S.an.v='form';save();renderAnnot();return window.scrollTo(0,0)}
+  if(b.id==='anSubmit')return anSubmit();
+  if(b.id==='anReset'){var keep=d.by;S.an.d=anBlank();S.an.d.by=keep;save();renderAnnot();return window.scrollTo(0,0)}
+  if(ds.anopen&&!e.target.closest('button')){S.an.open=S.an.open===ds.anopen?null:ds.anopen;save();return renderAnnot()}});
+document.addEventListener('input',function(e){var t=e.target;if(!t.closest||!t.closest('#annotBody'))return;var d=S.an.d;
+  if(t.dataset.anf){d[t.dataset.anf]=t.value;anSave();if(t.dataset.anf==='name'){save();return renderAnnot()}if(t.dataset.anf==='other'){var p=$('#anPrev');if(p)p.innerHTML=anPrevHtml(anWho(d))}if(t.dataset.anf==='date'||t.dataset.anf==='other')anBar();return}
+  if(t.dataset.ann){d.notes[t.dataset.ann]=t.value;return anSave()}
+  if(t.dataset.anc){d[t.dataset.anc]=t.checked;return anSave()}});
+
 /* ===== Live tab (24/11/2026, Michael). Reads <site>.json from the branch live-data, written by .github/workflows/live-tracker.yml
    (site_cc/live/pull_live.py: Kobas, no Mac). Rulings: own tab, every position; covers, revenue, SPH and wage % count CLOSED tables only;
    upsells in units only (no pounds); servers by first name + surname initial (08/12/2026, Michael: who sold what); avg spend = SPH; no upsell targets yet; wage % is an estimate, no RAG. */
@@ -2310,7 +2472,7 @@ function renderAll(){
   $('#bsub').textContent='Site Control Centre · '+SCODE+' '+SITE.name;
   renderBanner();
   if(mo){renderChips();renderMonth();return}
-  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}
+  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();renderAnnot();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}
 }
 /* site header and site switcher (sites.json) */
 $('#siteH1').innerHTML=esc(SITE.label)+' <span>·</span> '+esc(SITE.name);
@@ -2422,7 +2584,7 @@ function stripDel(){
     Array.prototype.forEach.call(tb.rows,function(r){if(r.cells.length===n)ix.forEach(function(k){r.cells[k].hidden=true})})});
 }
 if(NODEL){var _ra=renderAll;renderAll=function(){_ra.apply(this,arguments);stripDel()};var _rm=renderMonth;renderMonth=function(){_rm.apply(this,arguments);stripDel()};var _rd=renderDaily;renderDaily=function(){_rd.apply(this,arguments);stripDel()}}
-renderAll();asanaFlush();signPull();onbPull();window.addEventListener('online',function(){asanaFlush();signPull();onbPull()});
+renderAll();asanaFlush();signPull();onbPull();anPull();anFlush();window.addEventListener('online',function(){asanaFlush();signPull();onbPull();anPull();anFlush()});
 /* 20/10/2026 (Michael): the other side's signature must land without a reload. Poll the shared log every 60 s while the tab is visible, and the moment it comes back into focus. */
 setInterval(function(){if(document.visibilityState==='visible'){signPull();onbPull()}},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')signPull()});window.addEventListener('focus',signPull);
