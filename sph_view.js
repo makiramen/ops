@@ -95,6 +95,9 @@
       '.sph-mini{display:inline-block;height:8px;border-radius:999px;background:var(--maki-orange);vertical-align:middle;margin-right:8px;min-width:2px}',
       '.sph-t tr.sph-click{cursor:pointer}.sph-t tr.sph-open td{background:var(--maki-orange-bg);border-bottom-color:transparent}',
       '.sph-t tr.sph-det>td{white-space:normal;text-align:left;padding:14px 16px 18px;background:var(--surface-2);border-left:3px solid var(--maki-orange)}.sph-t tbody tr.sph-det:hover>td{background:var(--surface-2)}',
+      /* 08/12/2026 (Michael: the drill down does not fit cleanly): the panel is pinned to the visible width of the card, so it never runs off the right when the table itself is wider than the screen */
+      '.sph-detin{position:sticky;left:19px;width:var(--sph-w,auto);max-width:var(--sph-w,none);box-sizing:border-box}',
+      '.sph-t th,.sph-t td{padding-left:8px;padding-right:8px}',
       '.sph-dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}',
       '.sph-dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.2fr);gap:12px}',
       '.sph-dd{background:var(--surface)!important;cursor:pointer}.sph-dd:hover{border-color:var(--maki-orange)!important}',
@@ -266,7 +269,7 @@
   }
   function siteRow(s, r){
     var open = ST.open === s.code;
-    return r.replace('<tr', '<tr data-site="' + esc(s.code) + '" class="sph-click' + (open ? ' sph-open' : '') + '" title="Click for upsells and ramen with a sushi"') + (open ? '<tr class="sph-det"><td colspan="40">' + detail(s) + '</td></tr>' : '');
+    return r.replace('<tr', '<tr data-site="' + esc(s.code) + '" class="sph-click' + (open ? ' sph-open' : '') + '" title="Click for upsells and ramen with a sushi"') + (open ? '<tr class="sph-det"><td colspan="40"><div class="sph-detin">' + detail(s) + '</div></td></tr>' : '');
   }
   function detail(s){
     var U = D.ups, cw = D.wtd ? D.wtd.wc : null, wk = Object.keys(U.weeks).sort().filter(function(w){ return U.weeks[w][s.code]; }), closedW = wk.filter(function(w){ return w !== cw; });
@@ -347,8 +350,10 @@
     if (!ROOT) return; css();
     if (!D) { ROOT.innerHTML = '<div class="sph-card"><div class="sph-empty">' + (ERR ? 'The SPH feed could not be read (' + esc(ERR) + '). Nothing is wrong with the tills: try again in a minute.' : 'Loading SPH') + '</div></div>'; return; }
     if (D.sites.every(function(s){ return s.cluster !== ST.cluster; })) ST.cluster = 'all';
+    setTimeout(fit, 0);
     ROOT.innerHTML = hero() + controls() + (ST.view === 'mom' ? viewMom() : ST.view === 'yoy' ? viewYoy() : ST.view === 'q' ? viewQ(false) : ST.view === 'pq' ? viewQ(true) : viewWow()) + upsells();
   }
+  function fit(){ try { var c = ROOT.querySelector('.sph-det'); if (!c) return; var sc = c.closest('.sph-scroll'); if (sc && sc.clientWidth) ROOT.style.setProperty('--sph-w', (sc.clientWidth - 35) + 'px'); } catch (e) {} }
   function load(force){
     if (LOADING || (D && !force)) { render(); return; }
     LOADING = true; render();
@@ -363,6 +368,7 @@
       else if (b.dataset.yv) ST.yv = b.dataset.yv; else if (b.dataset.view) ST.view = b.dataset.view; else if (b.dataset.cl) ST.cluster = b.dataset.cl; else if (b.dataset.up) ST.up = b.dataset.up; else if (b.dataset.sort) ST.upSort = b.dataset.sort; else return;
       save(); var y = window.scrollY; render(); window.scrollTo(0, y);
     });
+    window.addEventListener && window.addEventListener('resize', fit);
     Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab="sph"]'), function(b){ b.addEventListener('click', function(){ load(false); }); });
     var pn = document.getElementById('tab-sph'); if (pn && pn.classList.contains('active')) load(false);
   }
