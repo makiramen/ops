@@ -107,6 +107,13 @@ def main():
     for w in uweeks:
         for c, P in srv.get(w, {}).items(): seen.setdefault(c, set()).update(P)
     last_days = sorted(days)[-21:]      # this week, last week and the week before, day by day
+    # 09/12/2026 (Michael: hide everyone who is BOH from Individuals): data/upsell/depts.json (site_cc/live/pull_depts.py, Kobas rota departments).
+    # A login is BOH when its name is BOH at its own site, or is on no list there and BOH (never FOH) somewhere else in the group.
+    try: DP = (json.load(open(os.path.join(R, 'data', 'upsell', 'depts.json'))).get('sites') or {})
+    except Exception: DP = {}
+    allb = {n for m in DP.values() for n, v in m.items() if v == 'BOH'} - {n for m in DP.values() for n, v in m.items() if v == 'FOH'}
+    def is_boh(c, n): return (DP.get(c) or {}).get(n) == 'BOH' or (n not in (DP.get(c) or {}) and n in allb)
+    boh = {c: [i for i in sorted(I) if isinstance(NM.get(c), dict) and i in NM[c] and is_boh(c, NM[c][i])] for c, I in seen.items()}
     # a site is listed while it trades: a figure in the last closed week or in the week in progress (a closed site drops off)
     order = [c for c in meta if (weeks and weeks[-1] in sph.get(c, {})) or (wtd and c in wtd['sites'])]
     out = {
@@ -121,6 +128,7 @@ def main():
                 'weeks': {w: uw[w] for w in uweeks},
                 'days': {d: {c: {k: v[k] for k in ('c', 'u', 'b', 'su', 't', 'rb', 'bb')} for c, v in days[d].items() if c in meta} for d in last_days},
                 'srv': {w: {c: [[i] + p for i, p in sorted(P.items(), key=lambda x: -sum(x[1][:4]))] for c, P in srv[w].items()} for w in uweeks},
+                'boh': {c: v for c, v in boh.items() if v},
                 'names': {c: {i: qr(NM[c][i]) for i in sorted(I) if i in NM.get(c, {})} for c, I in seen.items() if isinstance(NM.get(c), dict)},
                 # 08/12/2026 (Michael: Individuals tab, This week and Last week show daily upsells): servers day by day for the last two weeks on file
                 'srv_days': {d: {c: v.get('srv') or [] for c, v in days[d].items() if c in meta} for d in sorted(days) if monday(d) in uweeks[-2:]},

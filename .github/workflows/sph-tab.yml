@@ -46,6 +46,14 @@ jobs:
           KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
           KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
         run: python3 site_cc/live/archive_upsell.py --root . --days "${{ inputs.days || '3' }}" --minutes "${{ inputs.minutes || '20' }}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Departments per person (Kobas rota), so back of house stays off Individuals
+        continue-on-error: true
+        env:
+          TZ: Europe/London
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+        run: python3 site_cc/live/pull_depts.py data/upsell 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build data/sph/sph.json
         run: python3 builders/build_sph.py --root . 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit and push if changed
