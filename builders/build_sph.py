@@ -7,13 +7,13 @@ Reads only files already in the repo, no network:
   site_cc/sites.json               site names and clusters
   site_cc/data/<site>/ly.json      last year's daily cash up (sales, covers, delivery), for the year on year comparison
 
-Rulings (Michael, 02/12/2026): SPH target is 23.50 now (OKR), then 25, then 30. Sites run week on week, month on month and
+Rulings (Michael, 02/12/2026): SPH target is 23.50 now (OKR), then 25.50 (Apr 2027), then 28 (Jul 2027; ruled 03/12/2026, was 25 then 30). Sites run week on week, month on month and
 over the last 13 weeks. A week belongs to the month its Monday falls in (same rule as the period view). Corporate sites only.
 Usage: build_sph.py --root OPS_ROOT
 """
 import argparse, datetime, glob, json, os, re
 
-TARGET = {'now': 23.5, 'ladder': [23.5, 25.0, 30.0]}
+TARGET = {'now': 23.5, 'ladder': [23.5, 25.5, 28.0]}   # 09/12/2026, Michael: 2027 OKR steps are 23.50 Jan, 25.50 Apr, 28.00 Jul (was 25, 30)
 KEEP_WEEKS = 26          # 13 shown, the rest so month on month always has two full months
 UPS_WEEKS = 27         # last 13 + previous 13 + the week in progress
 UK = ('still', 'spark', 'eda', 'kim')
