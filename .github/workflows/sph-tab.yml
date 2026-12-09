@@ -1,0 +1,69 @@
+name: SPH tab (upsell archive + SPH feed for the AM Control Centre)
+
+# 02/12/2026, Michael: SPH tab on the AM Control Centre (after Reviews): sites against the 23.50 OKR target week on week,
+# month on month and over 13 weeks, plus the Site CC upsells (who is upselling most, how many bills have ramen on them).
+#   1. site_cc/live/archive_upsell.py  keeps every finished day of the Live tab's upsell figures in data/upsell/days/
+#      (the Live tab itself only ever holds one day). Logs into Kobas with the bot user, no Mac.
+#   2. builders/build_sph.py           writes data/sph/sph.json from the repo's own files (no network).
+# Commits data/upsell/ and data/sph/ only. index.html is never touched here.
+# WHEN: after the Kobas nightly pull and the KPI automation finish (workflow_run always fires), a late morning cron as a
+# backup, and by hand. BACKFILL: Run workflow with days = 190 for the last 13 weeks plus the previous 13; it is time boxed, so run it again if the
+# summary says days are left (it carries on from where it stopped).
+on:
+  workflow_run:
+    workflows: ['Kobas nightly pull (sales, covers, labour, item mix, stock, food cost)', 'KPI sheet automation (Kobas pulls)']
+    types: [completed]
+  schedule:
+    - cron: '40 7,11 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Finished days to look back (3 = daily run, 190 = last 13 weeks plus the previous 13)'
+        default: '3'
+      minutes:
+        description: 'Time box for the Kobas pulls, minutes'
+        default: '20'
+permissions:
+  contents: write
+concurrency:
+  group: sph-tab
+  cancel-in-progress: false
+jobs:
+  sph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet requests
+      - name: Archive finished upsell days (Kobas)
+        continue-on-error: true      # a Kobas failure never blocks the SPH feed: the page keeps the days already on file
+        env:
+          TZ: Europe/London
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+        run: python3 site_cc/live/archive_upsell.py --root . --days "${{ inputs.days || '3' }}" --minutes "${{ inputs.minutes || '20' }}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Departments per person (Kobas rota), so back of house stays off Individuals
+        continue-on-error: true
+        env:
+          TZ: Europe/London
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+        run: python3 site_cc/live/pull_depts.py data/upsell 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build data/sph/sph.json
+        run: python3 builders/build_sph.py --root . 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
+        run: |
+          git add data/upsell data/sph
+          if git diff --cached --quiet; then echo "SPH tab: nothing to ship"; exit 0; fi
+          git config user.name "maki-nori"; git config user.email "michael@makiramen.com"
+          git commit -q -m "SPH tab: $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && git rebase FETCH_HEAD; done
+          exit 1

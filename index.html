@@ -882,7 +882,7 @@
   /* ===== HUB ADDITIONS ===== */
   .tabbar { display:flex; gap:2px; background:rgba(255,255,255,.86); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:12px; padding:7px; margin-bottom:20px; box-shadow:var(--shadow); position:sticky; top:10px; z-index:60; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   .tabbar::-webkit-scrollbar { display:none; }
-  .tabbtn { flex:none; border:0; background:transparent; color:var(--ink-2); font-weight:600; font-size:13px; padding:8px 14px; border-radius:9px; cursor:pointer; transition:all .12s; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
+  .tabbtn { flex:none; border:0; background:transparent; color:var(--ink-2); font-weight:600; font-size:13px; padding:8px 10px; border-radius:9px; cursor:pointer; transition:all .12s; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap; }
   .tabbtn:hover { background:var(--surface-2); color:var(--ink); }
   .tabbtn.active { background:var(--maki-orange-bg); color:var(--maki-orange); }
   .tabbtn .tb-badge { background:var(--red); color:#fff; font-size:10.5px; font-weight:800; min-width:18px; padding:1px 5px; border-radius:999px; display:grid; place-items:center; }
@@ -1178,10 +1178,11 @@
     <button class="tabbtn" data-tab="week">This Week</button>
     <button class="tabbtn" data-tab="deliveroo">Deliveroo RAG</button>
     <button class="tabbtn" data-tab="reviews">Reviews <span class="tb-badge" id="tb-reviews" style="display:none">0</span></button>
+    <button class="tabbtn" data-tab="sph">SPH</button>
     <button class="tabbtn" data-tab="broth">Broth <span class="tb-badge" id="tb-broth" style="display:none">0</span></button>
     <button class="tabbtn" data-tab="ecbudget">Budget Burn</button>
     <button class="tabbtn" data-tab="keyline">Stock Monitoring <span class="tb-badge" id="tb-keyline" style="display:none">0</span></button>
-    <button class="tabbtn" data-tab="redlight">Red Light <span class="tb-badge" id="tb-red">0</span></button>
+    <button class="tabbtn" data-tab="redlight" style="display:none">Red Light <span class="tb-badge" id="tb-red">0</span></button>
     <!-- 6-tab trim (2026-06-22): OKRs / Governance / Risk Register / Roadmap tab buttons hidden.
          Their .tabpanel panels + all JS/data are left intact below; un-comment to restore.
     <button class="tabbtn" data-tab="okrs">OKRs</button>
@@ -1189,8 +1190,9 @@
     <button class="tabbtn" data-tab="risk">Risk Register</button>
     <button class="tabbtn" data-tab="roadmap">Roadmap</button>
     -->
-    <button class="tabbtn" data-tab="actions">Action Tracker</button>
-    <button class="tabbtn" data-tab="gmscore">GM Scorecard</button>
+    <button class="tabbtn" data-tab="promos">Promos</button>
+    <button class="tabbtn" data-tab="actions" style="display:none">Action Tracker</button>
+    <button class="tabbtn" data-tab="gmscore" style="display:none">GM Scorecard</button>
     <button class="tabbtn" data-tab="franchise" style="margin-left:auto">Franchise</button>
   </nav>
 
@@ -1607,6 +1609,10 @@
     · Synthesised from 16 weekly GM/HC reports + Monday admin meeting notes
   </div>
   </div><!-- /tab-week -->
+
+  <!-- ============ TAB: SPH (02/12/2026, Michael: spend per head against the 23.50 OKR target, week on week, month on month,
+       13 weeks, plus the Site CC upsells and ramen bills). Filled by sph_view.js from data/sph/sph.json. ============ -->
+  <div class="tabpanel" id="tab-sph"><div id="sphRoot"></div><!-- Individuals (indiv_view.js), shown under the SPH tab's Individuals header --><div id="indivRoot" style="display:none"></div></div>
 
   <!-- ============ TAB: RED LIGHT ============ -->
   <div class="tabpanel" id="tab-redlight">
@@ -2365,6 +2371,139 @@
   </div>
 
   <!-- ============ TAB: ACTION TRACKER ============ -->
+  <!-- ============ TAB: PROMOTIONS (30/11/2026, Michael: marketing promotions on the AM CC; feed site_cc/data/promos_group.json from the marketing calendar, nightly) ============ -->
+  <div class="tabpanel" id="tab-promos">
+    <style>
+      #tab-promos .pm-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
+      #tab-promos .pm-fbtn { border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+      #tab-promos .pm-fbtn.on { background:var(--maki-orange); border-color:var(--maki-orange); color:#fff; }
+      #tab-promos select.pm-sel { border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:600; font-family:inherit; }
+      #tab-promos .pm-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+      #tab-promos .pm-stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+      #tab-promos .pm-stat b { display:block; font-size:28px; line-height:1.1; color:var(--maki-orange); letter-spacing:-.02em; }
+      #tab-promos .pm-stat span { font-size:12px; color:var(--ink-2); font-weight:600; }
+      #tab-promos .pm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; margin-bottom:24px; }
+      #tab-promos .pm-card { background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--pc,#94a3b8); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); }
+      #tab-promos .pm-card h4 { margin:6px 0 4px; font-size:14.5px; line-height:1.3; color:var(--ink); }
+      #tab-promos .pm-type { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#fff; background:var(--pc,#94a3b8); border-radius:999px; padding:2px 9px; }
+      #tab-promos .pm-tag { display:inline-block; font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 9px; margin-left:6px; background:#FFF4D6; color:#8A5A00; }
+      #tab-promos .pm-tag.end { background:var(--maki-orange-bg); color:#B5470B; }
+      #tab-promos .pm-when { font-size:12.5px; font-weight:700; color:var(--ink-2); }
+      #tab-promos .pm-sites, #tab-promos .pm-det { font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.45; }
+      #tab-promos .pm-det { color:var(--ink); }
+      #tab-promos .pm-links a { font-size:12px; font-weight:600; color:var(--maki-orange); text-decoration:none; margin-right:12px; }
+      #tab-promos .pm-empty { color:var(--ink-3); font-size:13px; padding:6px 2px 22px; }
+      #tab-promos .pm-months { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:24px; }
+      #tab-promos .pm-month { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+      #tab-promos .pm-month h3 { margin:0; padding:9px 14px; background:var(--maki-orange); color:#fff; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+      #tab-promos .pm-row { padding:9px 14px; border-top:1px solid var(--line); border-left:4px solid var(--pc,#94a3b8); font-size:12.5px; }
+      #tab-promos .pm-row.past { opacity:.5; }
+      #tab-promos .pm-row b { display:block; color:var(--ink); }
+      #tab-promos .pm-row span { color:var(--ink-2); }
+      #tab-promos .pm-key { display:flex; flex-wrap:wrap; gap:6px; margin:-8px 0 18px; }
+      @media (max-width:860px){ #tab-promos .pm-months, #tab-promos .pm-stats { grid-template-columns:1fr; } }
+    </style>
+    <div class="mini-hero">
+      <h2>Promotions</h2>
+      <p>What marketing has live and coming up, by site. Straight from the marketing team's official calendar, refreshed every night.</p>
+    </div>
+    <div class="pm-bar" id="pm-bar"></div>
+    <div class="pm-stats" id="pm-stats"></div>
+    <div class="section-head"><h2>Live today</h2><div class="hint" id="pm-today"></div></div>
+    <div class="pm-grid" id="pm-live"></div>
+    <div class="section-head"><h2>Coming up</h2><div class="hint">Starting in the next 45 days</div></div>
+    <div class="pm-grid" id="pm-next"></div>
+    <div class="section-head"><h2>Calendar</h2><div class="hint">This month and the next two</div></div>
+    <div class="pm-key" id="pm-key"></div>
+    <div class="pm-months" id="pm-months"></div>
+    <div class="section-head"><h2>Just ended</h2><div class="hint">Finished in the last 14 days</div></div>
+    <div class="pm-grid" id="pm-ended"></div>
+    <p style="font-size:11.5px;color:var(--ink-3);margin-top:12px;" id="pm-src"></p>
+    <script>
+    (function(){
+      var D=null, F={cluster:'', site:''};
+      var COL={'deliveroo':'#0E8F8A','slerp':'#1A1410','seasonal promotions':'#E94E1B','promotion':'#E94E1B','event':'#64748b','event / new opening':'#64748b','e-commerce':'#7C5C2E','red letter days':'#B5470B','campaign':'#2E6F8E','branch specific':'#8A6D3B','b2b':'#2E6F8E'};
+      var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function col(t){ return COL[String(t||'').toLowerCase()]||'#94a3b8'; }
+      function ukToday(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } }
+      function addDays(iso,n){ var d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+      function dm(iso){ return iso.slice(8,10)+'/'+iso.slice(5,7); }
+      function when(i){ return i.start===i.end ? dm(i.start) : dm(i.start)+' to '+dm(i.end)+(i.end.slice(0,4)!==i.start.slice(0,4)?'/'+i.end.slice(2,4):''); }
+      function scope(){ if(F.site) return [F.site]; if(F.cluster) return Object.keys(D.sites).filter(function(c){ return D.sites[c].cluster===F.cluster; }); return null; }
+      function hits(i){ var sc=scope(); if(!sc) return true; if(i.sites==='ALL') return true; return (i.sites||[]).some(function(c){ return sc.indexOf(c)>=0; }); }
+      function sitesTxt(i){
+        if(i.sites==='ALL') return 'All sites';
+        if(!i.sites||!i.sites.length) return esc(i.sites_text||'');
+        var sc=scope();
+        return i.sites.map(function(c){ var n=esc((D.sites[c]||{}).name||c); return (sc&&sc.indexOf(c)>=0)?'<b style="color:var(--ink)">'+n+'</b>':n; }).join(', ');
+      }
+      function card(i,T){
+        var tags='';
+        if(!i.confirmed) tags+='<span class="pm-tag">Dates not confirmed</span>';
+        if(i.grid_only) tags+='<span class="pm-tag">Calendar grid only</span>';
+        if(i.start<=T&&i.end>=T&&i.end===T) tags+='<span class="pm-tag end">Ends today</span>';
+        else if(i.start<=T&&i.end>T&&i.end<=addDays(T,7)) tags+='<span class="pm-tag end">Ends '+dm(i.end)+'</span>';
+        else if(i.start===addDays(T,1)) tags+='<span class="pm-tag end">Starts tomorrow</span>';
+        var links='';
+        if(i.memo) links+='<a href="'+esc(i.memo)+'" target="_blank" rel="noopener">Memo</a>';
+        if(i.asana) links+='<a href="'+esc(i.asana)+'" target="_blank" rel="noopener">Asana</a>';
+        return '<div class="pm-card" style="--pc:'+col(i.type)+'"><span class="pm-type">'+esc(i.type)+'</span>'+tags+
+          '<h4>'+esc(i.name)+'</h4><div class="pm-when">'+when(i)+'</div>'+
+          '<div class="pm-sites">'+sitesTxt(i)+'</div>'+
+          (i.details?'<div class="pm-det">'+esc(i.details)+'</div>':'')+
+          (links?'<div class="pm-links" style="margin-top:6px">'+links+'</div>':'')+'</div>';
+      }
+      function fill(id,list,T,empty){ document.getElementById(id).innerHTML = list.length ? list.map(function(i){ return card(i,T); }).join('') : '<div class="pm-empty">'+empty+'</div>'; }
+      function bar(){
+        var cl=[]; Object.keys(D.sites).forEach(function(c){ var k=D.sites[c].cluster; if(k&&cl.indexOf(k)<0) cl.push(k); });
+        var h='<button class="pm-fbtn'+(!F.cluster&&!F.site?' on':'')+'" data-c="">All sites</button>';
+        cl.forEach(function(k){ h+='<button class="pm-fbtn'+(F.cluster===k&&!F.site?' on':'')+'" data-c="'+esc(k)+'">'+esc(k)+'</button>'; });
+        h+='<select class="pm-sel" id="pm-site"><option value="">Pick a site</option>';
+        Object.keys(D.sites).forEach(function(c){ h+='<option value="'+esc(c)+'"'+(F.site===c?' selected':'')+'>'+esc(D.sites[c].name)+'</option>'; });
+        h+='</select>';
+        var b=document.getElementById('pm-bar'); b.innerHTML=h;
+        b.querySelectorAll('.pm-fbtn').forEach(function(x){ x.addEventListener('click',function(){ F.cluster=x.getAttribute('data-c'); F.site=''; draw(); }); });
+        document.getElementById('pm-site').addEventListener('change',function(e){ F.site=e.target.value; F.cluster=''; draw(); });
+      }
+      function draw(){
+        var T=ukToday(), items=D.items.filter(hits);
+        bar();
+        var live=items.filter(function(i){ return i.start<=T&&i.end>=T; }).sort(function(a,b){ return a.end<b.end?-1:a.end>b.end?1:0; });
+        var next=items.filter(function(i){ return i.start>T&&i.start<=addDays(T,45); });
+        var ended=items.filter(function(i){ return i.end<T&&i.end>=addDays(T,-14); }).reverse();
+        var soon=items.filter(function(i){ return i.start>T&&i.start<=addDays(T,14); }).length;
+        var ending=live.filter(function(i){ return i.end<=addDays(T,7); }).length;
+        document.getElementById('pm-stats').innerHTML='<div class="pm-stat"><b>'+live.length+'</b><span>Live today</span></div><div class="pm-stat"><b>'+soon+'</b><span>Starting in the next 14 days</span></div><div class="pm-stat"><b>'+ending+'</b><span>Ending in the next 7 days</span></div>';
+        document.getElementById('pm-today').textContent=dm(T)+'/'+T.slice(0,4);
+        fill('pm-live',live,T,'Nothing live today for this view.');
+        fill('pm-next',next,T,'Nothing in the calendar for the next 45 days.');
+        fill('pm-ended',ended,T,'Nothing finished in the last 14 days.');
+        var y=+T.slice(0,4), m=+T.slice(5,7), mh='', seen={};
+        for(var k=0;k<3;k++){
+          var yy=y+Math.floor((m-1+k)/12), mm=((m-1+k)%12)+1, a=yy+'-'+('0'+mm).slice(-2)+'-01', z=yy+'-'+('0'+mm).slice(-2)+'-31';
+          var rows=items.filter(function(i){ return i.start<=z&&i.end>=a; });
+          mh+='<div class="pm-month"><h3>'+MN[mm-1]+' '+yy+'</h3>'+(rows.length?rows.map(function(i){ seen[i.type]=1; return '<div class="pm-row'+(i.end<T?' past':'')+'" style="--pc:'+col(i.type)+'"><b>'+esc(i.name)+'</b><span>'+when(i)+' &middot; '+sitesTxt(i)+'</span></div>'; }).join(''):'<div class="pm-row"><span>Nothing in the calendar yet</span></div>')+'</div>';
+        }
+        document.getElementById('pm-months').innerHTML=mh;
+        document.getElementById('pm-key').innerHTML=Object.keys(seen).map(function(t){ return '<span class="pm-type" style="--pc:'+col(t)+'">'+esc(t)+'</span>'; }).join('');
+        var warn=D.grid_only?' '+D.grid_only+' upcoming '+(D.grid_only===1?'entry is':'entries are')+' on the calendar grid but not on its Events tab yet (tagged Calendar grid only, dates and sites read from the grid).':((D.grid_ahead>D.events_ahead)?' The calendar grid has more upcoming entries than its Events tab ('+D.grid_ahead+' vs '+D.events_ahead+'): ask marketing to add the missing ones to the Events tab.':'');
+        document.getElementById('pm-src').innerHTML='Source: <a href="https://docs.google.com/spreadsheets/d/'+esc(D.sheet)+'/edit" target="_blank" rel="noopener" style="color:var(--maki-orange)">2026-2027 Maki &amp; Ramen Official Calendar</a> (marketing team) &middot; last pulled '+esc(D.pulled)+' &middot; corporate sites only.'+esc(warn);
+      }
+      function load(){
+        fetch('site_cc/data/promos_group.json?cb='+Date.now()).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+          if(!d||!d.items){ document.getElementById('pm-live').innerHTML='<div class="pm-empty">Promotions feed not available yet.</div>'; return; }
+          D=d; draw();
+          var T=ukToday(), n=d.items.filter(function(i){ return i.start<=T&&i.end>=T; }).length, b=document.getElementById('tb-promos');
+          if(b&&n){ b.textContent=n; b.style.display=''; }
+        }).catch(function(){ document.getElementById('pm-live').innerHTML='<div class="pm-empty">Promotions feed not available yet.</div>'; });
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',load); else load();
+      document.querySelectorAll('.tabbtn[data-tab="promos"]').forEach(function(b){ b.addEventListener('click',function(){ if(D) draw(); else load(); }); });
+    })();
+    </script>
+  </div><!-- /tab-promos -->
+
   <div class="tabpanel" id="tab-actions">
     <div class="mini-hero">
       <h2>Action Tracker</h2>
@@ -3167,7 +3306,7 @@ function frBadge(s){ return (s && s.franchise) ? ' <span title="Franchise site: 
 // To exempt another week, add the Monday key to that site's list. Nothing else.
 // 14/10/2026, Michael: M21 is closed (fire, 11/10) and moved to North England &
 // Midlands. Exempt from the score for EVERY week: the list "*" means all weeks.
-const SCORE_EXEMPT = { "M21": ["2026-08-17", "2026-10-12", "2026-10-19", "2026-10-26"] };  // 02/11/2026, Michael: M21 reopened Fri 30/10; exempt through w/c 26/10, scores again from w/c 02/11
+const SCORE_EXEMPT = { "M21": ["2026-08-17", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-23", "2026-11-30"] };  // 01/12/2026, Michael: remove Birmingham from Inka and Amy's score; M21 closed from Thu 26/11
 function scoreExemptCodes(){
   const wk = window.currentWeekKey;
   if (!wk) return [];
@@ -4218,7 +4357,7 @@ function metricValueFor(s, metric) {
 const CLUSTER_DEFS = [
   { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
   { id: 'north',    name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · DAM Kaitlin Dorcherty' }
+  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
 ];
 
 // Single source of truth for a tile's RAG bucket under the active metric.
@@ -4451,7 +4590,7 @@ function renderClusters() {
   const clusters = [
     { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
     { id: 'north', name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · DAM Kaitlin Dorcherty' }
+    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
   ];
   wrap.innerHTML = clusters.map(c => {
     const sites = SITES.filter(s => s.cluster === c.id).sort((a,b) => a.vsTarget - b.vsTarget);
@@ -4861,22 +5000,31 @@ function renderRoadmap(){
 
 // --- Shared Deliveroo RAG primitives (used by both the active-week path and the
 //     fallback path so the row-rendering logic lives in one place). ---------------
-// Canonical 5-metric thresholds. null => 'missing' (NOT red; but blocks GREEN).
+// Canonical 5-metric thresholds. null => 'missing' (NOT red; but blocks GREEN), except a blank rating or rider wait on a reported row, which is green.
 const DELIV_METRIC_DEFS = [
   // [jsonField, shortLabel, greenTh, amberTh, higherBetter]
-  ['rating',              'rating', 4.7, 4.0, true ],
-  ['open_hours_pct',      'open',   98,  95,  true ],
-  ['avg_prep_min',        'prep',   15,  18,  false],
-  ['inaccuracy_pct',      'inacc',  2,   3,   false],
-  ['rider_wait_5min_pct', 'rider',  2,   4,   false],
+  // 01/12/2026 (Michael): bands re-ruled. Rating green 4.50+, amber 4.40 to 4.49, red below. Open green 98.5%+, amber 95.0 to 98.4, red below 95.
+  // Prep green to 16.50, amber to 18.50, red above. Inaccurate green below 3%, amber 3 to 4%, red above 4%. Rider wait green below 5%, red 5% and above.
+  // 'Below' is written as a threshold a hair under the line (2.999, 4.999) so the shared <= comparison in _delivBand still applies.
+  ['rating',              'rating', 4.5, 4.4, true ],
+  ['open_hours_pct',      'open',   98.5, 95, true ],
+  ['avg_prep_min',        'prep',   16.5, 18.5, false],
+  ['inaccuracy_pct',      'inacc',  2.999, 4, false],
+  ['rider_wait_5min_pct', 'rider',  4.999, 4.999, false],
 ];
 function _delivBand(v, g, a, higherBetter){
   if (v == null) return 'missing';
+  if (higherBetter && g > 50) v = Math.round(v * 10) / 10;   // open %: band on the figure as shown (1dp)
   if (higherBetter) return v >= g ? 'green' : (v >= a ? 'amber' : 'red');
   return v <= g ? 'green' : (v <= a ? 'amber' : 'red');
 }
+// 02/12/2026 (Michael): on a row Deliveroo has reported, a blank rating means no ratings were left and a blank rider wait means 0: both green.
+function _delivHasFigs(d){ return !!d && ['open_hours_pct', 'avg_prep_min', 'inaccuracy_pct'].some(f => d[f] != null); }
+function _delivBlankGreen(d, f){ return (f === 'rating' || f === 'rider_wait_5min_pct') && !!d && d[f] == null && _delivHasFigs(d); }
+function _delivBandOf(d, m){ return _delivBlankGreen(d, m[0]) ? 'green' : _delivBand(d ? d[m[0]] : null, m[2], m[3], m[4]); }
+function _delivTxt(d, f, dp, blank){ const v = d ? d[f] : null; if (v != null) return Number(v).toFixed(dp); return _delivBlankGreen(d, f) ? (f === 'rating' ? 'No ratings' : (0).toFixed(dp)) : blank; }
 function _delivRollup(d){
-  const bands = DELIV_METRIC_DEFS.map(m => _delivBand(d[m[0]], m[2], m[3], m[4]));
+  const bands = DELIV_METRIC_DEFS.map(m => _delivBandOf(d, m));
   let rag;
   if (bands.includes('red')) rag = 'red';
   else if (bands.every(b => b === 'green')) rag = 'green';
@@ -4959,8 +5107,8 @@ function _delivPaintRows(host, rows, wkLabel, fallbackNote, opts){
     const m = r.metrics || {};
     const cell = (field, g, a, hb) => {
       const v = (m[field] == null ? null : m[field]);
-      const band = _delivBand(v, g, a, hb);
-      return `<td style="padding:6px 8px; border:0.5px solid var(--line,#e3e3e3); text-align:center; font-size:12px; font-weight:700; ${bandStyle[band]}">${fmtVal(field, v)}</td>`;
+      const band = _delivBandOf(m, [field, '', g, a, hb]);
+      return `<td style="padding:6px 8px; border:0.5px solid var(--line,#e3e3e3); text-align:center; font-size:12px; font-weight:700; ${bandStyle[band]}">${_delivTxt(m, field, field === 'rating' ? 2 : 1, fmtVal(field, v))}</td>`;
     };
     const cells = DELIV_METRIC_DEFS.map(d => cell(d[0], d[2], d[3], d[4])).join('');
     const pill = `<span style="display:inline-block; min-width:52px; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.04em; ${bandStyle[r.rag]}">${r.rag.toUpperCase()}</span>`;
@@ -5025,7 +5173,7 @@ function _delivPaintRows(host, rows, wkLabel, fallbackNote, opts){
   host.innerHTML = (fallbackNote || '') + banner + body + `
     <div style="font-size:12px; color:var(--ink-soft,#555); padding:0 2px;">
       <strong>${corpCounts.red} red · ${corpCounts.amber} amber · ${corpCounts.green} green</strong> across ${nCorp} corporate sites on Deliveroo this week.
-      Thresholds — rating ≥4.7/≥4.0 · open-hrs ≥98/≥95 · prep ≤15/≤18 · inaccuracy ≤2/≤3 · rider-wait ≤2/≤4. RED if any metric red; GREEN if all five green; a missing metric ⇒ AMBER.
+      Thresholds: rating green 4.5+, amber 4.4, red 4.3 and below · open green 98.5%+, amber 95 to 98.4%, red below 95% · prep green to 16.5, amber to 18.5, red above · inaccuracy green below 3%, amber 3 to 4%, red above 4% · rider wait green below 5%, red 5% and above. RED if any metric red; GREEN if all five green; a missing metric ⇒ AMBER.
       <div style="margin-top:7px; padding-top:7px; border-top:1px dotted var(--line,#e3e3e3); color:var(--ink-soft,#777);">
         <strong>Note — these are our bands, not Deliveroo's.</strong> Deliveroo's own RAG key (the &ldquo;Deliveroo RAG&rdquo; sheet) is harsher on rating (red at ≤4.50, not below 4.0) and on open hours (green needs ≥99), and far softer on rider wait (green under 5%, red above 10%). Sites can therefore show a different colour here than in that sheet — for w/c 27/07 that was M3, M8, M12 and M17 (amber here, red there) and M6 (red here, amber there). A colour clash is a difference of key, not a data fault. Ours are the canonical AM bands, locked 23/06.
       </div>
@@ -5322,7 +5470,7 @@ function rolling30Window() {
 const PEOPLE_DEFS = [
   { id: 'scotland', region: 'Scotland & Newcastle',     head: 'Ka Ho',       dam: 'Óisín Patrick Darragh' },
   { id: 'north',    region: 'North England & Midlands', head: 'Inka Cheung', dam: 'Amy Tang' },
-  { id: 'south',    region: 'South England',            head: 'Ziang Lin',   dam: 'Kaitlin Docherty' }
+  { id: 'south',    region: 'South England',            head: 'Ziang Lin',   dam: 'Nichakorn Sornhirun' }
 ];
 
 // Site sales in £. Prefers the live figures captured by adaptSite; falls back to
@@ -5390,7 +5538,8 @@ function regionAggregate(id) {
     if (m.wage != null && w != null) { wageN += m.wage * w; wageD += w; }
     if (m.food != null && w != null) { foodN += m.food * w; foodD += w; }
     if (m.covers != null && m.covers > 0 && g.actual != null) { coversSum += m.covers; coversSales += g.actual; }
-    if (m.sph != null && w != null) { sphN += m.sph * w; sphD += w; }
+    // 02/12/2026: region SPH = covers weighted site SPH (dine in spend per head). Sales / covers overstated it, since sales carries delivery and covers do not.
+    { const cw = (m.covers != null && m.covers > 0) ? m.covers : w; if (m.sph != null && cw != null) { sphN += m.sph * cw; sphD += cw; } }
     if (m.foodVar != null && w != null) { fvN += m.foodVar * w; fvD += w; }
     if (m.drinksVar != null && w != null) { dvN += m.drinksVar * w; dvD += w; }
     const wr = weeklyRating(r);
@@ -5416,8 +5565,8 @@ function regionAggregate(id) {
     gapGBP: haveSales ? (salesA - salesT) : null,
     wage: wageD > 0 ? wageN / wageD : null,
     food: foodD > 0 ? foodN / foodD : null,
-    sph: (coversSum > 0 && coversSales > 0) ? (coversSales / coversSum) : (sphD > 0 ? sphN / sphD : null),
-    sphBasis: (coversSum > 0 && coversSales > 0) ? 'covers' : (sphD > 0 ? 'weighted' : null),
+    sph: sphD > 0 ? sphN / sphD : null,
+    sphBasis: sphD > 0 ? 'weighted' : null,
     foodVar: fvD > 0 ? fvN / fvD : null,
     drinksVar: dvD > 0 ? dvN / dvD : null,
     weekStar: wkD > 0 ? wkN / wkD : null,
@@ -5530,20 +5679,20 @@ function renderPeopleBoard() {
       } else {
         const cells = DELIV_METRIC_DEFS.map(def => {
           const v = roo.metrics[def[0]];
-          const band = _delivBand(v, def[2], def[3], def[4]);
+          const band = _delivBandOf(roo.metrics, def);
           const bg = band === 'green' ? 'var(--green-bg)' : band === 'amber' ? 'var(--amber-bg)' : band === 'red' ? 'var(--red-bg)' : 'var(--surface-2)';
           const fg = band === 'green' ? 'var(--green)' : band === 'amber' ? 'var(--amber)' : band === 'red' ? 'var(--red)' : 'var(--ink-3)';
           const dp = def[0] === 'rating' ? 2 : 1;
-          return `<td style="background:${bg};color:${fg};font-weight:700;">${v == null ? '—' : v.toFixed(dp)}</td>`;
+          return `<td style="background:${bg};color:${fg};font-weight:700;">${_delivTxt(roo.metrics, def[0], dp, '—')}</td>`;
         }).join('');
         const siteRows = roo.sites.map(x => {
           const tds = DELIV_METRIC_DEFS.map(def => {
             const v = x.d[def[0]];
-            const band = _delivBand(v, def[2], def[3], def[4]);
+            const band = _delivBandOf(x.d, def);
             const bg = band === 'green' ? 'var(--green-bg)' : band === 'amber' ? 'var(--amber-bg)' : band === 'red' ? 'var(--red-bg)' : 'var(--surface-2)';
             const fg = band === 'green' ? 'var(--green)' : band === 'amber' ? 'var(--amber)' : band === 'red' ? 'var(--red)' : 'var(--ink-3)';
             const dp = def[0] === 'rating' ? 2 : 1;
-            return `<td style="background:${bg};color:${fg};font-weight:600;">${v == null ? '—' : v.toFixed(dp)}</td>`;
+            return `<td style="background:${bg};color:${fg};font-weight:600;">${_delivTxt(x.d, def[0], dp, '—')}</td>`;
           }).join('');
           return `<tr><td class="lbl">${x.code} <span style="color:var(--ink-3);font-weight:500;">${x.name}</span></td>${tds}<td style="font-weight:800;color:${x.rag === 'green' ? 'var(--green)' : x.rag === 'amber' ? 'var(--amber)' : 'var(--red)'};">${x.rag.toUpperCase()}</td></tr>`;
         }).join('');
@@ -5910,28 +6059,29 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     ${(useA && agg.target != null) ? tile('Delivery target', num(agg.target, 0, '£'), null, (agg.sales != null ? `<span style="color:${agg.sales >= agg.target ? 'var(--green)' : 'var(--red)'}; font-size:10px; font-weight:700;">${agg.sales >= agg.target ? '▲' : '▼'} ${Math.abs((agg.sales / agg.target - 1) * 100).toFixed(1)}% vs target</span>` : '')) : ''}
     ${tile(useA ? 'Orders (dailies)' : 'Orders' + (d.orders_estimated ? ' (est.)' : ''), ordHtml, null, ordWow)}
     ${tile('AOV', num(d.aov, 2, '£'), null, dlt('aov', 'up-is-good', '', 2))}
-    ${tile('Rating (tgt ≥4.7)', num(d.rating, 1, '', '★'), band('rating', d.rating), dlt('rating', 'up-is-good', '', 1))}
-    ${tile('Open hours % (tgt ≥98)', num(d.open_hours_pct, 1, '', '%'), band('open_hours_pct', d.open_hours_pct), dlt('open_hours_pct', 'up-is-good', 'pp', 1))}
-    ${tile('Avg prep (tgt ≤15 min)', num(d.avg_prep_min, 1, '', ' min'), band('avg_prep_min', d.avg_prep_min), dlt('avg_prep_min', 'down-is-good', ' min', 1))}
-    ${tile('Inaccuracy % (tgt ≤2)', num(d.inaccuracy_pct, 1, '', '%'), band('inaccuracy_pct', d.inaccuracy_pct), dlt('inaccuracy_pct', 'down-is-good', 'pp', 1))}
-    ${tile('Rider wait >5 min % (tgt ≤2)', num(d.rider_wait_5min_pct, 1, '', '%'), band('rider_wait_5min_pct', d.rider_wait_5min_pct), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
+    ${tile('Rating (tgt ≥4.5)', (_delivBlankGreen(d, 'rating') ? 'No ratings' : num(d.rating, 1, '', '★')), (_delivBlankGreen(d, 'rating') ? 'green' : band('rating', d.rating)), dlt('rating', 'up-is-good', '', 1))}
+    ${tile('Open hours % (tgt ≥98.5)', num(d.open_hours_pct, 1, '', '%'), band('open_hours_pct', d.open_hours_pct), dlt('open_hours_pct', 'up-is-good', 'pp', 1))}
+    ${tile('Avg prep (tgt ≤16.5 min)', num(d.avg_prep_min, 1, '', ' min'), band('avg_prep_min', d.avg_prep_min), dlt('avg_prep_min', 'down-is-good', ' min', 1))}
+    ${tile('Inaccuracy % (tgt <3)', num(d.inaccuracy_pct, 1, '', '%'), band('inaccuracy_pct', d.inaccuracy_pct), dlt('inaccuracy_pct', 'down-is-good', 'pp', 1))}
+    ${tile('Rider wait >5 min % (tgt <5)', num(_delivBlankGreen(d, 'rider_wait_5min_pct') ? 0 : d.rider_wait_5min_pct, 1, '', '%'), (_delivBlankGreen(d, 'rider_wait_5min_pct') ? 'green' : band('rider_wait_5min_pct', d.rider_wait_5min_pct)), dlt('rider_wait_5min_pct', 'down-is-good', 'pp', 1))}
     ${tile('Busy mode %', num(d.busy_mode_pct, 1, '', '%'), busyBand(d.busy_mode_pct), dlt('busy_mode_pct', 'down-is-good', 'pp', 1))}
     ${tile('Rejections %', num(d.rejection_pct, 1, '', '%'), rejBand(d.rejection_pct), dlt('rejection_pct', 'down-is-good', 'pp', 1))}
   </div>
-  <div style="font-size:10px; color:var(--ink-3); margin:-8px 0 14px;">Thresholds as the Deliveroo RAG tab: rating ≥4.7/≥4.0, open hours ≥98/≥95 (99%+ shown as 100), prep ≤15/≤18, inaccuracy ≤2/≤3, rider wait ≤2/≤4. WoW: ${prevWk ? 'vs w/c ' + esc(prevWk.monday) : 'previous week not available'}.</div>`;
+  <div style="font-size:10px; color:var(--ink-3); margin:-8px 0 14px;">Thresholds as the Deliveroo RAG tab: rating 4.5+ green, 4.4 amber; open hours 98.5%+ green, 95%+ amber (99%+ shown as 100); prep to 16.5 green, to 18.5 amber; inaccuracy below 3% green, to 4% amber; rider wait below 5% green, otherwise red. WoW: ${prevWk ? 'vs w/c ' + esc(prevWk.monday) : 'previous week not available'}.</div>`;
 
   // Last 7 days from deliveroo_daily.json
   const thS = 'font-size:10px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; font-weight:600; text-align:right; padding:4px 6px; border-bottom:1px solid var(--line);';
   const tdS = 'font-size:12px; color:var(--ink); text-align:right; padding:4px 6px; border-bottom:1px solid var(--line);';
   const na  = '<span style="color:var(--ink-3);">n/a</span>';
   h += `<div class="panel-head" style="color:var(--ink-2); margin-top:4px;"><span class="dot" style="background:var(--ink-3);"></span>Last 7 days${monday ? ', ' + esc(rooPanelDate(monday)) + ' to ' + esc(rooPanelDate(rooPanelAddDays(monday, 6))) : ''}</div>`;
+  if (daily && daily.notice) h += `<div style="font-size:12px; font-weight:600; color:var(--amber); margin:0 0 10px;">${esc(daily.notice)}</div>`;
   if (!daily || !monday) {
     h += `<div style="font-size:12px; color:var(--ink-3); margin-bottom:14px;">No Deliveroo daily feed available (data/deliveroo_daily.json).</div>`;
   } else {
     const k = daily.k || ['orders','prep','aod','missing_pct','cancel','cancel_pct','rejections','prep_red'];
     const ix = (name) => k.indexOf(name);
     const iO = ix('orders'), iP = ix('prep'), iA = ix('aod'), iM = ix('missing_pct'), iC = ix('cancel'), iR = ix('rejections'), iPR = ix('prep_red');
-    const prepRed = daily.prep_red_above != null ? daily.prep_red_above : 15;
+    const prepRed = 18.5, prepAmber = 16.5;   // 01/12/2026 (Michael): prep green to 16.50, amber to 18.50, red above
     let tot = { orders:0, cancel:0, rej:0, prepW:0, prepN:0, aodW:0, aodN:0, missW:0, missN:0, days:0 };
     let rows = '';
     for (let i = 0; i < 7; i++) {
@@ -5941,12 +6091,12 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
       if (!q) { rows += `<tr>${dayLab}<td style="${tdS}" colspan="6">${na}</td></tr>`; continue; }
       const g = (i2) => (i2 >= 0 && q[i2] != null) ? q[i2] : null;
       const o = g(iO), p = g(iP), a = g(iA), m = g(iM), c = g(iC), r = g(iR), pr = g(iPR);
-      const prepCol = p == null ? 'var(--ink-3)' : ((pr === 1 || p > prepRed) ? 'var(--red)' : 'var(--green)');
+      const prepCol = p == null ? 'var(--ink-3)' : (p > prepRed ? 'var(--red)' : p > prepAmber ? 'var(--amber)' : 'var(--green)');
       rows += `<tr>${dayLab}
         <td style="${tdS}">${o == null ? na : o}</td>
         <td style="${tdS} color:${prepCol}; font-weight:700;">${p == null ? na : Number(p).toFixed(1)}</td>
         <td style="${tdS}">${a == null ? na : Number(a).toFixed(1)}</td>
-        <td style="${tdS} ${m ? 'color:var(--red);' : ''}">${m == null ? na : Number(m).toFixed(1) + '%'}</td>
+        <td style="${tdS} ${m > 4 ? 'color:var(--red);' : m >= 3 ? 'color:var(--amber);' : ''}">${m == null ? na : Number(m).toFixed(1) + '%'}</td>
         <td style="${tdS} ${c ? 'color:var(--red); font-weight:700;' : ''}">${c == null ? na : c}</td>
         <td style="${tdS} ${r ? 'color:var(--red); font-weight:700;' : ''}">${r == null ? na : r}</td></tr>`;
       if (o != null) { tot.days++; tot.orders += o; }
@@ -5968,7 +6118,7 @@ function rooPanelHtml(s, d, monday, jsonCode, prevWk, daily, rooRev, agg, prevAg
     h += `<div style="overflow-x:auto; margin-bottom:6px;"><table style="width:100%; border-collapse:collapse;">
       <thead><tr><th style="${thS} text-align:left;">Day</th><th style="${thS}">Orders</th><th style="${thS}">Prep min</th><th style="${thS}">Order duration</th><th style="${thS}">Missing %</th><th style="${thS}">Cancellations</th><th style="${thS}">Rejections</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-      <div style="font-size:10px; color:var(--ink-3); margin-bottom:14px;">Prep red above ${prepRed} min (Red Light rule). Totals: prep, order duration and missing % are order-weighted averages. Feed to ${esc(daily.to || '?')}, pulled ${esc(daily.pulled || '?')}.</div>`;
+      <div style="font-size:10px; color:var(--ink-3); margin-bottom:14px;">Prep green to ${prepAmber} min, amber to ${prepRed}, red above (Red Light rule). Missing items amber from 3%, red above 4%. Totals: prep, order duration and missing % are order-weighted averages. Feed to ${esc(daily.to || '?')}, pulled ${esc(daily.pulled || '?')}.</div>`;
   }
 
   // Reviews
@@ -6510,11 +6660,11 @@ const MEETING_RISK = {
       .then(function (j) { ROO = (j && j.d) ? j : null; return ROO; })
       .catch(function () { ROO = null; return null; });
   }
-  // Binary Red Light for Deliveroo ops, no amber: prep above 15.00 min (the Red Light rule), or any issue that day:
-  // missing items, restaurant error cancellation or rejection (Michael 14/10/2026, same rule as the Site CC Daily tab). 'm' = no figures.
+  // Red Light for Deliveroo ops (Michael 01/12/2026, same rule as the Site CC Daily tab): prep above 18.50 min, missing items above 4%,
+  // or any restaurant error cancellation or rejection that day. Prep 16.51 to 18.50 or missing items 3 to 4% is amber. 'm' = no figures.
   function rooRag(q) {
     if (!q || q[1] == null) return 'm';
-    return (q[7] === 1 || q[3] > 0 || q[4] > 0 || q[6] > 0) ? 'r' : 'g';
+    return (q[1] > 18.5 || q[3] > 4 || q[4] > 0 || q[6] > 0) ? 'r' : (q[1] > 16.5 || q[3] >= 3) ? 'a' : 'g';
   }
   function rooIss(q) {
     var iss = [];
@@ -6530,7 +6680,7 @@ const MEETING_RISK = {
     var tip = 'Deliveroo ' + date + ': ' + (q[0] == null ? '' : q[0] + ' orders, ') + (q[1] == null ? '' : 'prep ' + q[1].toFixed(1) + ' min, ')
       + (q[2] == null ? '' : 'order duration ' + q[2].toFixed(1) + ' min') + (iss.length ? '; ' + iss.join(', ') : '; no missing items, cancellations or rejections') + '. Click for the last 7 days.';
     return '<button type="button" class="dly-rv' + (red ? ' roo-red' : '') + '" data-roo="' + esc(code) + '" aria-expanded="false" title="' + esc(tip) + '">'
-      + '<span class="rv-star ' + (q[1] == null ? 'dly-m' : (q[7] === 1 ? 'dly-r' : 'dly-g')) + '">' + (q[1] == null ? '\u2014' : q[1].toFixed(1) + ' min') + '</span>'
+      + '<span class="rv-star ' + (q[1] == null ? 'dly-m' : (q[1] > 18.5 ? 'dly-r' : q[1] > 16.5 ? 'dly-a' : 'dly-g')) + '">' + (q[1] == null ? '\u2014' : q[1].toFixed(1) + ' min') + '</span>'
       + '<span class="rv-n">' + (q[0] == null ? '\u00b7' : q[0]) + ' orders</span>'
       + (red ? '<span class="rv-neg">\u25cf Red Light</span>' : '')
       + (iss.length ? '<span class="rv-n">' + esc(iss.join(' \u00b7 ')) + '</span>' : '') + '</button>';
@@ -6629,7 +6779,7 @@ const MEETING_RISK = {
       h += '<tr><td>w/c ' + shortDate(w.monday) + (d.partial ? ' <span class="dly-m">(partial)</span>' : '') + '</td>'
         + '<td><b>' + (d.sales == null ? '·' : fmtG(d.sales)) + '</b>' + (d.wow && d.wow.gmv_pct != null ? '<span class="sub ' + (d.wow.gmv_pct >= 0 ? 'dly-g' : 'dly-r') + '">' + fmtSigned(d.wow.gmv_pct) + ' WoW</span>' : '') + '</td>'
         + '<td>' + (d.orders == null ? dotc : d.orders) + '</td><td>' + (d.aov == null ? dotc : fmtG2(d.aov)) + '</td>'
-        + cell('rating', d.rating, 2) + cell('open_hours_pct', d.open_hours_pct, 1) + cell('avg_prep_min', d.avg_prep_min, 1)
+        + (_delivBlankGreen(d, 'rating') ? '<td style="' + rooTint('green') + '">No ratings</td>' : cell('rating', d.rating, 2)) + cell('open_hours_pct', d.open_hours_pct, 1) + cell('avg_prep_min', d.avg_prep_min, 1)
         + cell('inaccuracy_pct', d.inaccuracy_pct, 1) + cell('rider_wait_5min_pct', d.rider_wait_5min_pct, 1)
         + busyCell(d.busy_mode_pct) + ovr(haveDefs ? _delivRollup(d) : { rag: 'missing', drivers: '' }) + '</tr>';
     });
@@ -7096,7 +7246,8 @@ const MEETING_RISK = {
       + 'FOH and BOH are actual completed shifts, shown in £ and as a share of the final total labour cost. '
       + 'Wage % is total labour ÷ sales. Grouped by region, then sales highest first. '
       + 'Source: Auto Cash Up workbook, <b>Raw Data 2</b>. Refreshed daily at 12:15 Dubai.'
-      + (ROO ? '<br><b>Deliveroo</b> is the day\'s orders delivered, estimated prep time (red above 15.00 min, the Red Light rule) and any missing items %, restaurant error cancellations or rejections, from the Deliveroo Daily Master sheet (Deliveroo\'s morning CSV drops, ingested hourly), latest day ' + shortDate(ROO.to) + '. Red Light when prep is above 15.00 min or there is any issue (missing items, restaurant error cancellation or rejection). Click a cell for the last 7 days and the weekly figures. A dot means no Deliveroo row for that site and day.' : '')
+      + (ROO && ROO.notice ? '<br><b style="color:var(--amber)">' + String(ROO.notice).replace(/</g,'&lt;') + '</b>' : '')
+      + (ROO ? '<br><b>Deliveroo</b> is the day\'s orders delivered, estimated prep time (green to 16.50 min, amber to 18.50, red above, the Red Light rule) and any missing items %, restaurant error cancellations or rejections, from the Deliveroo Daily Master sheet (Deliveroo\'s morning CSV drops, ingested hourly), latest day ' + shortDate(ROO.to) + '. Red Light when prep is above 15.00 min or there is any issue (missing items, restaurant error cancellation or rejection). Click a cell for the last 7 days and the weekly figures. A dot means no Deliveroo row for that site and day.' : '')
       + (rv
         ? '<br><b>Google reviews</b> lead on the rolling <b>7 days</b> to ' + shortDate(rv.window_to)
           + ' \u2014 about 65 reviews a day arrive across 19 sites, too few to judge a site on one day. '
@@ -8143,6 +8294,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 
 <script>/* Area Room gate: click the Japanese header text */document.querySelectorAll(".maki-brand-kanji").forEach(function(e){e.addEventListener("click",function(){location.href="area_room.html#enter"})});</script>
 <!-- period view: This week / Last week / Month / Quarter (13/10/2026) --><script src="period_view.js?v=20261116fr"></script>
+<!-- SPH tab (02/12/2026) --><script src="sph_view.js?v=20261209d"></script>
+<!-- Individuals tab (08/12/2026) --><script src="indiv_view.js?v=20261209d"></script>
 <!-- maki usage beacon --><script>(function(){var P="AM Control Centre",U="https://script.google.com/macros/s/AKfycbyVrmiIOv3loHNtR-s6c_d5tfJKe8HXWfy29XdvKt3iz_uWJzK2Ul_89q9BMFYbWu2B/exec";try{if(location.protocol==="file:"||/[?&]embed=1/.test(location.search))return;var k="maki_seen_"+P,n=Date.now();if(+(localStorage.getItem(k)||0)>n-30*60e3)return;localStorage.setItem(k,n);fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify({name:P,kind:"viewed",at:new Date(n).toISOString(),w:screen.width,ua:navigator.userAgent.slice(0,160)})}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>

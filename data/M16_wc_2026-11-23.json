@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "M16": {
+      "code": "M16",
+      "name": "Maki 16",
+      "gm": "(vacant)",
+      "gm_confirm": false,
+      "am": "Inka Cheung",
+      "cluster": "North England & Midlands",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 38896.16,
+          "target": 38000.0,
+          "var_pct": 2.36,
+          "prev": 37244.61,
+          "wow_abs": 1651.55,
+          "wow_pct": 4.43
+        },
+        "covers": {
+          "actual": 1575,
+          "prev": 1492,
+          "wow_abs": 83,
+          "wow_pct": 5.56
+        },
+        "sph": {
+          "actual": 21.94,
+          "prev": 22.15,
+          "wow_abs": -0.21,
+          "wow_pct": -0.95,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.25,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 22.39,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 636.75
+        },
+        "waste": {
+          "actual": 505.36
+        },
+        "delivery_total": {
+          "sales": 4347.7,
+          "days": 7,
+          "target": 1900.0,
+          "target_days": 7,
+          "var_pct": 128.83,
+          "orders": 138,
+          "order_days": 7,
+          "prev": 4202.82,
+          "wow_abs": 144.88,
+          "wow_pct": 3.45,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -0.8,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 4.3,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 92,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+2.36) + 30% (\u00a3gap +896 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 81.45,
+            "basis": "\u00a321.94 vs \u00a322 tgt \u2014 level 99, WoW -0.95% \u2192 mom 40"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "22.39% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 81.25,
+            "basis": "22.25% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.92\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "4.30% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.9189,
+        "new_reviews": 37,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "4": 1,
+          "5": 35
+        },
+        "negatives": 1,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Jane West",
+            "text": "Enthusiastic welcome upon entering with a gong flourish- nice touch.  I had the spicy seafood tom yum ramen, the broth flavor was excellent, the seafood itself was not.  The shrimp and salmon were grilled first so they had a grilled taste that didn\u2019t work in the broth.  The salmon was overcooked, primarily because it was thin sashimi slices standing in for an actual salmon filet.  The squid was questionable rubbery white rolls.   None of the seafood was worth eating.  My son on the other hand, had sushi and loved it.  So maybe keep the seafood raw and out of the ramen broth?  Gyoza was tasty.  Service was friendly and atmosphere warm & playful.  The post-it notes on the wall I guess appeal to some, I thought maybe more appropriate in a bathroom stall.",
+            "date": "2026-11-24",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 2,
+        "tasks": [
+          {
+            "task": "Drinks fridge leaking continuously, even when mopped. Seems to be coming from between/under",
+            "priority": "\u2014",
+            "logged_week": "18/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Hole on bar floor",
+            "priority": "\u2014",
+            "logged_week": "18/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "2 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 3989.02,
+        "orders": 138,
+        "aov": 28.91,
+        "new_customers": 62,
+        "rating": 4.6,
+        "open_hours_pct": 99.6,
+        "avg_prep_min": 11.0,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 0.7,
+        "rider_wait_5min_pct": 1.4,
+        "conversion_pct": 7.6,
+        "wow": {
+          "gmv_pct": 4.1,
+          "orders_abs": 9,
+          "prev_gmv": 3830.0,
+          "prev_orders": 117
+        },
+        "gmv_vs_4wk_pct": 0.1,
+        "gmv_vs_ly_pct": null,
+        "source": "sales + orders: Deliveroo Tax Invoice PDF (Total Order Value), issued 30/11/2026 + ops from Weekly Summary sheet",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "The site hit forecast, though Saturday footfall was poor for a pay weekend in wet weather and Sunday was strong; year on year comparisons start this week as the site turns one (England KPI meeting 01/12).",
+          "Spend per head dipped to about \u00a321 (edamame fell to 51 from 76), with targets of \u00a323 to \u00a324 this week and \u00a325 to \u00a327 next, although the Admin Meeting of 30/11 named M16 the group's highest at \u00a324.59.",
+          "Food cost and variance were good; most bad reviews were about food quality (seafood, steak and one guest who disliked the sticky note wall), but 31 reviews kept the site in the green.",
+          "BOH labour runs over the budget rota early in the week, and drivers clocking in seem to distort delivery wait times.",
+          "Toilet issues continue: a handyman cut an access hatch in the gents, Ross is arranging a handyman and pest control to come together, and a joiner was pencilled in for 01/12.",
+          "Floors are improving with the new product and mopping methods, so the professional deep clean is paused.",
+          "Teddy's visit report actions are done except the salmon panko prep instruction, which needs checking with the kitchen.",
+          "Christmas rotas should be forecast at last year minus 10%, and Boxing Day will open (last year took about \u00a36,105).",
+          "Amy completed an AGM interview for M16 (Amy's weekly report).",
+          "Regional points 01/12: Christmas rotas need Amy or Inka's approval before staff are approved, holidays must be spread across January to March, GMs own kitchen recruitment through the talent funnel and must review it daily, the spend per head target is \u00a325 rising to \u00a330 by 2027 with water, edamame, kimchi and the maki plus ramen combination as the core upsells, the dashboard target is 7 sushi for every 10 ramen, all sites close at 23:00 on 01/01, sites may close early on 24/12 and 31/12 if trade dies, and staff working after 17:00 on 24/12 get double pay (England KPI meeting 01/12).",
+          "AM Updates 02/12: sales were about \u00a338.9K with labour at 22.25%, and the seafood broth cooking feedback was addressed with Hasher.",
+          "Group points from AM Updates 02/12: the spend per head target is \u00a323.50 through April, aiming for an aggregated \u00a32.50 per head increase; a spend per head column and live covers with week on week change are being added to the control centres; food and drink costs will be allocated separately (consumables into food) under a combined 23% target; the new drinks menus launch with the food menus; holidays are use them or lose them with no carryover; and the word cut is banned in favour of growing spend."
+        ],
+        "actions": [
+          "Finish the Christmas rotas and send them for approval - Owner: Emily (02/12/2026)",
+          "Schedule the quarterly team meeting and invite Amy and Inka - Owner: Emily (02/12/2026)",
+          "Run a team edamame and water upsell challenge - Owner: Emily (08/12/2026)",
+          "Check the salmon panko prep instruction with the kitchen - Owner: Emily (08/12/2026)",
+          "Check the handyman and pest control visit for the toilets with Ross - Owner: Inka Cheung (02/12/2026)",
+          "Bring Cayman to next week's KPI meeting - Owner: Emily (08/12/2026)",
+          "Review the M16 rota with Emily to optimise labour - Owner: Amy Tang (09/12/2026)",
+          "Train M16 staff on upselling ramen and sushi to lift spend per head - Owner: Amy Tang (09/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1L9wvmglwwENtpKciFg0Rlg8VxtlbUF0dnW3_u3Z-S9M",
+        "source": "Maki England KPI meeting Gemini notes of 01/12/2026 14:58 GMT (email 16:16 UTC and Drive doc with transcript, reviewing w/c 23/11), mapped by speaker label (Maki Ramen Nottingham), plus Amy's 'Weekly Report 23/11 to 28/11' PDF (site named points only) and site named lines from the Admin Meeting Gemini notes of 30/11/2026 08:41 GMT (reviewing w/c 23/11). No M16 KPI notes or GM/HC doc for w/c 23/11 was found. No KPI Report doc for w/c 23/11 was found in the KPI Report folder. Top up: AM Updates Gemini notes of 02/12/2026 14:57 GMT (AM review of w/c 23/11), Maki 16 lines."
+      }
+    }
+  }
+}

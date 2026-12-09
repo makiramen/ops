@@ -10,7 +10,7 @@ the project doc claude/kobas-live-route.md:
 Michael's rulings 24/11/2026:
   * covers, revenue, SPH and wage % only count tables that are CLOSED (audit action finalpayment on the tab)
   * upsell units and ramen with sushi counts show as rung; their per cover versions use closed tables only
-  * eat in only, staff tabs excluded, corporate sites, server initials only (the repo is public), no upsell targets yet
+  * eat in only, staff tabs excluded, corporate sites, servers as first name + surname initial (08/12/2026, Michael: attach names to who sold what; the repo is public, so never the full surname), no upsell targets yet
   * live wage % is an ESTIMATE: hours clocked in so far x the site's cost per hour last completed week / closed sales
   * a missing input is flagged by name and left null, never filled with zero
 26/11/2026 (Michael: make it as tight as humanly possible against the cash up, last pull at midnight):
@@ -30,7 +30,7 @@ from sitemap import V, FRANCHISE
 
 UK = ZoneInfo('Europe/London')
 SUSHI_RX = r'sushi|maki roll|nigiri|sashimi|hosomaki|hand roll|chef'      # same category rule as kpi_auto/kobas_daily.py
-UPS = {'still': r'still water', 'spark': r'sparkling water', 'eda': r'edamame', 'kim': r'kimchi'}
+UPS = {'still': r'still water', 'spark': r'sparkling water', 'eda': r'edamame', 'kim': r'kimchi', 'miso': r'miso soup'}      # 09/12/2026 (Michael): miso soup is an upsell like edamame and kimchi
 
 
 def txt(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
@@ -38,6 +38,14 @@ def gbp(s):
     try: return float(re.sub(r'[^0-9.\-]', '', s) or 0)
     except ValueError: return 0.0
 def initials(name): return ''.join(w[0] for w in re.split(r'[\s\-]+', name.strip()) if w).upper()[:4] or '?'
+def who(name):
+    """08/12/2026 (Michael): first name + surname initial, e.g. 'Wei T.'. Never the full surname (public repo)."""
+    if re.match(r'(CIC(\s*\d|$)|restaurant\b)', name.strip(), re.I): return 'QR code'      # 09/12/2026 (Michael): a 'restaurant 5V4425' till login is QR code too
+    w = [p for p in re.split(r'\s+', name.strip()) if p]
+    if not w: return '?'
+    f = w[0][:1].upper() + w[0][1:]
+    if len(w) == 1: return f
+    return name.strip() if not w[-1][:1].isalpha() else f + ' ' + w[-1][:1].upper() + '.'      # a till login such as 'Cashier 4' stays as it is
 
 
 def parse_orders(page):
@@ -423,6 +431,7 @@ def build(site, day, now, k, vnames=None):
         x['staff'] = bool(re.search(r'staff', x['tab'] + ' ' + x['tt'], re.I))
         x['closed'] = True if final else ((x['tid'] in closed) if (x['eat'] and A is not None) else (not x['eat']))       # delivery / takeaway has no table to close; a finished day counts every order
         for u, rx in UPS.items(): x[u] = bool(re.search(rx, x['item'], re.I))
+        if x['miso'] and not (x['rev'] or 0) > 0: x['miso'] = False      # 09/12/2026 (Michael): a katsu comes with a miso soup automatically; only a miso soup that is paid for is an upsell
     if nocat: flags.append('No Kobas category for: ' + ', '.join(sorted(nocat)[:8]))
     unmapped = len({x['order'] for x in rows if x['eat'] and not x['tid']}) if A is not None else 0
     if unmapped and not final: flags.append(f'{unmapped} eat in orders could not be tied to a table: counted as open')
@@ -464,7 +473,7 @@ def build(site, day, now, k, vnames=None):
         o['to_target'] = {'left': left, 'per_hour': round(left / hrs_left, 0) if (left and hrs_left >= 0.25) else (0 if not left else None), 'pct': round(100.0 * rev_closed_all / tgt, 0) if tgt else None}
     H = {}
     for x in E:
-        h = H.setdefault(x['time'][:2], {'h': x['time'][:2], 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0})
+        h = H.setdefault(x['time'][:2], {'h': x['time'][:2], 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'miso': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0})
         for u in UPS: h[u] += x[u]
         h['bowls'] += x['ramen']; h['sushi'] += x['sushi']
         if x['closed']: h['sales_closed'] = round(h['sales_closed'] + x['rev'], 2)
@@ -472,8 +481,11 @@ def build(site, day, now, k, vnames=None):
     for x in rows:
         if x['closed'] and not x['staff']: HA[x['time'][:2]] = round(HA.get(x['time'][:2], 0.0) + x['rev'], 2)
     S = {}
-    for x in E: S.setdefault(initials(re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I)), []).append(x)
-    o['servers'] = sorted(({'i': i, **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
+    NM = {}
+    for x in E:
+        nm = re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I); i = initials(nm); S.setdefault(i, []).append(x)
+        if who(nm) not in NM.setdefault(i, []): NM[i].append(who(nm))
+    o['servers'] = sorted(({'i': i, 'n': ' / '.join(sorted(NM[i])), **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
     if A is not None:
         rid = None
         try: rota, rid = rota_today(k, vid, day)
@@ -499,7 +511,7 @@ def build(site, day, now, k, vnames=None):
         last_h = 23 if day != now.date() else min(23, now.hour)
         for hr in range(11, last_h + 1):
             kk = f'{hr:02d}'
-            if kk not in H and per_h.get(hr): H[kk] = {'h': kk, 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0}
+            if kk not in H and per_h.get(hr): H[kk] = {'h': kk, 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'miso': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0}
         for kk, h in H.items():
             sh = per_h.get(int(kk)); sa = HA.get(kk, 0.0)
             h['staff_h'] = round(sh, 2) if sh else 0; h['sales_all_closed'] = sa
@@ -543,8 +555,11 @@ def main():
         json.dump(o, open(os.path.join(out, s + '.json'), 'w'), separators=(',', ':'))
         c = o['closed']; print(f"{s} {o['day']}{' FINAL' if o['final'] else ''} sit in {c['eat_in_sales']} all {c['all_sales']} covers {c['covers']} ({c['covers_source']}) sph {c['sph']} tables {c['tables']} open {o['open_tables']} "
                                f"rung {o['rung']['upsell']} pair {o['rung']['pair']} wage {o.get('wage_est')} flags {o['flags']}")
+    if os.environ.get('LIVE_DEBUG'):
+        try:
+            import probe_miso; probe_miso.run(k, out, now.date())
+        except Exception as e: print('miso probe', repr(e)[:300], file=sys.stderr)
     sys.exit(1 if bad else 0)
 
 
 if __name__ == '__main__': main()
-

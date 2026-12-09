@@ -176,7 +176,7 @@ for c in CHK or []:
         COUNTED.setdefault((site, c['log_date'][:10]), set()).update(str(e[3]) for e in c['entries'] if len(e) > 3 and e[3] is not None)
 def usage(site, mon):
     """Kobas Stock Usage Comparison over the stock period(s) closing the week. Matches Mona Lisa's variance sheet:
-    variance % = (actual - theory usage) / theory usage; actual cost % = actual usage / attributed net revenue; both over the
+    variance % = (actual - theory usage) / actual usage (Kobas's own figure); actual cost % = actual usage / attributed net revenue; both over the
     categories Kobas attributes sales to (net_rev > 0: packaging / controllables carry usage but no revenue, Kobas excludes them
     from GP). Sites that split the stock take over two days get one period per closing day; each category is read from the period
     whose closing check counted it (categories counted on neither day come from the latest period, flagged)."""
@@ -208,8 +208,20 @@ def usage(site, mon):
         a = agg.get(lt)
         res[lt] = None if not a else {'attributed_net_rev': r2(a['net_rev']), 'actual_usage_gbp': r2(a['actual']), 'theory_usage_gbp': r2(a['theory']),
                                       'variance_gbp': r2(a['variance']), 'cost_pct': pct(a['actual'], a['net_rev']), 'theory_cost_pct': pct(a['theory'], a['net_rev']),
-                                      'variance_pct': pct(a['variance'], a['theory']),
+                                      'variance_pct': pct(a['actual'] - a['theory'], a['actual']),   # Kobas's own Usage Variance % (of actual usage), the figure keyed in the Stocktake Variance sheet (01/12/2026)
                                       'waste_gbp': r2(a['waste']), 'comp_gbp': r2(a['comp']), 'director_gbp': r2(a['director'])}
+    # 01/12/2026: where the stock take closes on one day, take Kobas's own Lead Type Summary line (the screen figure the team keys
+    # into the Stocktake Variance sheet) instead of rebuilding it from categories: the rebuild dropped no-revenue food categories
+    # Kobas counts (M3 w/c 23/11) and used a different % basis.
+    if len(good) == 1 and isinstance(good[0].get('lead'), dict):
+        for lt in ('food', 'wet'):
+            L = good[0]['lead'].get(lt)
+            if not L or not L.get('actual_usage'): continue
+            cur = res.get(lt) or {}
+            res[lt] = dict(cur, attributed_net_rev=r2(L.get('net_rev')), actual_usage_gbp=r2(L['actual_usage']), theory_usage_gbp=r2(L.get('theory_usage')),
+                           variance_gbp=r2(L.get('usage_variance')), cost_pct=pct(L['actual_usage'], L.get('net_rev')),
+                           theory_cost_pct=pct(L.get('theory_usage'), L.get('net_rev')),
+                           variance_pct=None if L.get('usage_variance_perc') is None else round(L['usage_variance_perc'], 2), source='kobas lead type summary')
     return res
 
 # ---------------- purchases (Mona Lisa food cost basis): supplier deliveries delivered in the week, order totals ----------------
@@ -346,7 +358,7 @@ for mon in weeks:
         # beyond +/-50% is a stock count or keying fault in Kobas, not a variance: kept in usage_comparison, not published as the KPI
         bad = {k2: v for k2, v in (('food', fv), ('drinks', dv)) if v is not None and abs(v) > 50}
         S['stock_variance'] = {'food_pct': None if 'food' in bad else fv, 'drinks_pct': None if 'drinks' in bad else dv,
-                               'suspect_counts': bad, 'target': '±5%', 'basis': '(actual - theory usage) / theory usage, Kobas Stock Usage Comparison'}
+                               'suspect_counts': bad, 'target': '±5%', 'basis': '(actual - theory usage) / actual usage, Kobas Stock Usage Comparison (as Kobas shows it)'}
         doc['sites'][site] = S
         if site not in FRANCHISE:
             for what, v in (('sales', gross), ('covers', covers), ('labour', hwc), ('target', target), ('item mix', S['item_mix']),

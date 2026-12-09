@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "M17": {
+      "code": "M17",
+      "name": "Maki 17",
+      "gm": "Kei Cannon",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 26581.86,
+          "target": 33000.0,
+          "var_pct": -19.45,
+          "prev": 25089.73,
+          "wow_abs": 1492.13,
+          "wow_pct": 5.95
+        },
+        "covers": {
+          "actual": 1013,
+          "prev": 1004,
+          "wow_abs": 9,
+          "wow_pct": 0.9
+        },
+        "sph": {
+          "actual": 24.07,
+          "prev": 22.57,
+          "wow_abs": 1.5,
+          "wow_pct": 6.65,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 23.28,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 25.78,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 438.21
+        },
+        "waste": {
+          "actual": 2.61
+        },
+        "delivery_total": {
+          "sales": 2196.7,
+          "days": 7,
+          "target": 1650.0,
+          "target_days": 7,
+          "var_pct": 33.13,
+          "orders": 79,
+          "order_days": 7,
+          "prev": 2424.86,
+          "wow_abs": -228.16,
+          "wow_pct": -9.41,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -3.4,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 5.0,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 86,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 82.53,
+            "basis": "70% (100-19.45) + 30% (\u00a3gap -6418 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 100.0,
+            "basis": "\u00a324.07 vs \u00a322 tgt \u2014 level 100, WoW +6.65% \u2192 mom 100"
+          },
+          "food": {
+            "weight": 30,
+            "value": 93.76,
+            "basis": "25.78% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 65.8,
+            "basis": "23.28% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.91\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "5.00% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -19.4% vs target",
+          "food 25.8%"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.9063,
+        "new_reviews": 32,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 3,
+          "5": 29
+        },
+        "negatives": 0,
+        "negative_reviews": [],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 2011.0,
+        "orders": 79,
+        "aov": 25.46,
+        "new_customers": null,
+        "rating": 4.4,
+        "open_hours_pct": 99.8,
+        "avg_prep_min": 12.6,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.3,
+        "rider_wait_5min_pct": 5.1,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": -10.7,
+          "orders_abs": null,
+          "prev_gmv": 2252.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": -21.2,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": false,
+        "busy_mode_pct": 0.9
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales beat the week before by 6% but were 20% below target, which Ziang Lin put down to inaccurate projections (London KPI meeting 01/12).",
+          "Labour was 23.28%, spend per head about \u00a324 (\u00a324.17 per the Admin Meeting 30/11), weekly reviews averaged 4.91 stars and delivery netted \u00a32.2K, but efficiency was 86% on food and wage costs.",
+          "Management is thin after an assistant manager left and with no head chef, so Kei Cannon must focus on the site and train Joseline as successor.",
+          "Maki 17 ranked number one on the leaderboard, and the South region has had green KPIs with 96.5% of reviews at 5 stars.",
+          "Regional points 01/12: managers carry full responsibility for alcohol and safety at staff parties in company venues; FOH must offer water, edamame and miso soup to every table; FOH wear black shoes, trousers and t shirt with a white kimono from next Tuesday, AGMs wear black kimonos and GMs smart casual, with the management dress code decided by the end of the week; from next week each site presents its own KPIs and Tam hosts the meeting (London KPI meeting 01/12).",
+          "AM Updates 02/12: Lakeside took \u00a326.5K with labour below 23% excluding B2B work, while food cost rose to 25.78% from stock support to other sites; Michael chose not to lower the target because other sites also face deserted Monday to Wednesday lunch trade.",
+          "Deliveroo orders rose 33% while a 30% discount ran.",
+          "Lakeside scored poorly on food quality checks, including the dynamite prawns, so Remy plans to visit on Friday, and Kai is covering the head chef position.",
+          "Michael treated cover input errors at M13 and M17 as a training issue for site management.",
+          "Group points from AM Updates 02/12: the spend per head target is \u00a323.50 through April, aiming for an aggregated \u00a32.50 per head increase; a spend per head column and live covers with week on week change are being added to the control centres; food and drink costs will be allocated separately (consumables into food) under a combined 23% target; the new drinks menus launch with the food menus; holidays are use them or lose them with no carryover; and the word cut is banned in favour of growing spend."
+        ],
+        "actions": [
+          "Focus on Lakeside and train Joseline as the next successor - Owner: Kei Cannon (08/12/2026)",
+          "Prepare Lakeside's own KPI numbers to present at next week's meeting - Owner: Kei Cannon (08/12/2026)",
+          "Read Hannah's message on staff party alcohol policy - Owner: Kei Cannon (02/12/2026)",
+          "Create a standard food quality spec sheet with visual, smell and taste checks - Owner: Ziang Lin (09/12/2026)",
+          "Visit Lakeside to review food quality - Owner: Remy Eutrope (04/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1A8tUWC8iZ1nZ5BhwhpOLePZWnKGkNliU9Y8dAjCPNaI",
+        "source": "Weekly MR London Region KPI Meeting Gemini notes of 01/12/2026 14:57 GMT (email 16:50 UTC and Drive doc, reviewing w/c 23/11), Lakeside section, plus site named lines from the Admin Meeting Gemini notes of 30/11/2026 08:41 GMT (reviewing w/c 23/11). No Lakeside GM/HC doc for w/c 23/11 was found. No KPI Report doc for w/c 23/11 was found in the KPI Report folder. Personal HR points left off the public page. Top up: AM Updates Gemini notes of 02/12/2026 14:57 GMT (AM review of w/c 23/11), Lakeside lines. Personal HR points left off the public page."
+      }
+    }
+  }
+}

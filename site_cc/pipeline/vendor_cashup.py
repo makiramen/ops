@@ -125,7 +125,7 @@ CLUSTERS = [
      ["M1", "M3", "M6", "M7", "M8", "IKI2", "M12", "M13", "M15"]),
     ("North England & Midlands", "Inka Cheung", "Amy Tang",
      ["M9", "M10", "M11", "M14", "M16"]),
-    ("South England", "Lincoln (Ziang)", "Kaitlin Dorcherty",
+    ("South England", "Lincoln (Ziang)", "Nichakorn Sornhirun",
      ["M17", "M18", "M19", "M20", "MakiNori"]),
 ]
 CODE_TO_CLUSTER = {c: name for name, _am, _dam, codes in CLUSTERS for c in codes}

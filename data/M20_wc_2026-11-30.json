@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-07",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-30 \u2013 2026-12-06",
+    "commencing": "2026-11-30",
+    "ending": "2026-12-06"
+  },
+  "sites": {
+    "M20": {
+      "code": "M20",
+      "name": "Maki 20",
+      "gm": "TBC",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 41222.35,
+          "target": 40000.0,
+          "var_pct": 3.06,
+          "prev": 42450.47,
+          "wow_abs": -1228.12,
+          "wow_pct": -2.89
+        },
+        "covers": {
+          "actual": 1710,
+          "prev": 1782,
+          "wow_abs": -72,
+          "wow_pct": -4.04
+        },
+        "sph": {
+          "actual": 22.21,
+          "prev": 22.56,
+          "wow_abs": -0.35,
+          "wow_pct": -1.55,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.47,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 21.96,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 642.44
+        },
+        "waste": {
+          "actual": 586.27
+        },
+        "delivery_total": {
+          "sales": 3234.84,
+          "days": 7,
+          "target": null,
+          "target_days": 0,
+          "var_pct": null,
+          "orders": 88,
+          "order_days": 7,
+          "prev": 2242.41,
+          "wow_abs": 992.43,
+          "wow_pct": 44.26,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 2.4,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -1.5,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-30"
+      },
+      "efficiency_score": {
+        "score": 90,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+3.06) + 30% (\u00a3gap +1222 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 80.35,
+            "basis": "\u00a322.21 vs \u00a322 tgt \u2014 level 100, WoW -1.55% \u2192 mom 34"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "21.96% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 77.95,
+            "basis": "22.47% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.88\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-1.50% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.8784,
+        "new_reviews": 74,
+        "star_breakdown": {
+          "5": 66,
+          "4": 7,
+          "3": 1,
+          "2": 0,
+          "1": 0
+        },
+        "negatives": 1,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "K LH",
+            "text": "It was ok, nothing special. Prawns were over cooked, miso was very bland and Tonkatsu Ramen average. Black Dragon Rolls was the best dish!",
+            "date": "2026-12-06",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-30..2026-12-06 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-08."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-30.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Hand washing sink (KP area) water flow is very low",
+            "priority": "\u2014",
+            "logged_week": "20/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-06",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 2357.0,
+        "orders": 88,
+        "aov": 26.78,
+        "new_customers": 46,
+        "rating": 4.69,
+        "open_hours_pct": 100.0,
+        "avg_prep_min": 16.8,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.3,
+        "rider_wait_5min_pct": 2.3,
+        "conversion_pct": 6.6,
+        "wow": {
+          "gmv_pct": 21.8,
+          "orders_abs": null,
+          "prev_gmv": 1935.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": 17.6,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales were \u00a341,222 against a \u00a340,000 target (\u00a31,222 over) (Southampton GM/HC 07/12).",
+          "Spend per head (\u00a322.21) and labour were the weakest metrics, so Ziang Lin proposed daily sales tracking and upselling incentives on edamame, miso, sushi and sparkling water (London KPI meeting 08/12).",
+          "Google reviews stand at 74 with a 4.9 rating and Deliveroo is strong at 4.7.",
+          "Sunday delivery from 17:00 to 21:00 will be trialled this week with extra staff, after Diana raised staffing concerns.",
+          "The plumber repaired and cleaned the grease trap; a surveyor visits on Thursday for quotes and the double door fridge arrives Wednesday 08:30 once the old freezer is removed.",
+          "Maintenance list: BOH fridge wheels for the donburi and prep areas, walk in fridge door handle, customer bathroom tap, disabled toilet wall tiles, bar wooden top and a replacement donburi table.",
+          "Promotions: Christmas set menu and seasonal matcha.",
+          "Regional points 08/12: Nichakorn Sornhirun set out her expectations as the new South DAM (five star standards on cleanliness and ambience, people development, strict labour then food cost control, brand standards and prompt admin); the region scored 91 on efficiency (Ziang Lin wants 95) and ranked first in the company for upselling; table check backs and upselling are non negotiable however busy; end of day reports must cover operations, staff development and KPIs, not just sales and labour (London KPI meeting 08/12).",
+          "Group points from the Admin Meeting 07/12: customer service training launches across all regions on 11/01 from one standard document; GMs and AGMs may wear smart attire instead of kimonos; dynamite sauce production moves to the factory; South region sites move problem JFC items to Bidfood; spend per head for the month was \u00a322.19 against the \u00a323.50 target."
+        ],
+        "actions": [
+          "Remove the single door freezer and wooden table before the new fridge arrives - Owner: Diana Freitas (09/12/2026)",
+          "Give the surveyor site access for inspection and quotes - Owner: Diana Freitas (10/12/2026)",
+          "Trial Sunday delivery until 20:30 or 21:00 with extra staff - Owner: Diana Freitas (13/12/2026)",
+          "Launch an end of month upselling incentive on selected items - Owner: Diana Freitas (15/12/2026)",
+          "Cut labour where possible and keep weekly deep cleaning monitored - Owner: Diana Freitas (15/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1jUU4DMlel7py3E8dG8ucn3dnPRv-qVSn",
+        "source": "'GM_HC 7:12.pdf' (Maki 20 GM/HC doc, meeting 07/12/2026; GM Diana Freitas, HC Justyna Dynkowska), plus Weekly MR London Region KPI Meeting Gemini notes of 08/12/2026 14:58 GMT (email 16:45 UTC and Drive doc, no transcript tab, reviewing w/c 30/11), Southampton sections. No KPI Report doc for w/c 30/11 was found in the KPI Report folder."
+      }
+    }
+  }
+}

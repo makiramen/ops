@@ -603,7 +603,7 @@ def build_droo_daily():
         row = {code: sites[sc] for code, sc in DROO_CODES.items() if sc in sites}
         if row:
             weeks[wc] = row
-    return {"to": src.get("to"), "pulled": src.get("pulled"), "src": src.get("src"), "k": src.get("k"), "wk": src.get("wk"),
+    return {"to": src.get("to"), "pulled": src.get("pulled"), "src": src.get("src"), "notice": src.get("notice"), "k": src.get("k"), "wk": src.get("wk"),
             "d": dict(sorted(days.items())), "w": dict(sorted(weeks.items()))}
 
 

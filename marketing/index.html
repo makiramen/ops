@@ -663,6 +663,35 @@ h2.fold { cursor: pointer; user-select: none; display: flex; align-items: center
   color: #0F172A; margin-bottom: 10px; }
 #tab-loyalty .card h3 span { font-weight: 400; color: var(--rr-ink-3); font-size: 11px;
   margin-left: 6px; }
+#tab-loyalty .aqflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 12px; }
+@media (max-width: 980px) { #tab-loyalty .aqflow { grid-template-columns: 1fr; } }
+#tab-loyalty .aqs { position: relative; background: #fff; border: 1px solid var(--rr-line); border-top: 4px solid var(--rr-accent); border-radius: 12px; padding: 14px 16px; }
+#tab-loyalty .aqs.weak { border-top-color: var(--rr-crit); }
+#tab-loyalty .aqs:not(:last-child)::after { content: "\2192"; position: absolute; right: -21px; top: 46%; font-size: 20px; color: var(--rr-ink-3); }
+@media (max-width: 980px) { #tab-loyalty .aqs:not(:last-child)::after { display: none; } }
+#tab-loyalty .aqs .stp { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rr-accent); }
+#tab-loyalty .aqs .nm { font-size: 17px; font-weight: 700; margin: 2px 0 2px; color: #0F172A; }
+#tab-loyalty .aqs .how { font-size: 11.5px; color: var(--rr-ink-3); margin-bottom: 10px; min-height: 30px; line-height: 1.4; }
+#tab-loyalty .aqs .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#tab-loyalty .aqs .trio div { background: var(--rr-panel); border-radius: 8px; padding: 8px 8px 7px; }
+#tab-loyalty .aqs .trio b { display: block; font-size: 20px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #0F172A; }
+#tab-loyalty .aqs .trio span { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--rr-ink-2); }
+#tab-loyalty .aqs .rt { display: flex; justify-content: space-between; font-size: 12px; color: var(--rr-ink-2); padding: 6px 0 0; font-variant-numeric: tabular-nums; }
+#tab-loyalty .aqs .rt b { color: var(--rr-accent); }
+#tab-loyalty .aqs.weak .rt b.bad { color: var(--rr-crit); }
+#tab-loyalty .fstep.drop .ffill { border-left-color: var(--rr-crit); background: var(--rr-crit-soft); }
+#tab-loyalty .fstep.drop .flab b { color: var(--rr-crit); }
+#tab-loyalty .nfc { position: relative; }
+#tab-loyalty .nfc .stp { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rr-accent); }
+#tab-loyalty .nfc .nm { font-size: 14px; font-weight: 700; margin: 2px 0 8px; color: #0F172A; }
+#tab-loyalty .nfc .big { font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--rr-accent); line-height: 1.05; }
+#tab-loyalty .nfc .big small { font-size: 12px; font-weight: 600; color: var(--rr-ink-2); letter-spacing: 0; }
+#tab-loyalty .nfc .row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--rr-ink-2); padding: 4px 0; border-top: 1px solid var(--rr-line); font-variant-numeric: tabular-nums; }
+#tab-loyalty .nfc .row b { color: #0F172A; }
+#tab-loyalty .nfc .was { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--rr-panel); font-size: 11.5px; line-height: 1.5; color: var(--rr-ink-2); }
+#tab-loyalty tr.nfnew td { background: var(--rr-soft); font-weight: 600; }
+#tab-loyalty tr.nfold td { color: var(--rr-ink-2); }
+#tab-loyalty tr.nfgap td { border-bottom: 2px solid var(--rr-line); }
 #tab-loyalty .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #tab-loyalty .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 @media (max-width: 980px) { #tab-loyalty .grid2, #tab-loyalty .grid3 { grid-template-columns: 1fr; } }
@@ -1418,6 +1447,7 @@ td.sitecell { white-space: nowrap; }
 <!-- ================================================================ -->
 <!-- v6.6.2 (9 Oct 2026): STATIC_MAX_AGE_H 6 -> 30 for the once-a-day publish -->
 <!-- v6.8 (13 Oct 2026): Summary story and marketing return tightened; assumptions and actions via the manual feeds sheet -->
+<!-- v7.0 (1 Dec 2026): Loyalty tab opens on a new Acquisition view: the current 3 step welcome ladder (issued, claimed, spent) against the previous £5 ramen ladder -->
 <!-- v6.8.1 (13 Oct 2026): hero covers from the weekly cash-up feed; Monthly compares the same weekdays 4 weeks earlier -->
 <!-- v6.13 (18 Nov 2026): M21 Birmingham added to the Green Light board from the AM dash files -->
 <!-- v6.12 (18 Nov 2026): covers target takes delivery out of the AM sales target (site's own trailing 4 week delivery share) -->
@@ -1735,36 +1765,63 @@ td.sitecell { white-space: nowrap; }
 <div id="tab-loyalty" class="tabpane">
 
   <div class="rrsub" role="tablist">
-    <button role="tab" data-rr="sum"   aria-selected="true">Summary</button>
+    <button role="tab" data-rr="acq"   aria-selected="true">Acquisition</button>
+    <button role="tab" data-rr="sum"   aria-selected="false">Summary</button>
     <button role="tab" data-rr="day"   aria-selected="false">Daily</button>
     <button role="tab" data-rr="week"  aria-selected="false">Weekly</button>
     <button role="tab" data-rr="build" aria-selected="false">Build queue</button>
     <span class="rrstamp" id="rr-stamp">Loading…</span>
   </div>
 
+  <!-- ---------------- ACQUISITION (v7.0, 1 Dec 2026) ---------------- -->
+  <section class="rrview" id="rrv-acq" role="tabpanel">
+    <div class="shead"><span class="n">A1</span><h2>How we acquire a member today</h2><span class="r" id="rr-s2-src">Welcome ladder</span></div>
+    <p class="lede" id="rr-aq-lede"></p>
+    <div class="kpis" id="rr-aq-kpis"></div>
+    <div class="aqflow" id="rr-aq-steps"></div>
+    <p class="caveat" id="rr-aq-stamp"></p>
+
+    <div class="shead"><span class="n">A2</span><h2>Where people drop out</h2><span class="r">Each bar is a share of the bar above it</span></div>
+    <div class="card">
+      <div class="fun" id="rr-aq-fun"></div>
+      <p class="caveat" id="rr-aq-why"></p>
+    </div>
+
+    <div class="shead"><span class="n">A3</span><h2>This week on the ladder</h2><span class="r" id="rr-aq-liver">Live coupon feed</span></div>
+    <div class="card"><div class="tw">
+      <table id="rr-t-aqlive">
+        <thead><tr><th>Step</th><th>Reward</th><th>Live since</th><th class="num">Claimed, last 7 days</th><th class="num">Spent, last 7 days</th><th class="num">Claims / day since launch</th><th class="num">Claimed, all time</th><th class="num">Spent, all time</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+
+    <div class="shead"><span class="n">A4</span><h2>Against the previous model</h2><span class="r" id="rr-aq-prevr">£5 ramen ladder</span></div>
+    <p class="lede" id="rr-aq-prevlede"></p>
+    <div class="card"><div class="tw">
+      <table id="rr-t-aqcmp">
+        <thead><tr><th>Step</th><th></th><th>Reward</th><th class="num">Issued</th><th class="num">Claimed</th><th class="num">Spent</th><th class="num">Issued to claimed</th><th class="num">Claimed to spent</th><th class="num">Issued to spent</th><th style="width:110px">Issued to spent</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="caveat" id="rr-aq-note"></p>
+    </div>
+  </section>
+
   <!-- ---------------- SUMMARY ---------------- -->
-  <section class="rrview" id="rrv-sum" role="tabpanel">
+  <section class="rrview" id="rrv-sum" role="tabpanel" hidden>
     <div class="shead"><span class="n">S1</span><h2>The programme, all time</h2><span class="r" id="rr-since">Since go-live</span></div>
     <div class="kpis" id="rr-kpis"></div>
     <p class="caveat"><b>Counts exclude the four KobasTest vouchers</b> (23 claims, 15 redemptions, 3 internal profiles) and the teddy@ 100,000,000-point seed row. Member count is unique member_id from the MEMBERS sheet; the "real people" figure strips staff and test accounts and merges duplicate-email pairs.</p>
 
-    <div class="shead"><span class="n">S2</span><h2>The one funnel that matters</h2><span class="r" id="rr-s2-src">£5 welcome voucher</span></div>
-    <p class="lede" id="rr-funnel-lede"></p>
-    <div class="grid2">
-      <div class="card">
-        <h3>Welcome £5, join to spend <span>people, since go-live</span></h3>
-        <div class="fun" id="rr-f-welcome"></div>
-        <p class="caveat" id="rr-f-note"></p>
+    <div class="shead"><span class="n">S2</span><h2>Every voucher, claimed vs redeemed</h2><span class="r" id="rr-v-range"></span></div>
+    <div class="card">
+      <div class="tw">
+        <table id="rr-t-vouchers">
+          <thead><tr><th>Voucher</th><th class="num">Claimed</th><th class="num">Redeemed</th><th class="num">Rate</th><th style="width:110px"></th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
-      <div class="card">
-        <h3>Claimed vs redeemed, by voucher <span id="rr-v-range"></span></h3>
-        <div class="tw">
-          <table id="rr-t-vouchers">
-            <thead><tr><th>Voucher</th><th class="num">Claimed</th><th class="num">Redeemed</th><th class="num">Rate</th><th style="width:110px"></th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
+      <p class="caveat" id="rr-f-note"></p>
     </div>
 
     <div class="shead"><span class="n">S3</span><h2>Tiers, re-verified from source</h2><span class="r">Recomputed, zero mismatch</span></div>
@@ -2033,23 +2090,10 @@ td.sitecell { white-space: nowrap; }
   // Each promotion is either a set of Kobas till items (test on item name n / category c; modifier "of which" lines are
   // skipped unless mods:true) or a Kobas till discount (disc: pattern on the discount name). Edit here to add one.
   var PROMOS = [
+    { id: 'xmas',   name: 'Christmas specials', test: function (n, c) { return /^(apple gyoza|merry maki|confit duck ramen)/i.test(n) || /christmas|xmas|festive/i.test(n + ' ' + c); } },
+    { id: 'winter', name: 'New matchas', test: function (n) { return /^(brown sugar cinnamon|caramel miso matcha)/i.test(n); } },
     { id: 'lunch',  name: 'Lunch deals',       disc: /lunch/i },
-    { id: 'trwel',  name: 'TRIFFT welcome offers', disc: /trifft.*welcome|welcome!|welcome reward/i },
-    { id: 'stud',   name: 'Student offers',     disc: /student/i },
-    { id: 'app',    name: 'App rewards',        disc: /\(app\)|app!/i },
-    { id: 'bday',   name: 'Birthday rewards',   disc: /birthday/i },
-    { id: 'trio',   name: 'Trio deals',         disc: /3 for 24|trio/i },
-    { id: 'lunchm', name: 'Lunch menu items',  test: function (n, c) { return /^l(unch)?\s*-/i.test(n) || /lunch/i.test(c); } },
-    { id: 'kids',   name: 'Kids menu',          test: function (n) { return /\bkids?\b/i.test(n); } },
-    { id: 'xoxo',   name: 'XOXO drinks',        test: function (n) { return /xoxo/i.test(n) && !/cocktail/i.test(n); } },
-    { id: 'xoxoc',  name: 'XOXO cocktails',     test: function (n) { return /^(tokyo berry|watermelon yuzu|ginger zen) spritz/i.test(n) || /xoxo.*cocktail/i.test(n); } },
-    { id: 'matcha', name: 'Matcha drinks',      test: function (n, c) { return /matcha/i.test(n) && !/dessert/i.test(c); } },
-    { id: 'pitch',  name: 'Pitchers',           test: function (n) { return /pitcher/i.test(n); } },
-    { id: 'tubes',  name: 'Sushi tubes',        test: function (n) { return /^pop.?up/i.test(n); } },
-    { id: 'tofoo',  name: 'Tofoo items',        test: function (n) { return /tofoo/i.test(n); } },
-    { id: 'brunch', name: 'Bottomless brunch',  test: function (n, c) { return /bottomless/i.test(n + ' ' + c); } },
-    { id: 'happy',  name: 'Happy hour',         test: function (n, c) { return /happy hour/i.test(c); } },
-    { id: 'wow',    name: 'Wowcher',            test: function (n, c) { return /wowcher/i.test(n + ' ' + c); } }
+    { id: 'stud',   name: 'Student offers',     disc: /student/i }
   ];
   var D = null, ST = { week: null, site: 'all', span: 12, meas: 'q', grp: 'lunch', q: '', open: {} };
   var $ = function (id) { return document.getElementById(id); };
@@ -2712,9 +2756,11 @@ function renderCards(d, bbCsv, glCsv) {
         '<br>7 days to ' + fmtWc((rr.days || [])[lastIdx]) + ': ' + fmtGbp(wkSpend) + ' / ' + fmtN(wkBills) + ' bills' + (wkSpendPrev > 0 ? ' · ' + signedPct(wkSpend / wkSpendPrev - 1) + ' WoW' : '')));
     }
     if (rr && rr.vouchers && rr.vouchers.length) {
-      var wv = rr.vouchers[0], rate = wv.cp ? wv.rp / wv.cp * 100 : null;
-      cards.push(kpiCard('Welcome £5 · claim to spend', (rate != null ? rate.toFixed(0) + '<small>%</small>' : '—'),
-        fmtN(wv.rp) + ' of ' + fmtN(wv.cp) + ' people have spent it' + (rr.claim_to_redeem ? '<br>all vouchers ' + rr.claim_to_redeem.rate.toFixed(0) + '% (' + fmtN(rr.claim_to_redeem.people_redeemed) + ' people)' : '')));
+      var wfS = rrWelcomeFlows(rr.vouchers), wv = rr.vouchers[0], wNew = wfS.nw.length > 0, wOld = wfS.old[0];
+      if (wNew) { wv = {cp: 0, rp: 0}; wfS.nw.forEach(function (x) { wv.cp += (x.c || 0); wv.rp += (x.r || 0); }); }
+      var rate = wv.cp ? wv.rp / wv.cp * 100 : null;
+      cards.push(kpiCard(wNew ? 'Welcome rewards (3 new flows) · claim to spend' : 'Welcome £5 · claim to spend', (rate != null ? rate.toFixed(0) + '<small>%</small>' : '—'),
+        fmtN(wv.rp) + ' of ' + fmtN(wv.cp) + (wNew ? ' vouchers spent' + (wOld && wOld.c ? ' · previous £5 ramen ' + (wOld.r / wOld.c * 100).toFixed(0) + '%' : '') : ' people have spent it') + (rr.claim_to_redeem ? '<br>all vouchers ' + rr.claim_to_redeem.rate.toFixed(0) + '% (' + fmtN(rr.claim_to_redeem.people_redeemed) + ' people)' : '')));
     }
   } catch (e) { console.warn('rr cards', e); }
 
@@ -7899,7 +7945,7 @@ var RR_EXPIRY = {
   prev7_mean_redeemed: 192             // 25-31 Aug, the week it has to beat
 };
 
-var RR = null, RR_LIVE_KEYS = [], RR_SNAP_KEYS = [], RR_BLOCKED = [], RR_VIEW = 'sum', RR_D = 0, RR_W = 0;
+var RR = null, RR_LIVE_KEYS = [], RR_SNAP_KEYS = [], RR_BLOCKED = [], RR_VIEW = 'acq', RR_D = 0, RR_W = 0;
 
 function rrMerge() {
   var live = (DATA && DATA.rr) ? DATA.rr : null;
@@ -7935,6 +7981,27 @@ function rrMerge() {
 function rrN(v) { return (v == null) ? '—' : Number(v).toLocaleString('en-GB'); }
 function rrMoney(v) { return (v == null) ? '—' : '£' + Math.round(v).toLocaleString('en-GB'); }
 function rrMoney2(v) { return (v == null) ? '—' : '£' + Number(v).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+// v6.9: the welcome ladders. New = the three "Welcome Reward(s) App" vouchers, ordered by first claim.
+// Previous = the £5 ramen ladder (£5 ramen, free ramen, 50% off) that ran from go-live.
+function rrWelcomeFlows(vs) {
+  vs = vs || [];
+  var first = function (v) { for (var i = 0; i < (v.ca || []).length; i++) if (v.ca[i]) return i; return 1e9; };
+  var nw = vs.filter(function (v) { return /welcome\s+rewards?\s+app/i.test(v.n); }).sort(function (x, y) { return first(x) - first(y); });
+  var old = [/^£5 Ramen - Welcome to Maki/i, /^Free Ramen - it.s on us/i, /^50% off your entire bill/i].map(function (re) {
+    return vs.filter(function (v) { return re.test(v.n); })[0] || null;
+  });
+  return { nw: nw, old: old };
+}
+function rrFlowStat(v, days) {
+  if (!v) return null;
+  var ca = v.ca || [], ra = v.ra || [], f = -1, l = -1, i;
+  for (i = 0; i < ca.length; i++) if (ca[i]) { if (f < 0) f = i; l = i; }
+  if (f < 0) return { v: v, c: v.c || 0, r: v.r || 0, cp: v.cp || 0, rp: v.rp || 0, n: 0, live: false, c7: 0, r7: 0, perDay: 0 };
+  var N = ca.length, live = l >= N - 4;      // claimed in the last few days = still running
+  var end = live ? N - 1 : l, n = end - f + 1, c7 = 0, r7 = 0;
+  for (i = Math.max(0, N - 7); i < N; i++) { c7 += ca[i] || 0; r7 += ra[i] || 0; }
+  return { v: v, c: v.c || 0, r: v.r || 0, cp: v.cp || 0, rp: v.rp || 0, f: f, end: end, from: days[f], to: days[end], n: n, live: live, c7: c7, r7: r7, perDay: n ? (v.c || 0) / n : 0 };
+}
 function rrPc(a, b) { return b ? ((a / b * 100).toFixed(1) + '%') : '—'; }
 function rrDay(iso) { var d = new Date(iso + 'T12:00:00Z'); return d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}); }
 function rrDayLong(iso) { var d = new Date(iso + 'T12:00:00Z'); return d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}); }
@@ -8021,11 +8088,12 @@ async function loadLoyalty() {
   // v6.6: the 18 Aug batch block is gone. Say on the panel if the voucher table is a snapshot.
   var stale5 = ['vouchers', 'claim_to_redeem'].filter(function (k) { return RR_LIVE_KEYS.indexOf(k) < 0; });
   var s2 = rrEl('rr-s2-src');
-  if (s2) s2.textContent = '£5 welcome voucher · rolling, every new sign-up' + (stale5.length ? ' · voucher table ' + RR.pulled_label + ' snapshot' : ' · live');
+  if (s2) s2.textContent = 'Welcome rewards · new flows first' + (stale5.length ? ' · voucher table ' + RR.pulled_label + ' snapshot' : ' · live');
 
   rrEl('rr-since').textContent = 'Since go-live ' + rrDay(RR.launch_date);
 
   rrSubNav();
+  try { rrAcq(); } catch (e) { console.warn('rrAcq', e); }
   rrSummary();
   rrDailyInit();
   rrWeeklyInit();
@@ -8046,6 +8114,111 @@ function rrSubNav() {
       window.scrollTo({top: 0, behavior: 'instant'});
     });
   });
+}
+
+// ---------------------------- ACQUISITION (v7.0) ----------------------
+// Issued is not in the coupon feed (it only carries claims and redemptions), so the issued,
+// claimed and spent counts on this view are one consistent Trifft read (Analytics, User Coupon),
+// taken at RR_ISSUED.asof. A3 underneath is the live feed.
+var RR_ISSUED = { asof: '2026-12-01', rows: [
+  [/^Free Drink\s*:\s*Welcome/i,  8508,  3390,  2216],
+  [/^Free Side\s*:\s*Welcome/i,   2081,   126,    17],
+  [/^£5 Ramen\s*:\s*Welcome/i,      18,     3,     0],
+  [/^£5 Ramen - Welcome to Maki/i, 92460, 35770, 30043],
+  [/^Free Ramen - it.s on us/i,    15635,  7163,  6328],
+  [/^50% off your entire bill/i,    5110,  1259,  1060]
+] };
+function rrIssued(name) {
+  for (var i = 0; i < RR_ISSUED.rows.length; i++) if (RR_ISSUED.rows[i][0].test(name)) return { iss: RR_ISSUED.rows[i][1], cl: RR_ISSUED.rows[i][2], sp: RR_ISSUED.rows[i][3] };
+  return null;
+}
+function rrAcq() {
+  var WF = rrWelcomeFlows(RR.vouchers);
+  var pcx = function (a, b) { return b ? (a / b * 100).toFixed(1) + '%' : 'n/a'; };
+  var dshort = function (iso) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'}) : ''; };
+  var short = function (n) { return n.replace(/\s*:\s*Welcome.*$/i, '').replace(/\s*-\s*Welcome to Maki!?$/i, '').replace(/\s*-\s*it.s on us!?$/i, '').replace(/ your entire bill!?$/i, ''); };
+  var nw = WF.nw.map(function (v) { var st = rrFlowStat(v, RR.days); st.t = rrIssued(v.n); st.nm = short(v.n); return st; });
+  var old = WF.old.filter(Boolean).map(function (v) { var st = rrFlowStat(v, RR.days); st.t = rrIssued(v.n); st.nm = short(v.n); return st; });
+  var asof = dshort(RR_ISSUED.asof);
+  if (!nw.length) { rrEl('rr-aq-lede').innerHTML = 'The new welcome vouchers have not reached the coupon feed yet.'; return; }
+  var n1 = nw[0], joined = 0;
+  for (var ji = n1.f; ji < RR.signups.length; ji++) joined += (RR.signups[ji] || 0);
+  var how = ['Put on the account when a new member joins.', 'Unlocks once step 1 has been spent.', 'Unlocks once step 2 has been spent.'];
+
+  rrEl('rr-aq-lede').innerHTML = 'A new member is walked through <b>three welcome rewards, one after the other</b>: ' +
+    nw.map(function (st, i) { return '<b>' + (i + 1) + '. ' + st.nm + '</b>'; }).join(', then ') +
+    '. Each one is a reason to come back, so a member who finishes the ladder has visited at least three times. ' +
+    'This replaced the £5 ramen ladder, which stopped at the end of October.';
+
+  var last = nw[nw.length - 1], t1 = n1.t || {iss: 0, cl: 0, sp: 0}, tl = last.t || {iss: 0, cl: 0, sp: 0};
+  rrEl('rr-aq-kpis').innerHTML = [
+    ['', rrN(joined), 'Joined since ' + dshort(n1.from), 'all sign-ups, live'],
+    ['hot', rrN(t1.iss), 'Given step 1', pcx(t1.iss, joined) + ' of joiners'],
+    ['hot', rrN(t1.sp), 'Came in and spent step 1', pcx(t1.sp, t1.iss) + ' of those given it'],
+    ['', rrN(nw[1] && nw[1].t ? nw[1].t.sp : 0), 'Spent step 2', nw[1] && nw[1].t ? pcx(nw[1].t.sp, nw[1].t.iss) + ' of those given it' : ''],
+    ['', rrN(tl.iss), 'Reached step ' + nw.length, rrN(tl.cl) + ' claimed, ' + rrN(tl.sp) + ' spent']
+  ].map(function (k) { return '<div class="kpi ' + k[0] + '"><div class="v">' + k[1] + '</div><div class="k">' + k[2] + '</div><div class="d">' + k[3] + '</div></div>'; }).join('');
+
+  // weakest issued-to-claimed step (needs a real base to be called weak)
+  var weak = -1, wr = 2;
+  nw.forEach(function (st, i) { if (st.t && st.t.iss >= 100) { var r = st.t.cl / st.t.iss; if (r < wr) { wr = r; weak = i; } } });
+  rrEl('rr-aq-steps').innerHTML = nw.map(function (st, i) {
+    var t = st.t || {iss: 0, cl: 0, sp: 0};
+    return '<div class="aqs' + (i === weak ? ' weak' : '') + '"><div class="stp">Step ' + (i + 1) + ' · live since ' + dshort(st.from) + '</div>' +
+      '<div class="nm">' + st.nm + '</div><div class="how">' + (how[i] || '') + '</div>' +
+      '<div class="trio"><div><b>' + rrN(t.iss) + '</b><span>Issued</span></div><div><b>' + rrN(t.cl) + '</b><span>Claimed</span></div><div><b>' + rrN(t.sp) + '</b><span>Spent</span></div></div>' +
+      '<div class="rt"><span>Issued to claimed</span><b' + (i === weak ? ' class="bad"' : '') + '>' + pcx(t.cl, t.iss) + '</b></div>' +
+      '<div class="rt"><span>Claimed to spent</span><b>' + pcx(t.sp, t.cl) + '</b></div>' +
+      '<div class="rt"><span>Issued to spent</span><b>' + pcx(t.sp, t.iss) + '</b></div></div>';
+  }).join('');
+  rrEl('rr-aq-stamp').innerHTML = '<b>Issued</b> = the voucher is on the member\'s account. <b>Claimed</b> = they activated it in the app. <b>Spent</b> = redeemed at the till. ' +
+    'These three counts are one read from Trifft on <b>' + asof + '</b>, because the hourly coupon feed does not carry issued. The live feed is in A3.';
+
+  // A2 funnel
+  var fs = [['Joined since ' + dshort(n1.from), joined]];
+  nw.forEach(function (st, i) {
+    var t = st.t || {iss: 0, cl: 0, sp: 0};
+    fs.push(['Step ' + (i + 1) + ' · given the ' + st.nm, t.iss]); fs.push(['Step ' + (i + 1) + ' · claimed it', t.cl]); fs.push(['Step ' + (i + 1) + ' · spent it', t.sp]);
+  });
+  var worst = -1, wv = 2;
+  for (var q = 2; q < fs.length; q++) { if (fs[q - 1][1] >= 100) { var rr0 = fs[q][1] / fs[q - 1][1]; if (rr0 < wv) { wv = rr0; worst = q; } } }
+  rrEl('rr-aq-fun').innerHTML = fs.map(function (f, i) {
+    var w = joined ? f[1] / joined * 100 : 0;
+    return '<div class="fstep' + (i === worst ? ' drop' : '') + '"><span class="ftrack"><span class="ffill" style="width:' + Math.max(w, 0.6).toFixed(1) + '%"></span>' +
+      '<span class="flab">' + f[0] + (i ? ' &nbsp;<b style="font-weight:600">' + pcx(f[1], fs[i - 1][1]) + '</b>' + (i === worst ? ' &nbsp;<b>biggest drop</b>' : '') : '') + '</span></span><span class="fval">' + rrN(f[1]) + '</span></div>';
+  }).join('');
+  var n2 = nw[1];
+  rrEl('rr-aq-why').innerHTML =
+    (worst > 0 ? '<b>The ladder loses most people at "' + fs[worst][0].replace(/^Step \d+ · /, 'step ' + Math.ceil(worst / 3) + ', ') + '":</b> ' + rrN(fs[worst][1]) + ' of ' + rrN(fs[worst - 1][1]) + '. ' : '') +
+    (t1.iss && joined ? 'Only ' + pcx(t1.iss, joined) + ' of people who joined in the period were given step 1, which is worth checking with Trifft. ' : '') +
+    (last.t ? 'The ' + last.nm + ' count is small (' + rrN(last.t.iss) + ' issued) because it only unlocks after step ' + (nw.length - 1) + ' is spent' + (n2 && n2.t ? ', and ' + rrN(n2.t.sp) + ' people have done that' : '') + '.' : '');
+
+  // A3 live
+  document.querySelector('#rr-t-aqlive tbody').innerHTML = nw.map(function (st, i) {
+    return '<tr><td>Step ' + (i + 1) + '</td><td>' + st.v.n + '</td><td>' + dshort(st.from) + '</td><td class="num">' + rrN(st.c7) + '</td><td class="num">' + rrN(st.r7) +
+      '</td><td class="num">' + st.perDay.toFixed(0) + '</td><td class="num">' + rrN(st.c) + '</td><td class="num">' + rrN(st.r) + '</td></tr>';
+  }).join('');
+  rrEl('rr-aq-liver').textContent = 'Live coupon feed · to ' + rrDay(RR.days[RR.days.length - 1]);
+
+  // A4 comparison
+  var o1 = old[0];
+  rrEl('rr-aq-prevr').textContent = '£5 ramen ladder' + (o1 && o1.n ? ' · ' + dshort(o1.from) + ' to ' + dshort(o1.to) : '');
+  rrEl('rr-aq-prevlede').innerHTML = 'The previous model opened with the <b>£5 ramen</b>, then a free ramen, then 50% off. Same three steps, bigger first reward. ' +
+    (o1 && o1.t && t1.iss ? 'Step 1 then: <b>' + pcx(o1.t.sp, o1.t.iss) + '</b> of those given it spent it. Step 1 now: <b>' + pcx(t1.sp, t1.iss) + '</b>.' : '');
+  var row = function (cls, step, tag, st) {
+    if (!st || !st.t) return '';
+    var t = st.t;
+    return '<tr class="' + cls + '"><td>' + step + '</td><td>' + tag + '</td><td>' + st.v.n + '</td><td class="num">' + rrN(t.iss) + '</td><td class="num">' + rrN(t.cl) + '</td><td class="num">' + rrN(t.sp) +
+      '</td><td class="num">' + pcx(t.cl, t.iss) + '</td><td class="num">' + pcx(t.sp, t.cl) + '</td><td class="num">' + pcx(t.sp, t.iss) +
+      '</td><td><span class="bar"><i style="width:' + (t.iss ? Math.min(t.sp / t.iss * 100, 100) : 0).toFixed(1) + '%"></i></span></td></tr>';
+  };
+  var h = '';
+  for (var si = 0; si < Math.max(nw.length, old.length); si++) {
+    h += row('nfnew', 'Step ' + (si + 1), '<span class="pill p-good">NOW</span>', nw[si]) + row('nfold nfgap', '', '<span class="pill p-watch">PREVIOUS</span>', old[si]);
+  }
+  document.querySelector('#rr-t-aqcmp tbody').innerHTML = h;
+  rrEl('rr-aq-note').innerHTML = '<b>Not like for like on age.</b> The new ladder is four weeks old and still has vouchers inside their window, so its rates will keep rising. ' +
+    'The previous £5 ramen count includes every member migrated on 18 August, most of whom never opened the app. Trifft counts, ' + asof + '.';
 }
 
 // ---------------------------- SUMMARY --------------------------------
@@ -8070,32 +8243,16 @@ function rrSummary() {
     return '<div class="kpi ' + k[0] + '"><div class="v">' + k[1] + '</div><div class="k">' + k[2] + '</div><div class="d">' + k[3] + '</div></div>';
   }).join('');
 
-  var wv = RR.vouchers[0] || {c: 0, r: 0, cp: 0, rp: 0};
-  var joined = m.joined_since || 0;
-  rrEl('rr-funnel-lede').innerHTML = 'Every new member is given a £5 welcome voucher. Since go-live <b>' + rrN(joined) +
-    '</b> people have joined; <b>' + rrN(wv.cp) + '</b> members have claimed the welcome £5 in the app (' + rrPc(wv.cp, joined) +
-    ' of joiners, claims include members migrated in August) and <b>' + rrN(wv.rp) + '</b> have spent it (' + rrPc(wv.rp, wv.cp) + ' of claimers). ' +
-    'The gap to close is between joining and claiming: the people who redeem are the people who open the app.';
-
-  var steps = [
-    ['Joined since go-live', joined, 100],
-    ['Members who claimed the welcome £5', wv.cp, joined ? wv.cp / joined * 100 : 0],
-    ['Spent it', wv.rp, joined ? wv.rp / joined * 100 : 0]
-  ];
-  rrEl('rr-f-welcome').innerHTML = steps.map(function(s) {
-    return '<div class="fstep"><span class="ftrack"><span class="ffill" style="width:' + Math.max(s[2], 2).toFixed(1) + '%"></span>' +
-      '<span class="flab">' + s[0] + '</span></span><span class="fval">' + rrN(s[1]) + '</span></div>';
-  }).join('') +
-  '<div class="fstep" style="margin-top:4px"><span style="font-size:12px;color:var(--rr-ink-3)">Join to claim <b style="color:var(--rr-accent)">' +
-  rrPc(wv.cp, joined) + '</b> &nbsp;·&nbsp; claim to spend <b style="color:var(--rr-accent)">' + rrPc(wv.rp, wv.cp) + '</b> &nbsp;·&nbsp; join to spend <b style="color:var(--rr-accent)">' + rrPc(wv.rp, joined) + '</b></span><span></span></div>';
+  var WF = rrWelcomeFlows(RR.vouchers);
 
   rrEl('rr-f-note').innerHTML = 'Claim-to-redeem across every voucher type is <b>' + RR.claim_to_redeem.rate.toFixed(1) + '%</b> (' +
     rrN(RR.claim_to_redeem.people_redeemed) + ' of ' + rrN(RR.claim_to_redeem.people_claimed) + ' people). It barely moves by voucher. The app is where the money is lost.';
 
-  rrEl('rr-v-range').textContent = rrDay(RR.days[0]) + ' to ' + rrDay(RR.days[RR.days.length - 1]);
+  rrEl('rr-v-range').textContent = 'All vouchers · ' + rrDay(RR.days[0]) + ' to ' + rrDay(RR.days[RR.days.length - 1]);
   var mxv = RR.vouchers[0] ? RR.vouchers[0].c : 1;
   document.querySelector('#rr-t-vouchers tbody').innerHTML = RR.vouchers.map(function(v) {
-    return '<tr' + (v.r === 0 ? ' class="dim"' : '') + '><td>' + v.n + '</td><td class="num">' + rrN(v.c) + '</td><td class="num">' + rrN(v.r) +
+    var isNew = WF.nw.indexOf(v) >= 0;
+    return '<tr' + (isNew ? ' class="hl"' : (v.r === 0 ? ' class="dim"' : '')) + '><td>' + v.n + (isNew ? ' <span class="pill p-good">NEW</span>' : '') + '</td><td class="num">' + rrN(v.c) + '</td><td class="num">' + rrN(v.r) +
       '</td><td class="num">' + rrPc(v.r, v.c) + '</td><td><span class="bar"><i style="width:' + (v.c / mxv * 100).toFixed(1) + '%"></i></span></td></tr>';
   }).join('');
 
@@ -8231,9 +8388,10 @@ function rrDay_render() {
   }).join('') : '<tr><td colspan="3" style="color:var(--rr-ink-3)">Nothing claimed or redeemed.</td></tr>';
 
   var ladderClaims = 0;
-  RR.vouchers.slice(1).forEach(function(v) { ladderClaims += v.ca[i]; });
+  var wfD = rrWelcomeFlows(RR.vouchers), wfSet = wfD.nw.concat(wfD.old.filter(Boolean)), welcomeClaims = 0;
+  RR.vouchers.forEach(function(v) { if (wfSet.indexOf(v) >= 0) welcomeClaims += v.ca[i]; else ladderClaims += v.ca[i]; });
   rrEl('rr-d-vnote').innerHTML = redeemed
-    ? '<b>' + ladderClaims + '</b> reward unlocks claimed on the day, against <b>' + RR.vouchers[0].ca[i] +
+    ? '<b>' + ladderClaims + '</b> reward unlocks claimed on the day, against <b>' + welcomeClaims +
       '</b> welcome vouchers. Reward claims are the nearest available proxy for members moving up a rung.'
     : 'Redemption events stop at 20:50 UTC the previous evening; restaurants open around 10:00 UTC.';
 

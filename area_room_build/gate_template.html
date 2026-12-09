@@ -400,11 +400,12 @@ function rStar(v){return v==null?null:(v>=4.7?"g":(v>=4.5?"a":"r"))}
 function rComp(v){return v==null?null:(v>=95?"g":(v>=90?"a":"r"))}
 function rClean(v){return v==null?null:(v>=3?"g":"r")}
 function rEff(v){return v==null?null:(v>=90?"g":(v>=85?"a":"r"))}
-/* Deliveroo weekly: the AM CC canonical 5 metric bands. Rider wait blank = 0. RED if any red, GREEN if all green, else AMBER */
-var DM=[["d_rating","Rating",4.7,4.0,true,2,""],["d_open","Open",98,95,true,1,"%"],["d_prep","Prep",15,18,false,1," min"],["d_inacc","Inaccurate",2,3,false,1,"%"],["d_rider","Rider wait",2,4,false,1,"%"]];
-function band(v,g,a,up){if(v==null)return "m";return up?(v>=g?"g":(v>=a?"a":"r")):(v<=g?"g":(v<=a?"a":"r"))}
+/* Deliveroo weekly: the AM CC canonical 5 metric bands. Rider wait blank = 0. Rating blank on a reported week = no ratings left, green (Michael 02/12/2026). RED if any red, GREEN if all green, else AMBER */
+var DM=[["d_rating","Rating",4.5,4.4,true,2,""],["d_open","Open",98.5,95,true,1,"%"],["d_prep","Prep",16.5,18.5,false,1," min"],["d_inacc","Inaccurate",2.999,4,false,1,"%"],["d_rider","Rider wait",4.999,4.999,false,1,"%"]];
+function band(v,g,a,up){if(v==null)return "m";if(up&&g>50)v=Math.round(v*10)/10;return up?(v>=g?"g":(v>=a?"a":"r")):(v<=g?"g":(v<=a?"a":"r"))}
 function drooVal(w,f){if(!w)return null;var v=w[f];if(f==="d_rider"&&v==null&&(w.d_open!=null||w.d_prep!=null))return 0;return v==null?null:v}
-function drooRoll(w){if(!w)return null;var b=DM.map(function(m){return band(drooVal(w,m[0]),m[2],m[3],m[4])});if(b.every(function(x){return x==="m"}))return null;if(b.indexOf("r")>=0)return "r";if(b.every(function(x){return x==="g"}))return "g";return "a"}
+function drooNoRat(w){return !!w&&w.d_rating==null&&(w.d_open!=null||w.d_prep!=null||w.d_inacc!=null)}
+function drooRoll(w){if(!w)return null;var b=DM.map(function(m){return m[0]==="d_rating"&&drooNoRat(w)?"g":band(drooVal(w,m[0]),m[2],m[3],m[4])});if(b.every(function(x){return x==="m"}))return null;if(b.indexOf("r")>=0)return "r";if(b.every(function(x){return x==="g"}))return "g";return "a"}
 function rcell(v,r,txt){return '<td class="c'+(v==null?' rm':(r?' r'+r:''))+'">'+(v==null?'<span class="na">n/a</span>':txt)+'</td>'}
 function pill(r,txt){return '<span class="ragpill '+(r||"m")+'">'+(txt||{g:"Green",a:"Amber",r:"Red",m:"n/a"}[r||"m"])+'</span>'}
 function cnt(list){var o={g:0,a:0,r:0};list.forEach(function(x){if(o[x]!=null)o[x]++});return o}
@@ -552,15 +553,15 @@ function renderDeliv(){
       if(!m.droo){rows+='<tr><td class="m">'+m.name+'</td><td colspan="7" class="c"><span class="na">Not on Deliveroo</span></td></tr>';return}
       var w=W[c],roll=drooRoll(w);if(roll)all.push(roll);
       rows+='<tr><td class="m sitecell" data-site="'+c+'">'+m.name+(m.support?' <span class="pill p-n">support</span>':'')+'</td>';
-      DM.forEach(function(d){var v=drooVal(w,d[0]),r=band(v,d[2],d[3],d[4]);rows+=rcell(v,r==="m"?null:r,v==null?'':fmt(v,d[5])+d[6])});
+      DM.forEach(function(d){if(d[0]==="d_rating"&&drooNoRat(w)){rows+=rcell(0,"g","No ratings");return}var v=drooVal(w,d[0]),r=band(v,d[2],d[3],d[4]);rows+=rcell(v,r==="m"?null:r,v==null?'':fmt(v,d[5])+d[6])});
       var bz=(QW[c==="O2"?"MAF3":c]||[])[2];bz=bz==null?null:bz;var br=busyBand(bz);
       rows+=rcell(bz,br==="m"?null:br,bz==null?'':fmt(bz,1)+'%')+'<td class="c">'+pill(roll)+'</td></tr>';
     });
     var opts=withD.map(function(x){return '<option value="'+x+'"'+(x===DWEEK?' selected':'')+'>w/c '+dd(x)+'</option>'}).join('');
     h+='<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Weekly Deliveroo RAG</h2><select id="dweek" class="wkpick">'+opts+'</select><span style="margin-left:auto">'+cntHtml(cnt(all))+'</span></div>'+
-      '<div class="sub" style="margin-top:6px">RED if any metric is red, GREEN if all five are green, otherwise AMBER. Rider wait blank means 0. Busy mode is shown, not scored.</div>'+
+      '<div class="sub" style="margin-top:6px">RED if any metric is red, GREEN if all five are green, otherwise AMBER. Rider wait blank means 0, rating blank means no ratings left: both green. Busy mode is shown, not scored.</div>'+
       '<div class="tblwrap"><table class="t"><tr><th>Site</th><th class="c">Rating</th><th class="c">Open %</th><th class="c">Prep</th><th class="c">Inaccurate %</th><th class="c">Rider wait %</th><th class="c">Busy mode %</th><th class="c">Overall</th></tr>'+rows+'</table></div>'+
-      '<div class="legend"><span>Bands: rating 4.70 / 4.00 · open 98 / 95 · prep 15 / 18 min · inaccurate 2 / 3% · rider wait 2 / 4% · busy mode 0 green, up to 10% amber</span></div></div>';
+      '<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span></div></div>';
   }
   /* weekly trend across the plan */
   var ncol=2+D.periods.length+(SHOW_RUNIN?runinWeeks().length:0);
@@ -611,7 +612,7 @@ function drooDaily(codes,showCard){
   function bnd(f,v){var m=dm(f);return band(v,m[2],m[3],m[4])}
   function cell(f,v,dp){return '<td style="'+drooTint(bnd(f,v))+'">'+n1(v,dp)+'</td>'}
   function busy(v){return '<td style="'+drooTint(busyBand(v))+'">'+n1(v,1)+'</td>'}
-  function roll(m,skipRating){var P={r:[],a:[],g:[]};DM.forEach(function(x){if(skipRating&&x[0]==="d_rating")return;var b=bnd(x[0],m[x[0]]);if(P[b])P[b].push(x[1])});
+  function roll(m,skipRating){var P={r:[],a:[],g:[]};DM.forEach(function(x){if(skipRating&&x[0]==="d_rating")return;var b=x[0]==="d_rating"&&drooNoRat(m)?"g":bnd(x[0],m[x[0]]);if(P[b])P[b].push(x[1])});
     var rag=P.r.length?"r":P.a.length?"a":P.g.length?"g":"m",t=[];if(P.r.length)t.push("red: "+P.r.join(" · "));if(P.a.length)t.push("amber: "+P.a.join(" · "));return {rag:rag,why:t.length?t.join("  |  "):"all green"}}
   function ovr(r){return '<td style="'+drooTint(r.rag)+';font-weight:800" title="'+r.why+'">'+(r.rag==="m"?"·":{g:"GREEN",a:"AMBER",r:"RED"}[r.rag])+'</td>'}
   function wow(cur,base,lab){if(cur==null||!base)return "";var p=(cur-base)/base*100;return '<span class="sub2 '+(p>=0?'up':'dn')+'">'+(p>=0?"+":"")+p.toFixed(1)+"% "+lab+"</span>"}
@@ -624,6 +625,7 @@ function drooDaily(codes,showCard){
     var meta=D.sites_meta[c];
     var h='<div class="roo-panel"><h4><span class="sitecell" data-site="'+c+'">Deliveroo · '+meta.name+'</span>'+(meta.support?' <span class="pill p-n">support</span>':'')+'</h4>';
     if(!meta.droo)return h+'<div class="sub">Not on Deliveroo.</div></div>';
+    if(Q.notice)h+='<div class="sub" style="font-weight:700;color:#E94E1B">'+String(Q.notice).replace(/</g,"&lt;")+'</div>';
     h+='<div class="tblwrap"><table class="roo-full"><colgroup><col class="c-lab"><col span="10" class="c-m"></colgroup><thead><tr><th></th><th>Revenue</th><th>Orders</th><th>AOV</th><th>Rating</th><th>Open %</th><th>Prep</th><th>Inacc %</th><th>Rider %</th><th>Busy %</th><th>Overall</th></tr></thead><tbody>';
     h+='<tr class="roo-band"><td colspan="11">Weekly · Deliveroo weekly summary</td></tr>';
     var wr=0;
@@ -632,7 +634,7 @@ function drooDaily(codes,showCard){
       var m={d_rating:w.d_rating,d_open:w.d_open,d_prep:w.d_prep,d_inacc:w.d_inacc,d_rider:drooVal(w,"d_rider")},bz=(qw(c,wk)||[])[2];
       var aov=w.d_sales!=null&&w.d_orders?w.d_sales/w.d_orders:null;
       h+='<tr><td>w/c '+sd(wk)+(wk>addD(last,-6)?' <span class="na">(partial)</span>':'')+'</td><td><b>'+gbp(w.d_sales)+'</b></td><td>'+(w.d_orders==null?dot:fmt(w.d_orders))+'</td><td>'+(aov==null?dot:"£"+aov.toFixed(2))+'</td>'
-        +cell("d_rating",m.d_rating,2)+cell("d_open",m.d_open,1)+cell("d_prep",m.d_prep,1)+cell("d_inacc",m.d_inacc,1)+cell("d_rider",m.d_rider,1)+busy(bz==null?null:bz)+ovr(roll(m,false))+'</tr>';
+        +(drooNoRat(m)?'<td style="'+drooTint("g")+'">No ratings</td>':cell("d_rating",m.d_rating,2))+cell("d_open",m.d_open,1)+cell("d_prep",m.d_prep,1)+cell("d_inacc",m.d_inacc,1)+cell("d_rider",m.d_rider,1)+busy(bz==null?null:bz)+ovr(roll(m,false))+'</tr>';
     });
     if(!wr)h+='<tr><td colspan="11" class="na" style="text-align:left">No weekly Deliveroo figures for this site yet.</td></tr>';
     h+='<tr class="roo-band"><td colspan="11">Daily · last 7 days to '+sd(last)+'</td></tr>';
@@ -663,7 +665,7 @@ function drooDaily(codes,showCard){
   }
   var body=codes.map(panel).join('');
   if(!showCard)return body;
-  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the AM Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.70 / 4.00 · open 98 / 95 · prep 15 / 18 min · inaccurate 2 / 3% · rider wait 2 / 4% · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
+  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the AM Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0, rating blank means no ratings left: both green. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
 }
 
 function renderClean(){

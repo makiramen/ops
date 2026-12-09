@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-07",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-30 \u2013 2026-12-06",
+    "commencing": "2026-11-30",
+    "ending": "2026-12-06"
+  },
+  "sites": {
+    "M10": {
+      "code": "M10",
+      "name": "Maki 10",
+      "gm": "Ninder Joshi",
+      "gm_confirm": true,
+      "am": "Inka Cheung",
+      "cluster": "North England & Midlands",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 36440.88,
+          "target": 41000.0,
+          "var_pct": -11.12,
+          "prev": 39303.66,
+          "wow_abs": -2862.78,
+          "wow_pct": -7.28
+        },
+        "covers": {
+          "actual": 1271,
+          "prev": 1313,
+          "wow_abs": -42,
+          "wow_pct": -3.2
+        },
+        "sph": {
+          "actual": 23.07,
+          "prev": 23.38,
+          "wow_abs": -0.31,
+          "wow_pct": -1.33,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 23.08,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 18.85,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 567.01
+        },
+        "waste": {
+          "actual": 2.24
+        },
+        "delivery_total": {
+          "sales": 7122.36,
+          "days": 7,
+          "target": 4920.0,
+          "target_days": 7,
+          "var_pct": 44.76,
+          "orders": 211,
+          "order_days": 7,
+          "prev": 8608.48,
+          "wow_abs": -1486.12,
+          "wow_pct": -17.26,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -0.1,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -2.9,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-30"
+      },
+      "efficiency_score": {
+        "score": 86,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 89.48,
+            "basis": "70% (100-11.12) + 30% (\u00a3gap -4559 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 81.01,
+            "basis": "\u00a323.07 vs \u00a322 tgt \u2014 level 100, WoW -1.33% \u2192 mom 37"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "18.85% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 68.8,
+            "basis": "23.08% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 96.94,
+            "basis": "4.68\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-2.90% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -11.1% vs target"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.6786,
+        "new_reviews": 28,
+        "star_breakdown": {
+          "5": 23,
+          "4": 3,
+          "3": 1,
+          "2": 0,
+          "1": 1
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Carl Burlinson",
+            "text": "Some dishes not available had run out, no noodles, not brilliant.",
+            "date": "2026-12-06",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Cass",
+            "text": "0/5 \u2013 Would never come back (even if it was free)\n\nAs someone who absolutely LOVES ramen and has tried so many different ramen spots, I can confidently say this was the most tasteless ramen I\u2019ve ever had. I was genuinely so disappointed.\n\nI ordered the Hell Ramen, and while it visually looked like a bowl of ramen broth, the actual consistency and mouthfeel were incredibly unpleasant. It was so thick, with an excessive amount of oil sitting on the surface, that it felt more like a heavy, oily sauce than an actual broth. The flavour was practically nonexistent beyond the spice and oil.\n\nI genuinely tried everything I could to salvage this bowl. I first added my water just to dilute the broth and make it more soup-like, then I asked for salt because it was lacking in seasoning. Even after that, it still tasted like a watered-down spicy paste rather than a properly developed, flavourful ramen broth that\u2019s supposed to be boiled for a couple of hours. I have absolutely no issue with rich ramen broths, but there's a difference between a broth that's rich and flavourful versus one that's simply thick and oily. This felt like the latter. There was no depth, no real savouriness, and no balance to the flavour. The amount of oil couldn't compensate for the lack of an actual flavourful soup base.\n\nAlso my partner ordered the Black Garlic Ramen, which was a little better, but still nowhere near what we\u2019d expect from a good bowl of ramen. I eventually even asked the staff for some of the black garlic oil from his bowl to add to mine, hoping it would give it some semblance of flavour. Between adding water, seasoning it with salt, and trying to incorporate the black garlic oil, I genuinely tried everything I could to make my bowl enjoyable. Unfortunately, nothing worked.\n\nWhat made the experience even more disappointing was how the feedback was handled. When I raised the issue with the waiter, she got the person in charge to come over and ask what was wrong. His response was essentially that \u201cthat\u2019s just how it is\u201d and that all the soups use the same base, with chili oil added to the Hell Ramen and garlic oil added to the Black Garlic Ramen. There was no real acknowledgment of our disappointment, let alone any attempt to offer a solution.\n\nIf you know good ramen, you know that the flavour of a ramen broth should not rely solely on whatever flavoured oil or toppings are added on top. That\u2019s like serving someone a bowl of bland broth and expecting the chopped green onions to carry the entire dish. The broth itself is the foundation of ramen, and unfortunately, that foundation was completely missing here, I genuinely have no idea what they thought they were serving.\n\nFor the price we paid this was an incredibly disappointing experience, it felt like voluntary daylight robbery. Definitely not worth the money, and unfortunately, a ramen spot I would never return to or recommend.",
+            "date": "2026-12-05",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-30..2026-12-06 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-08."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-30.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 3,
+        "tasks": [
+          {
+            "task": "Wifi Consistency",
+            "priority": "\u2014",
+            "logged_week": "Pending",
+            "owner": "Chris",
+            "status": "open"
+          },
+          {
+            "task": "Front Door (Left) Stopper smashed",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Front door Stopper need to be fixed",
+            "priority": "\u2014",
+            "logged_week": "14/09/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "3 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-06",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 5958.0,
+        "orders": 211,
+        "aov": 28.24,
+        "new_customers": 53,
+        "rating": 4.71,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 13.6,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.9,
+        "rider_wait_5min_pct": 0.9,
+        "conversion_pct": 6.7,
+        "wow": {
+          "gmv_pct": -11.1,
+          "orders_abs": -30,
+          "prev_gmv": 6699.0,
+          "prev_orders": 241
+        },
+        "gmv_vs_4wk_pct": -3.2,
+        "gmv_vs_ly_pct": -11.0,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "A weaker week: sales missed target and covers dropped as shoppers rested after Black Friday, though trade bounced back strongly on Monday (England KPI meeting 08/12).",
+          "Wage to revenue rose about one point above target and stays the focus this week; food cost was 18.85%.",
+          "Google rating was 4.68 with two negative reviews: one on yakisoba after the noodles ran out on Saturday (no Sunday deliveries), and one on the Hell Ramen, already reviewed with Rob.",
+          "Deliveroo was green with a 4.71 rating and 13.6 minute prep time.",
+          "A second AGM joined this week.",
+          "The urinal pipe is still waiting on Tyrone; if he does not come, Ross will be asked to hire another contractor.",
+          "BOH: yakisoba ran out after Saturday used almost a full box instead of half, so Sophie asked for a proper buffer; a T valve is leaking on the ramen section; the team is covering a two week absence with extra days (England BOH meeting 08/12).",
+          "Regional points 08/12: Inka will release a memo on the new service steps and upselling tips, with in person training and role play from January and formal yes or no service assessments from late March (two consecutive fails lead to a PIP); FOH and BOH performance reviews are due now; the new A3 laminated menu launches in Manchester first and reaches other sites in the first week of January; grilled salmon and squid come off the seafood options in two to three weeks, leaving prawn ramen; Christmas Eve closes at 17:00 with the option to stay open to 19:00 if busy; staff must scan the loyalty app QR on every order (England KPI meeting 08/12).",
+          "The upselling leaderboard put the group at \u00a322.66 spend per head, lower than the week before, with Shoreditch top at \u00a324.30 and no site yet at \u00a325 for a full week.",
+          "Group points from the Admin Meeting 07/12: customer service training launches across all regions on 11/01 from one standard document; GMs and AGMs may wear smart attire instead of kimonos; dynamite sauce production moves to the factory; South region sites move problem JFC items to Bidfood; spend per head for the month was \u00a322.19 against the \u00a323.50 target."
+        ],
+        "actions": [
+          "Get the urinal pipe fixed, hiring another contractor through Ross if Tyrone does not attend - Owner: Maki 10 GM (11/12/2026)",
+          "Bring wage to revenue back to target - Owner: Maki 10 GM (15/12/2026)",
+          "Keep a buffer of yakisoba noodles to cover Sundays - Owner: Robert Cameron (13/12/2026)",
+          "Log the ramen section T valve leak and tighten the connection on Thursday - Owner: Robert Cameron (10/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1A9lCm-UQCtjDBPegANDuyd2QWkXsq__7x2M-KJacNTI",
+        "source": "Maki England KPI meeting Gemini notes of 08/12/2026 14:56 GMT (email 16:22 UTC and Drive doc with transcript, reviewing w/c 30/11), mapped by speaker label (Maki Ramen Leeds), plus Sophie's 'england-boh-weekly-report-2026-12-08.pdf' (England BOH meeting 08/12/2026), M10 section. 'M10 HC/GM Report - 23.11.26 - 29.11.26' covers the week before and was rejected. No KPI Report doc for w/c 30/11 was found in the KPI Report folder. Personal HR points left off the public page."
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "IKI2": {
+      "code": "IKI2",
+      "name": "Ikigai 2",
+      "gm": "IKI2 GM",
+      "gm_confirm": true,
+      "am": "Ka Ho",
+      "cluster": "Scotland & Newcastle",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 26245.61,
+          "target": 24500.0,
+          "var_pct": 7.12,
+          "prev": 28333.87,
+          "wow_abs": -2088.26,
+          "wow_pct": -7.37
+        },
+        "covers": {
+          "actual": 991,
+          "prev": 1039,
+          "wow_abs": -48,
+          "wow_pct": -4.62
+        },
+        "sph": {
+          "actual": 21.84,
+          "prev": 22.29,
+          "wow_abs": -0.45,
+          "wow_pct": -2.02,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 18.96,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 19.7,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 341.88
+        },
+        "waste": {
+          "actual": 4.66
+        },
+        "delivery_total": {
+          "sales": 4602.46,
+          "days": 7,
+          "target": 1960.0,
+          "target_days": 7,
+          "var_pct": 134.82,
+          "orders": null,
+          "order_days": 0,
+          "prev": 5175.55,
+          "wow_abs": -573.09,
+          "wow_pct": -11.07,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 4.3,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -0.6,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 97,
+        "rag": "green",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+7.12) + 30% (\u00a3gap +1746 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 78.94,
+            "basis": "\u00a321.84 vs \u00a321 tgt \u2014 level 100, WoW -2.02% \u2192 mom 30"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "19.70% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "18.96% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "5.00\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-0.60% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 5,
+        "new_reviews": 4,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 4
+        },
+        "negatives": 0,
+        "negative_reviews": [],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 3,
+        "tasks": [
+          {
+            "task": "canopy above stairs leaking and needs serviced",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "Kris",
+            "status": "open"
+          },
+          {
+            "task": "Paint needing touched up in all Scotland/Newcastle sites",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "Kris/Rafal",
+            "status": "open"
+          },
+          {
+            "task": "Change toilet fan in mens to a 24/7 fan, current one shuts itself off and there is a strong urine smell downstairs",
+            "priority": "\u2014",
+            "logged_week": "19/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "3 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 3158.99,
+        "orders": 129,
+        "aov": 24.49,
+        "new_customers": 55,
+        "rating": 4.8,
+        "open_hours_pct": 94.9,
+        "avg_prep_min": 12.9,
+        "rejection_pct": 0,
+        "inaccuracy_pct": null,
+        "rider_wait_5min_pct": 0.8,
+        "conversion_pct": 12,
+        "wow": {
+          "gmv_pct": -12.7,
+          "orders_abs": null,
+          "prev_gmv": null,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": 2.8,
+        "gmv_vs_ly_pct": 79.6,
+        "source": "Deliveroo_Master_Consolidation.xlsx \u2014 Weekly Summary."
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales were \u00a326.2K against a \u00a324.5K target (7.12% over, \u00a31,746 above) despite lower delivery sales during the Christmas market, on 993 covers (1,041 the week before) (EDI/NEW KPI meeting 01/12 and Scotland BOH KPI meeting 01/12).",
+          "Weekdays were slow, especially Tuesdays and Wednesdays, while weekends were strong, so rotas are shifting towards weekend staffing.",
+          "Food cost was 19.70% (21.78% the week before) and labour 18.96%, the lowest of the nine Scotland and Newcastle sites; drinks variance was 0.9 and the site received five 5 star reviews.",
+          "The upholstery quote is \u00a3450 per metre, about \u00a36,700 in total, a large budget hit because everything has to be built from scratch, so the price must be confirmed with Teddy.",
+          "All compliance certificates are uploaded except the recovery unit service, and the fire assessment is complete; the grease trap delivery was delayed by flight issues and clashed with the floor work.",
+          "A new kitchen hire did not work out, so the role will be re advertised through Hannah, with M3 able to cover the hot kitchen section if needed.",
+          "The chashu is inconsistent, with some cuts so thin that several pieces go in one bowl, and the site shares Aberdeen's concern that splitting orders between BidFood and Lynas makes the trial hard to judge.",
+          "Supplier: one Lynas item was missing on 24/11 with no detail on the form, and a credit or redelivery is pending.",
+          "Group BOH points 01/12: small pieces of plastic were found in chicken and tonkotsu broth in England, so every broth batch must be inspected; the new chashu is too thin at several sites, so photos and batch numbers go in the group chat; diluted tonkotsu (MR017) is still charged at about \u00a3126 instead of about \u00a370, so a credit is being chased for every site since 16/11; octopus and surf clam come off the menu from next year (Scotland BOH KPI meeting 01/12).",
+          "The BOH hygiene check of 25/11 (Man Fai Fung) scored 100%, 49 of 49, with no deviations.",
+          "Group points from AM Updates 02/12: the spend per head target is \u00a323.50 through April, aiming for an aggregated \u00a32.50 per head increase; a spend per head column and live covers with week on week change are being added to the control centres; food and drink costs will be allocated separately (consumables into food) under a combined 23% target; the new drinks menus launch with the food menus; holidays are use them or lose them with no carryover; and the word cut is banned in favour of growing spend."
+        ],
+        "actions": [
+          "Speak with Teddy to confirm the upholstery pricing - Owner: Ikigai 2 GM (08/12/2026)",
+          "Contact Yordan to follow up on the upholstery - Owner: Ka Ho (04/12/2026)",
+          "Chase the missing recovery unit service certificate - Owner: Oisin Darragh (08/12/2026)",
+          "Ask Hannah to post a new kitchen job advert - Owner: Ikigai 2 GM (08/12/2026)",
+          "Enter the gas and electricity dual fuel figures in the tracker - Owner: Ikigai 2 GM (01/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1I8o0s50-QA0_NCekLYs5R1rn7JXOr-WM",
+        "source": "EDI/NEW Weekly KPI Meeting Gemini notes of 01/12/2026 09:57 GMT (PDF attached to Oisin's 'Scotland/Newcastle KPI Meeting Notes 01/12' email; reviewing w/c 23/11), mapped by presenter (Ikigai Ramen), plus the Scotland BOH KPI Meeting PDF of 01/12/2026 (minutes by Penny, KPI week of 23/11/2026), Ikigai 2 section. No Ikigai GM/HC doc for w/c 23/11 was found. No KPI Report doc for w/c 23/11 was found in the KPI Report folder. Personal HR points left off the public page. Top up: 'BOH Hygiene Check Ikigai.pdf' (completed 25/11/2026), plus AM Updates Gemini notes of 02/12/2026 14:57 GMT (AM review of w/c 23/11), group points."
+      }
+    }
+  }
+}

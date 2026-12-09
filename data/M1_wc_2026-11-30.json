@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-07",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-30 \u2013 2026-12-06",
+    "commencing": "2026-11-30",
+    "ending": "2026-12-06"
+  },
+  "sites": {
+    "M1": {
+      "code": "M1",
+      "name": "Maki 1",
+      "gm": "Derrick Cheung",
+      "gm_confirm": true,
+      "am": "Ka Ho",
+      "cluster": "Scotland & Newcastle",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 22645.55,
+          "target": 21000.0,
+          "var_pct": 7.84,
+          "prev": 23571.43,
+          "wow_abs": -925.88,
+          "wow_pct": -3.93
+        },
+        "covers": {
+          "actual": 737,
+          "prev": 720,
+          "wow_abs": 17,
+          "wow_pct": 2.36
+        },
+        "sph": {
+          "actual": 19.56,
+          "prev": 20.46,
+          "wow_abs": -0.9,
+          "wow_pct": -4.4,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 20.77,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 21.01,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 323.72
+        },
+        "waste": {
+          "actual": 13.76
+        },
+        "delivery_total": {
+          "sales": 8232.93,
+          "days": 7,
+          "target": 6300.0,
+          "target_days": 7,
+          "var_pct": 30.68,
+          "orders": 223,
+          "order_days": 7,
+          "prev": 8841.49,
+          "wow_abs": -608.56,
+          "wow_pct": -6.88,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 4.8,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 0.0,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-30"
+      },
+      "efficiency_score": {
+        "score": 82,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+7.84) + 30% (\u00a3gap +1646 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 43.33,
+            "basis": "\u00a319.56 vs \u00a322 tgt \u2014 level 59, WoW -4.40% \u2192 mom 6"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "21.01% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "20.77% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 0.0,
+            "basis": "3.50\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "0.00% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 3.5,
+        "new_reviews": 4,
+        "star_breakdown": {
+          "5": 1,
+          "4": 0,
+          "3": 3,
+          "2": 0,
+          "1": 0
+        },
+        "negatives": 3,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Jyothsna N",
+            "text": "Decent food. Vegan ramen is nice.",
+            "date": "2026-12-05",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Shima Shapoori",
+            "text": "The portions are very big and I was happy with the Tonkotsu with pork, however it was a bit salty. The chicken dish was very bad, chicken was not marinated at all and tasted like raw chicken unfortunately. They had tried to make the taste better by adding ginger but it didn\u2019t help\ud83d\ude16",
+            "date": "2026-12-03",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-30..2026-12-06 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-08."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-30.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Paint needing touched up in all Scotland/Newcastle sites",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "Kris/Rafal",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-06",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 6629.0,
+        "orders": 223,
+        "aov": 29.73,
+        "new_customers": 49,
+        "rating": 4.31,
+        "open_hours_pct": 99.6,
+        "avg_prep_min": 14.4,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.8,
+        "rider_wait_5min_pct": null,
+        "conversion_pct": 9,
+        "wow": {
+          "gmv_pct": 20.4,
+          "orders_abs": -5,
+          "prev_gmv": 5504.0,
+          "prev_orders": 228
+        },
+        "gmv_vs_4wk_pct": 9.3,
+        "gmv_vs_ly_pct": -20.7,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales and delivery stayed below target, though the buy one get one free chicken ramen offer lifted order volume (EDI/NEW KPI meeting 08/12).",
+          "Spend per head was \u00a319.56, wages 20.8% against a 21% target with further hour cuts planned, food cost 21.01%, food variance zero and drink variance 4.8%.",
+          "Google reviews were hit by several 3 star ratings and Oisin named the site the lowest rated store in the company, so a target of at least 30 new reviews backed by an incentive was agreed.",
+          "Loyalty app downloads stayed low as customers kept declining to sign up.",
+          "Holiday and leaver cover for December has been confirmed across FOH and BOH.",
+          "Promotions: the chicken ramen buy one get one free, Christmas menus, app offers and the 12 days of ramen, though customers found the \u00a3144 minimum spend for the 50% maximum discount too high.",
+          "Group points 08/12: all site logs and reports must be signed and locked by 15:00 daily, sites must keep pushing spend per head ahead of the 2027 external audits, and exit interviews must now include a rehire recommendation question (EDI/NEW KPI meeting 08/12).",
+          "Group points from the Admin Meeting 07/12: customer service training launches across all regions on 11/01 from one standard document; GMs and AGMs may wear smart attire instead of kimonos; dynamite sauce production moves to the factory; South region sites move problem JFC items to Bidfood; spend per head for the month was \u00a322.19 against the \u00a323.50 target."
+        ],
+        "actions": [
+          "Launch a review incentive and get at least 30 new Google reviews this week - Owner: Maki 1 GM (15/12/2026)",
+          "Cut further hours to keep wages below 21% - Owner: Maki 1 GM (15/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "",
+        "source": "EDI/NEW Weekly KPI Meeting Gemini notes of 08/12/2026 09:55 GMT (PDF attached to Oisin's 'KPI Meeting Notes Scotland/Newcastle 08/12' email; reviewing w/c 30/11), 'The First Maki & Ramen' section (mapped to M1, as Derek's leave matches M1 HC Derrick Cheung). No M1 GM/HC doc for w/c 30/11 was found (the latest, 'GM & HC report 23.11.26-29.11.26.pdf', covers the week before and was rejected). No Scotland BOH KPI Meeting PDF for 08/12 had been filed yet. No KPI Report doc for w/c 30/11 was found in the KPI Report folder. Personal HR points left off the public page."
+      }
+    }
+  }
+}

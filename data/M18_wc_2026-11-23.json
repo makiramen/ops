@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "M18": {
+      "code": "M18",
+      "name": "Maki 18",
+      "gm": "Imre Balogh",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 45858.04,
+          "target": 42000.0,
+          "var_pct": 9.19,
+          "prev": 44386.23,
+          "wow_abs": 1471.81,
+          "wow_pct": 3.32
+        },
+        "covers": {
+          "actual": 1877,
+          "prev": 1852,
+          "wow_abs": 25,
+          "wow_pct": 1.35
+        },
+        "sph": {
+          "actual": 23.61,
+          "prev": 23.08,
+          "wow_abs": 0.53,
+          "wow_pct": 2.3,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.91,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 22.52,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 702.27
+        },
+        "waste": {
+          "actual": 523.49
+        },
+        "delivery_total": {
+          "sales": 1539.33,
+          "days": 7,
+          "target": 6300.0,
+          "target_days": 7,
+          "var_pct": -75.57,
+          "orders": 49,
+          "order_days": 7,
+          "prev": 1636.48,
+          "wow_abs": -97.15,
+          "wow_pct": -5.94,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -4.5,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -0.7,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 90,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+9.19) + 30% (\u00a3gap +3858 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 91.9,
+            "basis": "\u00a323.61 vs \u00a322 tgt \u2014 level 100, WoW +2.30% \u2192 mom 73"
+          },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "22.52% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 71.35,
+            "basis": "22.91% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.77\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-0.70% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.7692,
+        "new_reviews": 26,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "4": 2,
+          "5": 22
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Sherri' Bonke",
+            "text": "Ritish was really helpful and lovely. Great service",
+            "date": "2026-11-26",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Mana Koromi",
+            "text": "The katsu curry is very good but the ramen is average not that good tbh\nAtmosphere is nice but I would not recommend if you want a delicious halal ramen \ud83d\ude05",
+            "date": "2026-11-25",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Toilet seat",
+            "priority": "\u2014",
+            "logged_week": "15/10/2026",
+            "owner": "Ross",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 1328.0,
+        "orders": 49,
+        "aov": 27.1,
+        "new_customers": null,
+        "rating": 5.0,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 15.0,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.0,
+        "rider_wait_5min_pct": 10.2,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": -13.6,
+          "orders_abs": null,
+          "prev_gmv": 1536.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": -24.6,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": false,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales were \u00a345,858, 9.19% above the \u00a342K target, with spend per head at \u00a322.91 (\u00a323.61 per the Admin Meeting 30/11) (Soho GM/HC meeting 01/12).",
+          "Food cost was 22.04% with food variance at minus 0.7%, and the London meeting put efficiency at 90.",
+          "Reviews: 22 five star, two 4 star and two 3 star, no 1 or 2 star reviews, and a Google rating of 4.77.",
+          "Delivery sales dropped by \u00a31,539, average delivery prep time was 15 minutes, and inaccurate orders and wait times still need tighter checks.",
+          "Weekly sales have grown from \u00a336K to \u00a337K to \u00a345K to \u00a346K, and the site is organising to open upstairs.",
+          "Maki 18 will pilot the new one page menu with Maki 8 and Maki 9 to simplify choices and lift spend per head, while the Admin Meeting of 30/11 said M18 lagged other sites on upselling standards.",
+          "Ross and Ziang Lin cleared and upgraded the grease traps and manholes overnight, the boxes and downstairs were organised and cleaned, and Hannah will arrange recruitment trials for upstairs.",
+          "Hygiene checks were 100% for the bar, bathrooms and BOH, and waste was recorded.",
+          "FOH and BOH cross training is developing well, with several team members taking on more responsibility.",
+          "The B2B app pushed a 30% off offer to 3,625 local users and hotel and parking contacts in the W1 area during service hours, running to Sunday.",
+          "Promotions: Christmas set menu, Christmas menu and Christmas matcha.",
+          "Regional points 01/12: managers carry full responsibility for alcohol and safety at staff parties in company venues; FOH must offer water, edamame and miso soup to every table; FOH wear black shoes, trousers and t shirt with a white kimono from next Tuesday, AGMs wear black kimonos and GMs smart casual, with the management dress code decided by the end of the week; from next week each site presents its own KPIs and Tam hosts the meeting (London KPI meeting 01/12).",
+          "AM Updates 02/12: Soho beat target by \u00a33.8K with labour at 22.91%, food cost 22.52%, spend per head \u00a323.61 and weekly reviews averaging 4.77.",
+          "The pass layout lets cold draughts cool the ramen, so heat lamps will be installed.",
+          "The Soho construction work caused waste pipe odours and noise downstairs, and the VIP room is cluttered with equipment.",
+          "Nichakorn Sornhirun has started daily lunch screenshot reports against last week to help managers control labour and push spend per head, and works at Soho on Friday and Saturday.",
+          "A sample of the new unbranded ramen bowls was sent to Soho for testing (Feedback from Operations 02/12).",
+          "Group points from AM Updates 02/12: the spend per head target is \u00a323.50 through April, aiming for an aggregated \u00a32.50 per head increase; a spend per head column and live covers with week on week change are being added to the control centres; food and drink costs will be allocated separately (consumables into food) under a combined 23% target; the new drinks menus launch with the food menus; holidays are use them or lose them with no carryover; and the word cut is banned in favour of growing spend."
+        ],
+        "actions": [
+          "Ask every table for a review and keep to sections - Owner: Imre Balogh (08/12/2026)",
+          "Upsell more sushi and edamame and offer water, edamame and miso soup to every table - Owner: Imre Balogh (08/12/2026)",
+          "Tighten delivery order checks to cut inaccurate orders and wait times - Owner: Imre Balogh (08/12/2026)",
+          "Arrange recruitment trials for the upstairs team - Owner: Hannah Awang (08/12/2026)",
+          "Send the Shoreditch and Soho teams a video memo on using the push notification app - Owner: Kei Cannon (08/12/2026)",
+          "Install heat lamps at the Soho pass to keep ramen hot - Owner: Ziang Lin (09/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1zCOcg9ayBtnGbgduUIx9Vf6dNsK4f13IfqyMbMac8vg",
+        "source": "'GM / HC 01.12.26' (M18 Maki Soho GM/HC doc, Weekly KPI 01.12.2026, GM Imre Balogh), plus Weekly MR London Region KPI Meeting Gemini notes of 01/12/2026 14:57 GMT (email 16:50 UTC and Drive doc, reviewing w/c 23/11), Soho section, and site named lines from the Admin Meeting Gemini notes of 30/11/2026 08:41 GMT (reviewing w/c 23/11). Rejected 'GM / HC 24.11.26' (previous week). No KPI Report doc for w/c 23/11 was found in the KPI Report folder. Personal HR points left off the public page. Top up: AM Updates Gemini notes of 02/12/2026 14:57 GMT (AM review of w/c 23/11), Soho lines, and the Feedback from Operations Gemini notes of 02/12/2026 11:00 GMT."
+      }
+    }
+  }
+}

@@ -14,6 +14,8 @@ step(){ echo "== $*"; "$@" || { echo "!! FAILED: $*"; FAILS=$((FAILS+1)); }; }
 step python3 pipeline/pull_deliveroo_daily.py --estate "$ROOT/data/deliveroo_daily.json"
 # Employee of the Month nominations from Guudjob (secrets GUUDJOB_EMAIL / GUUDJOB_PASSWORD), one estate file, merged per site by pull_eotm.py (04/11/2026)
 [ -n "${GUUDJOB_PASSWORD:-}" ] && step python3 pipeline/pull_guudjob_eotm.py --out data/guudjob_eotm.json --shot "$ROOT/guudjob_login.png"
+# Stock-take variance kept current on the AM CC weekly files (Kobas nightly + Stocktake Variance sheet), before pull_amcc.py mirrors them, 30/11/2026
+step python3 pipeline/sync_variance.py --root "$ROOT"
 for CODE in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open('sites.json'))['sites'].items() if v.get('live')))"); do
   D="data/$CODE"; mkdir -p "$D"
   step python3 pipeline/seed_site.py     --site "$CODE" --data "$D"
@@ -49,6 +51,8 @@ for CODE in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open
     cp "$OUT/build_log.json" "$ROOT/site/$CODE/build_log.json"
   else echo "!! BUILD FAILED for $CODE, last good page left live"; FAILS=$((FAILS+1)); fi
 done
+# Group promotions feed for the AM CC Promotions tab (marketing calendar Events tab, month grid as fallback), 30/11/2026
+step python3 pipeline/build_promos_group.py
 # Site directory: site/index.html links every live site with its last build and late feeds
 step python3 pipeline/build_index.py --root "$ROOT"
 echo "== done, failures: $FAILS"

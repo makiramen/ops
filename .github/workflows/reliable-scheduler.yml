@@ -104,6 +104,9 @@ jobs:
               return bool(m) and m.group(1) == uk_today().isoformat() and m.group(2) >= D()
           def kobas_done():
               j = jfile('data/kobas/run_state.json'); return bool(j) and j.get('last_run_uk_day') == uk_today().isoformat()
+          def sph_done():
+              # 08/12/2026 Michael: AM CC SPH and Individuals feed current = yesterday's upsell day is in data/sph/sph.json
+              j = jfile('data/sph/sph.json'); return bool(j) and str((j.get('ups') or {}).get('last', '')) >= D()
           def keyline_done():
               try: return call(f'/contents/keyline/pull-{uk_today().isoformat()}.txt?ref=main', raw=True) is not None
               except Exception: return False
@@ -124,6 +127,8 @@ jobs:
               dict(wf='site-cc-nightly.yml', slots=['05:30', '09:50', '12:45'], done=None, always=['05:30', '09:50', '12:45']),
               # 24/11/2026 Michael: Site CC Live tab, every 30 minutes 11:00 to 23:00 UK (writes to branch live-data only, no Pages deploy)
               dict(wf='live-tracker.yml', slots=LIVE_SLOTS, done=None, always=LIVE_SLOTS),
+              # 08/12/2026 Michael: SPH and Individuals (AM CC) plus the Site CC week figures in line with the Live tab: straight after the 06:30 final live pull
+              dict(wf='sph-tab.yml', slots=['06:45', '07:30', '09:00', '11:15'], done=sph_done, always=[]),
           ]
 
           def at(hhmm):

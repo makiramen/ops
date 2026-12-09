@@ -1,0 +1,269 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-11-30",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-11-23 \u2013 2026-11-29",
+    "commencing": "2026-11-23",
+    "ending": "2026-11-29"
+  },
+  "sites": {
+    "M11": {
+      "code": "M11",
+      "name": "Maki 11",
+      "gm": "Caroline / JJ",
+      "gm_confirm": true,
+      "am": "Inka Cheung",
+      "cluster": "North England & Midlands",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 23442.78,
+          "target": 27000.0,
+          "var_pct": -13.17,
+          "prev": 23867.43,
+          "wow_abs": -424.65,
+          "wow_pct": -1.78
+        },
+        "covers": {
+          "actual": 821,
+          "prev": 895,
+          "wow_abs": -74,
+          "wow_pct": -8.27
+        },
+        "sph": {
+          "actual": 22.67,
+          "prev": 22.29,
+          "wow_abs": 0.38,
+          "wow_pct": 1.7,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 24.84,
+          "target": null
+        },
+        "food_pct": {
+          "actual": 26.07,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 406.67
+        },
+        "waste": {
+          "actual": 927.77
+        },
+        "delivery_total": {
+          "sales": 4828.0,
+          "days": 7,
+          "target": 2700.0,
+          "target_days": 7,
+          "var_pct": 78.81,
+          "orders": 116,
+          "order_days": 7,
+          "prev": 3917.25,
+          "wow_abs": 910.75,
+          "wow_pct": 23.25,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 0.0,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -4.8,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-11-23"
+      },
+      "efficiency_score": {
+        "score": 78,
+        "rag": "red",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 88.65,
+            "basis": "70% (100-13.17) + 30% (\u00a3gap -3557 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 90.1,
+            "basis": "\u00a322.67 vs \u00a322 tgt \u2014 level 100, WoW +1.70% \u2192 mom 67"
+          },
+          "food": {
+            "weight": 30,
+            "value": 91.44,
+            "basis": "26.07% vs 25% baseline, -8/pp over"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 42.4,
+            "basis": "24.84% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.95\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-4.80% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -13.2% vs target",
+          "food 26.1%"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.95,
+        "new_reviews": 20,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 1,
+          "5": 19
+        },
+        "negatives": 0,
+        "negative_reviews": [],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-11-23..2026-11-29 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-11-30."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-11-23.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 4,
+        "tasks": [
+          {
+            "task": "Wifi are slow in some areas",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "Chris/Amy",
+            "status": "open"
+          },
+          {
+            "task": "Griddle where we cook gyoza steak and pork is broken",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Service lift (broken since last 3 months, stuck in the middle, manually pulled down, still does not work)",
+            "priority": "\u2014",
+            "logged_week": "17/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Fryer broken",
+            "priority": "\u2014",
+            "logged_week": "18/10/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "4 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-11-29",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 3538.11,
+        "orders": 116,
+        "aov": 30.5,
+        "new_customers": 44,
+        "rating": 4.22,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 13.1,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.7,
+        "rider_wait_5min_pct": 3.4,
+        "conversion_pct": 4.5,
+        "wow": {
+          "gmv_pct": 8.4,
+          "orders_abs": 10,
+          "prev_gmv": 3264.0,
+          "prev_orders": 101
+        },
+        "gmv_vs_4wk_pct": 3.9,
+        "gmv_vs_ly_pct": 11.1,
+        "source": "sales + orders: Deliveroo Tax Invoice PDF (Total Order Value), issued 30/11/2026 + ops from Weekly Summary sheet",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Covers were lower despite pre booked tables, but upselling lifted spend per head, and wages are being cut towards 22% to 23% within two weeks (England KPI meeting 01/12).",
+          "Food variance is distorted by stock transferred from Birmingham, and food cost will be reviewed with Jason.",
+          "Still water sold out after LWC delivered the wrong product; LWC will collect it and credit the site, and mocktails were pushed in the meantime.",
+          "Reviews and delivery sales improved with the promotion, but weekend delivery orders bunch up and sushi prep falls behind on Sundays when one less experienced sushi chef works alone.",
+          "Compliance was 84%.",
+          "A repair visit fixed other items but not the sink, and Francesca is handling it.",
+          "A new kitchen supervisor starts on Wednesday and another FOH team member starts next week.",
+          "Showcase Cinema is not interested in the bundle for now, so it will be approached again in January.",
+          "Amy ran FOH service standards training and a cocktail masterclass for the team and met Highcross marketing (Amy's weekly report).",
+          "Regional points 01/12: Christmas rotas need Amy or Inka's approval before staff are approved, holidays must be spread across January to March, GMs own kitchen recruitment through the talent funnel and must review it daily, the spend per head target is \u00a325 rising to \u00a330 by 2027 with water, edamame, kimchi and the maki plus ramen combination as the core upsells, the dashboard target is 7 sushi for every 10 ramen, all sites close at 23:00 on 01/01, sites may close early on 24/12 and 31/12 if trade dies, and staff working after 17:00 on 24/12 get double pay (England KPI meeting 01/12).",
+          "Spend per head was \u00a322.67, up 38p from \u00a322.29 the week before (AM Control Centre KPI data for w/c 23/11; the 38.38 in the meeting notes looks like a mistranscription of the 38p rise).",
+          "AM Updates 02/12: Leicester took \u00a323,443 plus a \u00a3640 corporate booking, but labour rose to 24.17% and food cost to 26.07% after a Saturday morning fire alarm delay forced the team onto pen and paper.",
+          "Group points from AM Updates 02/12: the spend per head target is \u00a323.50 through April, aiming for an aggregated \u00a32.50 per head increase; a spend per head column and live covers with week on week change are being added to the control centres; food and drink costs will be allocated separately (consumables into food) under a combined 23% target; the new drinks menus launch with the food menus; holidays are use them or lose them with no carryover; and the word cut is banned in favour of growing spend."
+        ],
+        "actions": [
+          "Meet Jason to review the food cost - Owner: Maki 11 GM (02/12/2026)",
+          "Chase Jason for the BOH employee of the month nomination - Owner: Maki 11 GM (02/12/2026)",
+          "Give Yash more prep and pre rolled sushi on Sundays when he works alone - Owner: Maki 11 GM (06/12/2026)",
+          "Approach the cinema again about the bundle - Owner: Amy Tang (31/01/2027)",
+          "Submit the Christmas rota to Amy or Inka for approval - Owner: Maki 11 GM (02/12/2026)",
+          "Schedule the quarterly team meeting and invite Amy and Inka - Owner: Maki 11 GM (02/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1L9wvmglwwENtpKciFg0Rlg8VxtlbUF0dnW3_u3Z-S9M",
+        "source": "Maki England KPI meeting Gemini notes of 01/12/2026 14:58 GMT (email 16:16 UTC and Drive doc with transcript, reviewing w/c 23/11), mapped by speaker label (Maki Leicester), plus Amy's 'Weekly Report 23/11 to 28/11' PDF (site named points only). The spend per head of 38.38 in the Gemini summary was left out as a likely transcription error. No Leicester GM/HC doc for w/c 23/11 was found. No KPI Report doc for w/c 23/11 was found in the KPI Report folder. Personal HR points left off the public page. Top up: Spend per head taken from the AM Control Centre KPI data for w/c 23/11 (Michael, 01/12). Top up: AM Updates Gemini notes of 02/12/2026 14:57 GMT (AM review of w/c 23/11), Leicester lines. Rejected 'GMHC meeting 01/12/26.pdf' (header reads week commencing 30/11/2026)."
+      }
+    }
+  }
+}

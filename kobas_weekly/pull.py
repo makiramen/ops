@@ -253,6 +253,18 @@ def uc_const(t, name):
     if i < 0: return None
     j = t.find(');</script>', i)
     return json.loads(t[i + len(name) + 3:j].strip())
+def uc_lead(t):
+    """Kobas's own Lead Type Summary rows (Food / Wet) as the screen shows them: actual and theory usage, usage variance and
+    Usage Variance % (of actual usage). This is the line the team keys into the Stocktake Variance sheet (01/12/2026)."""
+    key = 'setData("stockLeadCategory", '
+    i = t.find(key)
+    if i < 0: return None
+    try: d, _ = json.JSONDecoder().raw_decode(html.unescape(t[i + len(key):i + len(key) + 20000]))
+    except Exception:
+        try: d, _ = json.JSONDecoder().raw_decode(t[i + len(key):])
+        except Exception: return None
+    keep = ('net_rev', 'actual_usage', 'theory_usage', 'usage_variance', 'usage_variance_perc', 'cost_of_sales', 'cost_of_waste', 'cost_of_comps', 'cost_of_directors')
+    return {str(r.get('name') or '').strip().lower(): {kk: r.get(kk) for kk in keep} for r in (d.get('data') or [])}
 def usage_comparison(job):
     site, vid, a, b = job
     if not (a and b): return {'site': site, 'opening': a, 'closing': b, 'error': 'no opening stock check 5..9 days before the closing one'}
@@ -267,7 +279,7 @@ def usage_comparison(job):
                 cats = {cid: {kk: v['total'].get(kk) for kk in ('net_rev', 'usage_value', 'theory_value', 'variance_value', 'cos_value', 'cow_value', 'coc_value', 'cod_value', 'actual_gp_perc', 'theory_gp_perc')}
                         for cid, v in td.items()}
                 return {'site': site, 'opening': a, 'closing': b, 'heading': hd.group(1).strip() if hd else None,
-                        'total_net_revenue': uc_const(r.text, 'total_net_revenue'), 'categories': cats}
+                        'total_net_revenue': uc_const(r.text, 'total_net_revenue'), 'categories': cats, 'lead': uc_lead(r.text)}
         except Exception as e: last = repr(e)
         time.sleep(5)
     return {'site': site, 'opening': a, 'closing': b, 'error': 'usage comparison returned no table'}

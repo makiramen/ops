@@ -1,12 +1,13 @@
 {
-  "version": "1.2",
-  "updated": "2026-08-25",
+  "version": "1.3",
+  "updated": "2026-12-09",
   "notes": [
     "Rules engine for build_reviews_intel.py. Patterns are case-insensitive regexes run per CLAUSE.",
     "For reviews <=3 stars every clause is an issue clause. For 4-5 stars only clauses carrying a complaint cue count as issues (a 'but' complaint).",
     "Add rules here, never in the builder. Bump version when you do; the build records the version it used.",
     "owner = the default accountable function for the category. The page shows it as a suggested owner, never an automated assignment.",
-    "overrides: patterns that CANCEL a sub-issue match inside the same clause (praise phrased with complaint words: 'not too loud', 'less than 10 minutes', 'amazing attitude'). Applied to 4-5* reviews ONLY; a <=3* review keeps every match so nothing is hidden on a negative."
+    "overrides: patterns that CANCEL a sub-issue match inside the same clause (praise phrased with complaint words: 'not too loud', 'less than 10 minutes', 'amazing attitude'). Applied to 4-5* reviews ONLY; a <=3* review keeps every match so nothing is hidden on a negative.",
+    "1.3 (09/12/2026, Michael: Soho food complaints were not showing under Food quality): taste_general widened to catch 'the ramen is average', 'extremely salty', 'ramen wasn't good', 'awful ramen'."
   ],
   "complaint_cues": "\\b(but|however|although|though|unfortunately|except|only (thing|issue|downside|negative|complaint)|downside|shame|wish|could (be|have|do with)|bit (too|slow|cold|pricey|expensive|small|long)|too (slow|long|cold|salty|sweet|small|expensive|pricey|greasy|oily|loud|hot|dark|bland)|not (great|good|the best|amazing|as good|very|hot|warm|fresh|worth|enough|happy|impressed)|wasn'?t|weren'?t|didn'?t|isn'?t|aren'?t|don'?t|doesn'?t|couldn'?t|hadn'?t|never|no one|nobody|slow|cold|lukewarm|waited|wait(ing)? (for|was|time)|forgot|forgotten|wrong|missing|rude|dirty|disappoint|mediocre|average|overpriced|pricey|expensive|small portion|ran out|sold out|hair|let down|lacking|lack of|meh|ok(ay)?( but|,)|underwhelm|poor|bland|greasy|salty|soggy|dry|chewy|tough|undercooked|overcooked|burnt|stale|off\\b|ignored|unfriendly|attitude|charged|service charge|mistake|error|issue|problem|complain)\\b",
   "categories": {
@@ -78,7 +79,11 @@
         "taste_general": {
           "label": "Taste / quality (general)",
           "patterns": [
-            "\\b(bland|tasteless|flavou?rless|no flavou?r|lack(ed|ing|s)? (of )?flavou?r|too salty|very salty|so salty|over ?salted|too sweet|too greasy|greasy|oily|too oily|disappointing food|food was (disappointing|poor|bad|awful|terrible|horrible|mediocre|average|ok|okay|meh|not great|not good|average at best|underwhelming|nothing special)|mediocre|average food|nothing special|not authentic|inauthentic|poor quality|low quality|quality (has )?(dropped|gone down|declined|slipped)|gone downhill|used to be (better|good|great)|not as good as|standards? (have |has )?(dropped|slipped)|worst (ramen|sushi|food|meal)|inedible|couldn'?t (eat|finish)|didn'?t (eat|finish)|sent it back|sent .{0,20} back)\\b"
+            "\\b(bland|tasteless|flavou?rless|no flavou?r|lack(ed|ing|s)? (of )?flavou?r|too salty|very salty|so salty|over ?salted|too sweet|too greasy|greasy|oily|too oily|disappointing food|food was (disappointing|poor|bad|awful|terrible|horrible|mediocre|average|ok|okay|meh|not great|not good|average at best|underwhelming|nothing special)|mediocre|average food|nothing special|not authentic|inauthentic|poor quality|low quality|quality (has )?(dropped|gone down|declined|slipped)|gone downhill|used to be (better|good|great)|not as good as|standards? (have |has )?(dropped|slipped)|worst (ramen|sushi|food|meal)|inedible|couldn'?t (eat|finish)|didn'?t (eat|finish)|sent it back|sent .{0,20} back)\\b",
+            "\\b(food|ramen|ramens|sushi|noodles|dish|dishes|curry|katsu|gyoza|rolls?|maki|donburi|broth|soup|starters?)( itself| here| quality)? (is|was|were|are|tasted|tastes|taste) (just |very |quite |pretty |really |so |only |a bit |rather |extremely |super |below |bellow )*(average|mediocre|mid|meh|ok|okay|just ok|just okay|fine at best|awful|terrible|horrible|bad|poor|disgusting|nasty|gross|not (that |very |so |really |particularly )?(good|great|nice|tasty)|nothing special|underwhelming|disappointing|bland|salty|a let ?down)\\b",
+            "\\b(?<!not )(extremely|really|unbearably|incredibly|way too|far too|overly|quite|pretty|rather) (salty|greasy|oily|bland)\\b|\\b(overly|way too|far too) sweet\\b",
+            "\\b(food|ramen|ramens|sushi|noodles|dish|dishes|curry|katsu|gyoza|rolls?|maki|donburi|broth|soup|starters?) (wasn'?t|isn'?t|weren'?t|aren'?t|was not|is not|were not) (that |very |so |really |particularly |any )?(good|great|nice|tasty|fresh)\\b",
+            "\\b(average|mediocre|awful|terrible|horrible|disgusting) (food|ramen|ramens|sushi|noodles|dish|dishes|curry|katsu|gyoza|rolls?|maki|donburi|broth|soup|starters?)\\b"
           ],
           "overrides": [
             "\\b(not (bland|greasy|oily|too salty|salty|tasteless|mediocre|average|nothing special)|wasn'?t (bland|greasy|oily|too salty|salty|mediocre|average)|weren'?t (bland|greasy|oily|salty)|never (bland|greasy|disappoint)|far from (bland|average|mediocre)|anything but (bland|average|mediocre)|(nothing|not) (was|is) (greasy|bland|oily)|not (a )?greasy)\\b"
