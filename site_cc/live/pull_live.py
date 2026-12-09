@@ -431,6 +431,7 @@ def build(site, day, now, k, vnames=None):
         x['staff'] = bool(re.search(r'staff', x['tab'] + ' ' + x['tt'], re.I))
         x['closed'] = True if final else ((x['tid'] in closed) if (x['eat'] and A is not None) else (not x['eat']))       # delivery / takeaway has no table to close; a finished day counts every order
         for u, rx in UPS.items(): x[u] = bool(re.search(rx, x['item'], re.I))
+        if x['miso'] and not (x['rev'] or 0) > 0: x['miso'] = False      # 09/12/2026 (Michael): a katsu comes with a miso soup automatically; only a miso soup that is paid for is an upsell
     if nocat: flags.append('No Kobas category for: ' + ', '.join(sorted(nocat)[:8]))
     unmapped = len({x['order'] for x in rows if x['eat'] and not x['tid']}) if A is not None else 0
     if unmapped and not final: flags.append(f'{unmapped} eat in orders could not be tied to a table: counted as open')
