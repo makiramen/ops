@@ -555,6 +555,10 @@ def main():
         json.dump(o, open(os.path.join(out, s + '.json'), 'w'), separators=(',', ':'))
         c = o['closed']; print(f"{s} {o['day']}{' FINAL' if o['final'] else ''} sit in {c['eat_in_sales']} all {c['all_sales']} covers {c['covers']} ({c['covers_source']}) sph {c['sph']} tables {c['tables']} open {o['open_tables']} "
                                f"rung {o['rung']['upsell']} pair {o['rung']['pair']} wage {o.get('wage_est')} flags {o['flags']}")
+    if os.environ.get('LIVE_DEBUG'):
+        try:
+            import probe_miso; probe_miso.run(k, out, now.date())
+        except Exception as e: print('miso probe', repr(e)[:300], file=sys.stderr)
     sys.exit(1 if bad else 0)
 
 
