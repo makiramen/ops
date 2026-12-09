@@ -1799,7 +1799,7 @@ td.sitecell { white-space: nowrap; }
     <p class="lede" id="rr-aq-prevlede"></p>
     <div class="card"><div class="tw">
       <table id="rr-t-aqcmp">
-        <thead><tr><th>Step</th><th></th><th>Reward</th><th class="num">Issued</th><th class="num">Claimed</th><th class="num">Spent</th><th class="num">Issued to claimed</th><th class="num">Claimed to spent</th><th class="num">Issued to spent</th><th style="width:110px">Issued to spent</th></tr></thead>
+        <thead><tr><th>Step</th><th></th><th>Reward</th><th class="num">Issued</th><th class="num">Claimed</th><th class="num">Spent</th><th class="num">Kobas till</th><th class="num">Issued to claimed</th><th class="num">Claimed to spent</th><th class="num">Issued to spent</th><th style="width:110px">Issued to spent</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -8128,6 +8128,35 @@ var RR_ISSUED = { asof: '2026-12-09', rows: [
   [/^Free Ramen - it.s on us/i,    15635,  7163,  6328],
   [/^50% off your entire bill/i,    5110,  1259,  1060]
 ] };
+// Kobas till side (we run Kobas and Trifft together): discounts rung through the till, from the
+// Promotions feed (promotions/data.json, GitHub Action, twice a day). Keyed to the same vouchers.
+var RR_TILL_MAP = [
+  [/^Free Drink\s*:\s*Welcome/i,   [/^Free Drink\s*:\s*Welcome/i]],
+  [/^Free Side\s*:\s*Welcome/i,    [/^Free Side\s*:\s*Welcome/i]],
+  [/^£5 Ramen\s*:\s*Welcome/i,     [/^£5 Ramen\s*:\s*Welcome/i]],
+  [/^£5 Ramen - Welcome to Maki/i, [/^Trifft - Welcome £5 Ramen/i]],
+  [/^Free Ramen - it.s on us/i,    [/^Trifft - Welcome Free Ramen/i, /^Free Ramen_Trif/i]],
+  [/^50% off your entire bill/i,   [/^Trifft - Welcome 50% Off/i, /^50% OFF_Trif/i]]
+];
+var RR_TILL = null, RR_TILL_REQ = false;
+function rrTillLoad() {
+  if (RR_TILL_REQ) return; RR_TILL_REQ = true;
+  fetch('promotions/data.json?v=' + Math.floor(Date.now() / 3600000)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) {
+    var q = {}, names = d.discounts || [];
+    Object.keys(d.dcells || {}).forEach(function (si) { var wk = d.dcells[si]; Object.keys(wk).forEach(function (wi) { wk[wi].forEach(function (r) { q[r[0]] = (q[r[0]] || 0) + (r[1] || 0); }); }); });
+    RR_TILL = { to: d.partial_to || (d.generated_at || '').slice(0, 10), q: q, names: names };
+    try { rrAcq(); } catch (e) { console.warn('rrAcq till', e); }
+  }).catch(function (e) { console.warn('rrTill', e); });
+}
+function rrTill(name) {
+  if (!RR_TILL) return null;
+  for (var i = 0; i < RR_TILL_MAP.length; i++) if (RR_TILL_MAP[i][0].test(name)) {
+    var res = RR_TILL_MAP[i][1], n = 0, hit = false;
+    RR_TILL.names.forEach(function (dn, di) { for (var k = 0; k < res.length; k++) if (res[k].test(dn)) { hit = true; n += RR_TILL.q[di] || 0; break; } });
+    return hit ? n : 0;
+  }
+  return null;
+}
 function rrIssued(name) {
   for (var i = 0; i < RR_ISSUED.rows.length; i++) if (RR_ISSUED.rows[i][0].test(name)) return { iss: RR_ISSUED.rows[i][1], cl: RR_ISSUED.rows[i][2], sp: RR_ISSUED.rows[i][3] };
   return null;
@@ -8140,6 +8169,13 @@ function rrAcq() {
   var nw = WF.nw.map(function (v) { var st = rrFlowStat(v, RR.days); st.t = rrIssued(v.n); st.nm = short(v.n); return st; });
   var old = WF.old.filter(Boolean).map(function (v) { var st = rrFlowStat(v, RR.days); st.t = rrIssued(v.n); st.nm = short(v.n); return st; });
   var asof = dshort(RR_ISSUED.asof);
+  rrTillLoad();
+  // claimed and spent come from the live coupon feed; only given (issued) is still the Trifft read
+  nw.forEach(function (st) {
+    if (st.t) { st.t.cl = Math.max(st.c || 0, st.t.cl); st.t.sp = Math.max(st.r || 0, st.t.sp); st.t.iss = Math.max(st.t.iss, st.t.cl); }
+  });
+  nw.concat(old).forEach(function (st) { st.k = rrTill(st.v.n); });
+  var kN = function (st) { return st && st.k != null ? rrN(st.k) : '…'; };
   if (!nw.length) { rrEl('rr-aq-lede').innerHTML = 'The new welcome vouchers have not reached the coupon feed yet.'; return; }
   var n1 = nw[0], joined = 0;
   for (var ji = n1.f; ji < RR.signups.length; ji++) joined += (RR.signups[ji] || 0);
@@ -8169,10 +8205,12 @@ function rrAcq() {
       '<div class="trio"><div><b>' + rrN(t.iss) + '</b><span>Issued</span></div><div><b>' + rrN(t.cl) + '</b><span>Claimed</span></div><div><b>' + rrN(t.sp) + '</b><span>Spent</span></div></div>' +
       '<div class="rt"><span>Issued to claimed</span><b' + (i === weak ? ' class="bad"' : '') + '>' + pcx(t.cl, t.iss) + '</b></div>' +
       '<div class="rt"><span>Claimed to spent</span><b>' + pcx(t.sp, t.cl) + '</b></div>' +
-      '<div class="rt"><span>Issued to spent</span><b>' + pcx(t.sp, t.iss) + '</b></div></div>';
+      '<div class="rt"><span>Issued to spent</span><b>' + pcx(t.sp, t.iss) + '</b></div>' +
+      '<div class="rt"><span>Rung through the Kobas till</span><b>' + kN(st) + '</b></div></div>';
   }).join('');
   rrEl('rr-aq-stamp').innerHTML = '<b>Issued</b> = the voucher is on the member\'s account. <b>Claimed</b> = they activated it in the app. <b>Spent</b> = redeemed at the till. ' +
-    'These three counts are one read from Trifft on <b>' + asof + '</b>, because the hourly coupon feed does not carry issued. The live feed is in A3.';
+    '<b>Claimed and spent are live</b> from the Trifft coupon feed. <b>Kobas till</b> is the same reward rung through as a till discount, from Kobas, refreshed twice a day' + (RR_TILL ? ' (to ' + dshort(RR_TILL.to) + ')' : '') + '. ' +
+    '<b>Issued is not live yet</b>: it is a Trifft read from <b>' + asof + '</b>.';
 
   // A2 funnel
   var fs = [['Joined since ' + dshort(n1.from), joined]];
@@ -8190,7 +8228,7 @@ function rrAcq() {
   var n2 = nw[1];
   rrEl('rr-aq-why').innerHTML =
     (worst > 0 ? '<b>The ladder loses most people at "' + fs[worst][0].replace(/^Step \d+ · /, 'step ' + Math.ceil(worst / 3) + ', ') + '":</b> ' + rrN(fs[worst][1]) + ' of ' + rrN(fs[worst - 1][1]) + '. ' : '') +
-    (t1.iss && joined ? 'Only ' + pcx(t1.iss, joined) + ' of people who joined in the period were given step 1, which is worth checking with Trifft. ' : '') +
+    (t1.iss && joined ? 'The welcome rewards are app only: ' + rrN(t1.iss) + ' of the ' + rrN(joined) + ' people who joined in the period were given step 1 (issued as at ' + asof + '). ' : '') +
     (last.t ? 'The ' + last.nm + ' count is small (' + rrN(last.t.iss) + ' issued) because it only unlocks after step ' + (nw.length - 1) + ' is spent' + (n2 && n2.t ? ', and ' + rrN(n2.t.sp) + ' people have done that' : '') + '.' : '');
 
   // A3 live
@@ -8208,7 +8246,7 @@ function rrAcq() {
   var row = function (cls, step, tag, st) {
     if (!st || !st.t) return '';
     var t = st.t;
-    return '<tr class="' + cls + '"><td>' + step + '</td><td>' + tag + '</td><td>' + st.v.n + '</td><td class="num">' + rrN(t.iss) + '</td><td class="num">' + rrN(t.cl) + '</td><td class="num">' + rrN(t.sp) +
+    return '<tr class="' + cls + '"><td>' + step + '</td><td>' + tag + '</td><td>' + st.v.n + '</td><td class="num">' + rrN(t.iss) + '</td><td class="num">' + rrN(t.cl) + '</td><td class="num">' + rrN(t.sp) + '</td><td class="num">' + kN(st) +
       '</td><td class="num">' + pcx(t.cl, t.iss) + '</td><td class="num">' + pcx(t.sp, t.cl) + '</td><td class="num">' + pcx(t.sp, t.iss) +
       '</td><td><span class="bar"><i style="width:' + (t.iss ? Math.min(t.sp / t.iss * 100, 100) : 0).toFixed(1) + '%"></i></span></td></tr>';
   };
@@ -8218,7 +8256,7 @@ function rrAcq() {
   }
   document.querySelector('#rr-t-aqcmp tbody').innerHTML = h;
   rrEl('rr-aq-note').innerHTML = '<b>Not like for like on age.</b> The new ladder is five weeks old and still has vouchers inside their window, so its rates will keep rising. ' +
-    'The previous £5 ramen count includes every member migrated on 18 August, most of whom never opened the app. Trifft counts, ' + asof + '.';
+    'The previous £5 ramen count includes every member migrated on 18 August, most of whom never opened the app. Claimed and spent are the live Trifft feed, Kobas till is the Kobas discounts feed, issued is a Trifft read from ' + asof + '.';
 }
 
 // ---------------------------- SUMMARY --------------------------------
