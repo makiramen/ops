@@ -91,13 +91,13 @@ def main():
         wc = monday(day)
         for c, v in S.items():
             if c not in meta: continue
-            a = uw.setdefault(wc, {}).setdefault(c, {'c': 0, 'u': [0, 0, 0, 0], 'b': 0, 'su': 0, 't': 0, 'rb': 0, 'bb': 0, 'd': 0})
+            a = uw.setdefault(wc, {}).setdefault(c, {'c': 0, 'u': [0, 0, 0, 0, 0], 'b': 0, 'su': 0, 't': 0, 'rb': 0, 'bb': 0, 'd': 0})
             a['c'] += v.get('c') or 0; a['b'] += v.get('b', 0); a['su'] += v.get('su', 0); a['t'] += v.get('t', 0); a['rb'] += v.get('rb', 0); a['bb'] += v.get('bb', 0); a['d'] += 1
-            for i in range(4): a['u'][i] += v['u'][i]
+            for i in range(min(5, len(v['u']))): a['u'][i] += v['u'][i]      # u[4] = miso soup, from 09/12/2026
             P = srv.setdefault(wc, {}).setdefault(c, {})
             for r in v.get('srv') or []:
-                p = P.setdefault(r[0], [0] * 9)
-                for i in range(9): p[i] += r[1 + i]
+                p = P.setdefault(r[0], [0] * 10)      # last column = miso soup, from 09/12/2026
+                for i in range(min(10, len(r) - 1)): p[i] += r[1 + i]
     uweeks = sorted(uw)[-UPS_WEEKS:]
     # 08/12/2026 (Michael: attach names to who sold what): initials -> first name + surname initial, from the upsell archive
     try: NM = json.load(open(os.path.join(R, 'data', 'upsell', 'names.json')))

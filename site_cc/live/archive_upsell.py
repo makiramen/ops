@@ -38,9 +38,9 @@ def compact(o):
     c = o.get('closed') or {}; rg = o.get('rung') or {}; u = rg.get('upsell') or {}; p = rg.get('pair') or {}
     if not p.get('bills'): return None
     return {'c': c.get('covers'), 'cs': 1 if c.get('covers_source') == 'cash log' else 0, 's': c.get('eat_in_sales'),
-            'u': [u.get(k, 0) for k in UK], 'b': p.get('bowls', 0), 'su': p.get('sushi', 0), 't': p.get('bills', 0),
+            'u': [u.get(k, 0) for k in UK] + [u.get('miso', 0)], 'b': p.get('bowls', 0), 'su': p.get('sushi', 0), 't': p.get('bills', 0),
             'rb': p.get('ramen_bills', 0), 'bb': p.get('both_bills', 0),
-            'srv': [[s['i']] + [s.get(k, 0) for k in UK] + [s.get('bills', 0), s.get('ramen_bills', 0), s.get('both_bills', 0), s.get('bowls', 0), s.get('sushi', 0)]
+            'srv': [[s['i']] + [s.get(k, 0) for k in UK] + [s.get('bills', 0), s.get('ramen_bills', 0), s.get('both_bills', 0), s.get('bowls', 0), s.get('sushi', 0), s.get('miso', 0)]      # 09/12/2026 (Michael): miso soup is the 5th upsell; u[4] and the last srv column, older days have neither
                     for s in (o.get('servers') or [])]}
 
 

@@ -30,7 +30,7 @@ from sitemap import V, FRANCHISE
 
 UK = ZoneInfo('Europe/London')
 SUSHI_RX = r'sushi|maki roll|nigiri|sashimi|hosomaki|hand roll|chef'      # same category rule as kpi_auto/kobas_daily.py
-UPS = {'still': r'still water', 'spark': r'sparkling water', 'eda': r'edamame', 'kim': r'kimchi'}
+UPS = {'still': r'still water', 'spark': r'sparkling water', 'eda': r'edamame', 'kim': r'kimchi', 'miso': r'miso soup'}      # 09/12/2026 (Michael): miso soup is an upsell like edamame and kimchi
 
 
 def txt(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
@@ -444,8 +444,7 @@ def build(site, day, now, k, vnames=None):
     def pair(X):
         B = bills(X); rb = [b for b in B if any(x['ramen'] for x in b)]
         bowls = sum(1 for x in X if x['ramen']); su = sum(1 for x in X if x['sushi'])
-        mi = sum(1 for x in X if re.search(r'miso soup', x['item'], re.I))      # 09/12/2026 (Michael): miso soup per 10 bills on the Live card
-        return {'bowls': bowls, 'sushi': su, 'miso': mi, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
+        return {'bowls': bowls, 'sushi': su, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
                 'sushi_per_10_ramen': round(10.0 * su / bowls, 1) if bowls else None}
     rev_closed_eat = round(sum(x['rev'] for x in EC) * vf['eat in'], 2)
     rev_take = round(sum(x['rev'] for x in rows if x['take'] and not x['staff']) * vf['takeaway'], 2)
@@ -473,7 +472,7 @@ def build(site, day, now, k, vnames=None):
         o['to_target'] = {'left': left, 'per_hour': round(left / hrs_left, 0) if (left and hrs_left >= 0.25) else (0 if not left else None), 'pct': round(100.0 * rev_closed_all / tgt, 0) if tgt else None}
     H = {}
     for x in E:
-        h = H.setdefault(x['time'][:2], {'h': x['time'][:2], 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0})
+        h = H.setdefault(x['time'][:2], {'h': x['time'][:2], 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'miso': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0})
         for u in UPS: h[u] += x[u]
         h['bowls'] += x['ramen']; h['sushi'] += x['sushi']
         if x['closed']: h['sales_closed'] = round(h['sales_closed'] + x['rev'], 2)
@@ -511,7 +510,7 @@ def build(site, day, now, k, vnames=None):
         last_h = 23 if day != now.date() else min(23, now.hour)
         for hr in range(11, last_h + 1):
             kk = f'{hr:02d}'
-            if kk not in H and per_h.get(hr): H[kk] = {'h': kk, 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0}
+            if kk not in H and per_h.get(hr): H[kk] = {'h': kk, 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'miso': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0}
         for kk, h in H.items():
             sh = per_h.get(int(kk)); sa = HA.get(kk, 0.0)
             h['staff_h'] = round(sh, 2) if sh else 0; h['sales_all_closed'] = sa
