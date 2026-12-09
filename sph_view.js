@@ -267,7 +267,7 @@
     var key = '<div class="sph-leg"><span><span class="sph-light g"></span>£' + T().toFixed(2) + ' or above</span><span><span class="sph-light a"></span>within £2.00</span><span><span class="sph-light r"></span>more than £2.00 under</span><span style="font-weight:600">Click a site for its own figures</span></div>';
     return '<div class="sph-card"><div class="sph-ch"><h3>' + (ST.cluster === 'all' ? 'All sites' : esc(ST.cluster)) + ' · ' + P.lab + '</h3>' + key + '</div>'
       + tbl('sites', ['#', 'Moved', 'Site', 'Last 13<br>weeks', 'SPH', 'Against<br>target', 'Against<br>' + P.prevLab, 'Against<br>last year', 'Light', 'Items<br>sold', 'Upsells<br>vs bills', 'Ramen + sushi<br>on 1 bill'], rows)
-      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame, kimchi and miso soup (miso soup from 09/12/2026) for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line).</div></div>';
+      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame, kimchi and miso soup for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line).</div></div>';
   }
   /* upsells by item for the same period: every site in the filter (closed until opened), or the one site picked (always open) */
   function upsItems(list, P, one){
