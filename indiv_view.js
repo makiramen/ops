@@ -120,7 +120,7 @@
   function closed(){ var c = cw(); return Object.keys(D.ups.srv || {}).sort().filter(function(w){ return w !== c; }); }
   function people(sets, only){
     var S = SM(), M = {};
-    sets.forEach(function(set){ Object.keys(set || {}).forEach(function(c){ if (!S[c]) return; (set[c] || []).forEach(function(r){ var n = nm(c, r[0]); if (n === 'QR code') return; var k = c + '|' + n; if (only && k !== only) return;
+    sets.forEach(function(set){ Object.keys(set || {}).forEach(function(c){ if (!S[c]) return; (set[c] || []).forEach(function(r){ var n = nm(c, r[0]); if (n === 'QR code' || /^restaurant\b/i.test(n)) return; var k = c + '|' + n; if (only && k !== only) return;
       var p = M[k] = M[k] || { k: k, c: c, n: n, u: [0, 0, 0, 0], b: 0, bb: 0, tot: 0 }; for (var i = 0; i < 4; i++) { p.u[i] += r[1 + i]; p.tot += r[1 + i]; } p.b += r[5]; p.bb += r[7]; }); }); });
     return Object.keys(M).map(function(k){ return M[k]; }).filter(function(p){ return p.b >= 1; });
   }

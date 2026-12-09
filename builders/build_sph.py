@@ -102,7 +102,7 @@ def main():
     # 08/12/2026 (Michael: attach names to who sold what): initials -> first name + surname initial, from the upsell archive
     try: NM = json.load(open(os.path.join(R, 'data', 'upsell', 'names.json')))
     except Exception: NM = {}
-    qr = lambda n: 'QR code' if re.match(r'CIC(\s*\d|$)', n, re.I) else n      # 08/12/2026 (Michael): CIC is QR code payments, not a person
+    qr = lambda n: 'QR code' if re.match(r'(CIC(\s*\d|$)|restaurant\b)', n.strip(), re.I) else n      # 08/12/2026 (Michael): CIC is QR code payments, not a person
     seen = {}
     for w in uweeks:
         for c, P in srv.get(w, {}).items(): seen.setdefault(c, set()).update(P)
