@@ -249,7 +249,7 @@
       var rows = un === 'wtd' ? (U.srv || {})[D.wtd.wc] : un.charAt(0) === 'd' ? (U.srv_days || {})[un.slice(1)] : (U.srv || {})[D.weeks[+un.slice(1)]];
       list.forEach(function(s){ var a = src[s.code]; if (!a) return; G.n++; G.t += a.t || 0; G.bb += a.bb || 0; for (var i = 0; i < 4; i++) G.u[i] += a.u[i] || 0;
         /* 09/12/2026 (Michael: leave out all QR code bills, same as the Site CC): the QR code line comes off the site's bills, ramen + sushi bills and units */
-        var nm = (U.names || {})[s.code] || {}; ((rows || {})[s.code] || []).forEach(function(r){ if (nm[r[0]] !== 'QR code') return; G.t -= r[5] || 0; G.bb -= r[7] || 0; for (var i = 0; i < 4; i++) G.u[i] -= r[i + 1] || 0; }); }); });
+        var nm = (U.names || {})[s.code] || {}; ((rows || {})[s.code] || []).forEach(function(r){ if (true) return; /* 09/12/2026 15:23 (Michael: add the QR line so everything adds up): QR code orders stay in the site figures, shown as their own line on the Site CC */ G.t -= r[5] || 0; G.bb -= r[7] || 0; for (var i = 0; i < 4; i++) G.u[i] -= r[i + 1] || 0; }); }); });
     G.tot = G.u[0] + G.u[1] + G.u[2] + G.u[3]; return G.n ? G : null;
   }
   function pct(n, d){ return d ? n / d * 100 : null; }
@@ -267,11 +267,11 @@
     var key = '<div class="sph-leg"><span><span class="sph-light g"></span>£' + T().toFixed(2) + ' or above</span><span><span class="sph-light a"></span>within £2.00</span><span><span class="sph-light r"></span>more than £2.00 under</span><span style="font-weight:600">Click a site for its own figures</span></div>';
     return '<div class="sph-card"><div class="sph-ch"><h3>' + (ST.cluster === 'all' ? 'All sites' : esc(ST.cluster)) + ' · ' + P.lab + '</h3>' + key + '</div>'
       + tbl('sites', ['#', 'Moved', 'Site', 'Last 13<br>weeks', 'SPH', 'Against<br>target', 'Against<br>' + P.prevLab, 'Against<br>last year', 'Light', 'Items<br>sold', 'Upsells<br>vs bills', 'Ramen + sushi<br>on 1 bill'], rows)
-      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame and kimchi for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code bills left out (same as the Site CC).</div></div>';
+      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame and kimchi for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line).</div></div>';
   }
   /* upsells by item for the same period: every site in the filter (closed until opened), or the one site picked (always open) */
   function upsItems(list, P, one){
-    var open = one || ST.upo, h = '<div class="sph-card"><div class="sph-ch' + (one ? '' : ' sph-tog" data-upo="1') + '"><h3>Upsells by item · ' + P.lab + '</h3><div class="sph-chips">' + pill('n', 'Eat in, staff tabs and QR code bills out, units only') + (one ? '' : '<button class="sph-btn">' + (open ? 'Close' : 'Open') + '</button>') + '</div></div>';
+    var open = one || ST.upo, h = '<div class="sph-card"><div class="sph-ch' + (one ? '' : ' sph-tog" data-upo="1') + '"><h3>Upsells by item · ' + P.lab + '</h3><div class="sph-chips">' + pill('n', 'Eat in, staff tabs out, units only') + (one ? '' : '<button class="sph-btn">' + (open ? 'Close' : 'Open') + '</button>') + '</div></div>';
     if (!open) return h + '</div>';
     var line = function(lab, g, attr){ var a = pct(g.tot, g.t), b = pct(g.bb, g.t); return '<tr' + attr + '><td style="text-align:left">' + lab + '</td><td>' + g.u[0] + '</td><td>' + g.u[1] + '</td><td>' + g.u[2] + '</td><td>' + g.u[3] + '</td>' + cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(g.t, g.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; };
     var rows = list.map(function(s){ var g = upAgg([s], P.units); return g ? { v: g.tot, h: line('<b>' + esc(s.code) + '</b> ' + esc(s.name), g, '') } : null; }).filter(Boolean).sort(function(x, y){ return y.v - x.v; }).map(function(x){ return x.h; });
