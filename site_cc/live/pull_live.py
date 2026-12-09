@@ -444,7 +444,8 @@ def build(site, day, now, k, vnames=None):
     def pair(X):
         B = bills(X); rb = [b for b in B if any(x['ramen'] for x in b)]
         bowls = sum(1 for x in X if x['ramen']); su = sum(1 for x in X if x['sushi'])
-        return {'bowls': bowls, 'sushi': su, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
+        mi = sum(1 for x in X if re.search(r'miso soup', x['item'], re.I))      # 09/12/2026 (Michael): miso soup per 10 bills on the Live card
+        return {'bowls': bowls, 'sushi': su, 'miso': mi, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
                 'sushi_per_10_ramen': round(10.0 * su / bowls, 1) if bowls else None}
     rev_closed_eat = round(sum(x['rev'] for x in EC) * vf['eat in'], 2)
     rev_take = round(sum(x['rev'] for x in rows if x['take'] and not x['staff']) * vf['takeaway'], 2)
