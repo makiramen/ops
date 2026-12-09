@@ -66,6 +66,19 @@ def main():
             if n < 3 and any(not v.get('cs') for v in SS.values()): todo.append(d)
             elif d.isoformat() not in tried and any(r[0] not in NAMES.get(s, {}) for s, v in SS.items() for r in v.get('srv') or []): todo.append(d)
         except Exception: todo.append(d)
+    # 09/12/2026 (Michael: back log the miso soup in line with everything else): every day on file from before miso soup became
+    # the 5th upsell is read again once, newest first, whatever --days says, and the time box stretches until they are done.
+    mf = os.path.join(A.root, 'data', 'upsell', 'miso_backfill.json')
+    try: mtried = set(json.load(open(mf)).get('tried', []))
+    except Exception: mtried = set()
+    miso = []
+    for f in sorted(os.listdir(out), reverse=True):
+        if not f.endswith('.json') or f[:10] in mtried: continue
+        try:
+            d = datetime.date.fromisoformat(f[:10])
+            if d not in todo and any(len(v.get('u') or []) < 5 for v in json.load(open(os.path.join(out, f))).get('sites', {}).values()): miso.append(d)
+        except Exception: pass
+    if miso: todo = sorted(set(todo) | set(miso), reverse=True); A.minutes = max(A.minutes, 200); print('miso soup back log:', len(miso), 'days to read again')
     if not todo: print('upsell archive: nothing to pull, newest day', last); return 0
     k = PL.Kobas()
     if not k.login(): print('LOGIN FAILED', file=sys.stderr); return 30
@@ -90,6 +103,7 @@ def main():
             except Exception: pass
         json.dump({'day': d.isoformat(), 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
         if not errs: tried.add(d.isoformat())
+        if d in miso: mtried.add(d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
         json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
         done += 1
         print(d, 'sites', len(S), 'upsells', sum(sum(v['u']) for v in S.values()), 'ramen bills', sum(v['rb'] for v in S.values()), 'errors', errs or 'none', flush=True)

@@ -10,6 +10,9 @@ name: SPH tab (upsell archive + SPH feed for the AM Control Centre)
 # backup, and by hand. BACKFILL: Run workflow with days = 190 for the last 13 weeks plus the previous 13; it is time boxed, so run it again if the
 # summary says days are left (it carries on from where it stopped).
 on:
+  push:      # 09/12/2026: a change to the archive code runs it at once (this is how the miso soup back log starts)
+    branches: [main]
+    paths: ['site_cc/live/archive_upsell.py']
   workflow_run:
     workflows: ['Kobas nightly pull (sales, covers, labour, item mix, stock, food cost)', 'KPI sheet automation (Kobas pulls)']
     types: [completed]
