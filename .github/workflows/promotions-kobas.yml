@@ -7,7 +7,7 @@ name: Promotions tab (Kobas weekly item sales)
 on:
   push:
     branches: [main]
-    paths: ['marketing/promotions/pull_promotions.py', '.github/workflows/promotions-kobas.yml']
+    paths: ['marketing/promotions/pull_promotions.py', 'marketing/promotions/push_sheet.py', '.github/workflows/promotions-kobas.yml']
   schedule:
     - cron: '5 9 * * *'
     - cron: '5 15 * * *'
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install --quiet requests
+      - run: pip install --quiet requests google-auth google-api-python-client
       - name: Pull Kobas
         env:
           KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
@@ -59,3 +59,10 @@ jobs:
           URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && git rebase FETCH_HEAD; done
           exit 1
+      # 10 Dec 2026 (Michael): the same feed mirrored into a Google Sheet for people and their Claude:
+      # "KOBAS DATA (AUTO): item sales and till discounts" in Drive > MARKETING SOURCE OF TRUTH. Runs even if nothing changed.
+      - name: Mirror to the Google Sheet (MARKETING SOURCE OF TRUTH)
+        if: always()
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
+        run: python3 marketing/promotions/push_sheet.py --data marketing/promotions/data.json
