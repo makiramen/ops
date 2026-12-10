@@ -92,8 +92,26 @@ function signRows_(site) {
   });
   return out;
 }
+/* 10/12/2026 (Michael): shared key. Site CC pages send k with every call. Until ENFORCE_FROM a call without the right key
+ * is still served but counted (Script Properties KEYLESS_N and KEYLESS_LAST); after it, it is refused.
+ * Script Property SITE_CC_ENFORCE = '0' switches the check off again, '1' switches it on at once.
+ * A key inside a public page is a speed bump, not a lock: the real lock is the intranet login. */
+var SITE_CC_KEY = '9a52ca85bd8df361d0510de398c875af262d2047';
+var ENFORCE_FROM = '2026-12-12T00:00:00Z';
+var NOKEY = 'This page is out of date. Refresh the page and try again.';
+function keyOk_(k, what) {
+  if (String(k || '') === SITE_CC_KEY) return true;
+  var p = PropertiesService.getScriptProperties(), f = p.getProperty('SITE_CC_ENFORCE');
+  try { p.setProperty('KEYLESS_N', String((parseInt(p.getProperty('KEYLESS_N'), 10) || 0) + 1));
+        p.setProperty('KEYLESS_LAST', new Date().toISOString() + ' ' + String(what || '').slice(0, 60)); } catch (x) {}
+  if (f === '0') return true;
+  if (f === '1') return false;
+  return new Date() < new Date(ENFORCE_FROM);
+}
+
 function doGet(e) {
   var q = (e && e.parameter) || {};
+  if ((q.onb || q.signoffs) && !keyOk_(q.k, 'GET ' + (q.onb || q.signoffs))) return out_({ ok: false, error: NOKEY });
   if (q.onb) {
     if (!SECTIONS[q.onb]) return out_({ ok: false, error: 'unknown site' });
     try { var rows = onbRows_(q.onb); return rows ? out_({ ok: true, site: q.onb, rows: rows }) : out_({ ok: false, error: 'no tracker tab for ' + q.onb }); }
@@ -114,6 +132,7 @@ function doPost(e) {
     var m = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var sec = SECTIONS[m.site];
     if (!sec) return out_({ ok: false, error: 'unknown site' });
+    if (!keyOk_(m.k, 'POST ' + m.op + ' ' + m.site)) return out_({ ok: false, error: NOKEY });
 
     if (m.op === 'sign') {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(m.wc || '')) return out_({ ok: false, error: 'bad week' });

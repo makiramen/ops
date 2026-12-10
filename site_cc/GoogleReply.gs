@@ -49,6 +49,31 @@ function accountFor_(loc) {
   throw new Error('no account owns ' + loc);
 }
 
+/* 10/12/2026 (Michael): shared key. Site CC pages send k with every call. Until ENFORCE_FROM a call without the right key
+ * is still served but counted (Script Properties KEYLESS_N and KEYLESS_LAST); after it, it is refused.
+ * Script Property SITE_CC_ENFORCE = '0' switches the check off again, '1' switches it on at once.
+ * A key inside a public page is a speed bump, not a lock: the real lock is the intranet login. */
+var SITE_CC_KEY = '9a52ca85bd8df361d0510de398c875af262d2047';
+var ENFORCE_FROM = '2026-12-11T00:00:00Z';
+var NOKEY = 'This page is out of date. Refresh the page and try again.';
+function keyOk_(k, what) {
+  if (String(k || '') === SITE_CC_KEY) return true;
+  var p = PropertiesService.getScriptProperties(), f = p.getProperty('SITE_CC_ENFORCE');
+  try { p.setProperty('KEYLESS_N', String((parseInt(p.getProperty('KEYLESS_N'), 10) || 0) + 1));
+        p.setProperty('KEYLESS_LAST', new Date().toISOString() + ' ' + String(what || '').slice(0, 60)); } catch (x) {}
+  if (f === '0') return true;
+  if (f === '1') return false;
+  return new Date() < new Date(ENFORCE_FROM);
+}
+
+/* Guard rails (10/12/2026): at most DAILY_CAP replies a day through this door, and never over an existing reply. */
+var DAILY_CAP = 40;
+function capOk_() {
+  var p = PropertiesService.getScriptProperties(), k = 'N:' + new Date().toISOString().slice(0, 10), n = parseInt(p.getProperty(k), 10) || 0;
+  if (n >= DAILY_CAP) return false;
+  p.setProperty(k, String(n + 1)); return true;
+}
+
 function doGet() { return out_({ ok: true, service: 'Site CC Google reply' }); }
 
 function doPost(e) {
@@ -57,6 +82,7 @@ function doPost(e) {
     lock.waitLock(20000);
     var m = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (m.op !== 'reply') return out_({ ok: false, error: 'unknown op' });
+    if (!keyOk_(m.k, 'POST reply ' + m.site)) return out_({ ok: false, error: NOKEY });
     var rid = String(m.rid || ''), loc = String(m.loc || '');
     if (!/^[A-Za-z0-9_\-]{10,}$/.test(rid) || !/^locations\/\d+$/.test(loc)) return out_({ ok: false, error: 'bad review reference' });
     var text = clean_(m.text);
@@ -64,6 +90,8 @@ function doPost(e) {
     var acc = accountFor_(loc), name = acc + '/' + loc + '/reviews/' + rid;
     var chk = call_('get', V4 + '/' + name);
     if (chk.code >= 300) return out_({ ok: false, error: 'review not found (' + chk.code + ')' });
+    if (chk.body && chk.body.reviewReply && chk.body.reviewReply.comment) return out_({ ok: false, error: 'this review already has a reply on Google' });
+    if (!capOk_()) return out_({ ok: false, error: 'daily reply limit reached, tell Michael' });
     var r = call_('put', V4 + '/' + name + '/reply', { comment: text });
     if (r.code >= 300) return out_({ ok: false, error: 'Google ' + r.code + ': ' + ((r.body.error && r.body.error.message) || '').slice(0, 200) });
     return out_({ ok: true, rid: rid, at: new Date().toISOString().slice(0, 10), by: clean_(m.by, 40), site: clean_(m.site, 10) });
