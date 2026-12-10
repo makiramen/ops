@@ -31,7 +31,7 @@
    ===================================================================== */
 (function(){
   var ROOT, D = null, ERR = null, LOADING = false;
-  var ST = { view: 'site', site: null, per: 'wk', sub: {}, cluster: 'all', sort: {}, wow: true, upo: false };
+  var ST = { view: 'site', site: null, per: 'wk', sub: {}, cluster: 'all', sort: {}, wow: true, upo: false, upx: {} };
   try { var sv = JSON.parse(localStorage.getItem('amcc_sph_v2') || '{}'); if (sv.cluster) ST.cluster = sv.cluster; } catch (e) {}
   function save(){ try { localStorage.setItem('amcc_sph_v2', JSON.stringify({ cluster: ST.cluster })); } catch (e) {} }
   var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -111,6 +111,7 @@
       '#sphRoot .sph-t .lyc{color:var(--ly)}',
       '#sphRoot .sph-t tr.sph-p{cursor:pointer}#sphRoot .sph-t tr.sph-p:hover>td,#sphRoot .sph-t tr.sph-p.on>td,#sphRoot .sph-t tr.sph-sel>td{background:var(--maki-orange-bg)}',
       '#sphRoot .sph-t tr.sph-tot>td{font-weight:700;border-top:2px solid var(--line,#e2e8f0);border-bottom:0}',
+      '#sphRoot .sph-car{display:inline-block;width:12px;color:var(--maki-orange);font-size:11px}#sphRoot .sph-t tr.sph-d .sph-t td:first-child,#sphRoot .sph-t tr.sph-d .sph-t th:first-child{text-align:left}',
       '#sphRoot .sph-t tr.sph-d>td{padding:14px 14px 4px;border-left:3px solid var(--maki-orange);background:var(--surface-2);white-space:normal;text-align:left}',
       '#sphRoot .sph-cl{display:inline-block;font-size:10.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line,#e2e8f0);border-radius:999px;padding:1px 6px;margin-left:6px}',
       '#sphRoot .sph-up{color:#047857;font-weight:700}#sphRoot .sph-dn{color:#b91c1c;font-weight:700}#sphRoot .sph-na{color:var(--ink-3)}',
@@ -269,12 +270,29 @@
       + tbl('sites', ['#', 'Moved', 'Site', 'Last 13<br>weeks', 'SPH', 'Against<br>target', 'Against<br>' + P.prevLab, 'Against<br>last year', 'Light', 'Items<br>sold', 'Upsells<br>vs bills', 'Ramen + sushi<br>on 1 bill'], rows)
       + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame, kimchi and miso soup for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line).</div></div>';
   }
+  /* 10/12/2026 (Michael: click the site line on Upsells by item to see who was working and how much each upsold in total).
+     One line per person for the period picked, same rules as Individuals: QR code and back of house logins hidden, and a
+     login on under 5 bills at 100% is a one off ring through, not a server. */
+  function upPeople(s, units){
+    var U = D.ups || {}, N = (U.names || {})[s.code] || {}, B = (U.boh || {})[s.code] || [], M = {}, hid = 0;
+    units.forEach(function(un){ var set = un === 'wtd' ? (D.wtd ? (U.srv || {})[D.wtd.wc] : null) : un.charAt(0) === 'd' ? (U.srv_days || {})[un.slice(1)] : (U.srv || {})[D.weeks[+un.slice(1)]];
+      ((set || {})[s.code] || []).forEach(function(r){ var n = N[r[0]] || r[0], it = r[1] + r[2] + r[3] + r[4] + (r[10] || 0); if (n === 'QR code' || /^restaurant\b/i.test(n) || B.indexOf(r[0]) >= 0) { hid += it; return; }
+        var p = M[n] = M[n] || { n: n, u: [0, 0, 0, 0, 0], t: 0, bb: 0, tot: 0 }; for (var i = 0; i < 4; i++) p.u[i] += r[1 + i]; p.u[4] += r[10] || 0; p.tot += it; p.t += r[5]; p.bb += r[7]; }); });
+    var L = Object.keys(M).map(function(k){ return M[k]; }).filter(function(p){ if (p.t < 1) return false; if (p.t < 5 && (Math.round(p.tot / p.t * 100) >= 100 || Math.round(p.bb / p.t * 100) >= 100)) { hid += p.tot; return false; } return true; }).sort(function(x, y){ return y.tot - x.tot || y.t - x.t; });
+    return { L: L, hid: hid };
+  }
+  function upPeopleRow(s, P){
+    var R = upPeople(s, P.units); if (!R.L.length) return '<tr class="sph-d"><td colspan="10"><div class="sph-note" style="padding-bottom:10px">No one on file for ' + esc(s.name) + ' for this period.</div></td></tr>';
+    var rows = R.L.map(function(p){ var a = pct(p.tot, p.t), b = pct(p.bb, p.t); return '<tr><td style="text-align:left"><b>' + esc(p.n) + '</b></td><td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td>' + cell(p.tot, '<b>' + p.tot.toLocaleString('en-GB') + '</b>') + cell(p.t, p.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; });
+    return '<tr class="sph-d"><td colspan="10">' + tbl('upp_' + s.code, ['Who was working', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsold', 'Bills', 'Upsells vs bills', 'Ramen + sushi on 1 bill'], rows)
+      + '<div class="sph-note" style="margin:8px 0 10px">' + R.L.length + (R.L.length === 1 ? ' person' : ' people') + ' rang eat in bills at ' + esc(s.name) + ', ' + P.lab.split(' · ')[0].toLowerCase() + '. A table rung by two people counts for both, so their bills add up to more than the site’s.' + (R.hid ? ' ' + R.hid + (R.hid === 1 ? ' item' : ' items') + ' on QR code or kitchen logins not shown.' : '') + '</div></td></tr>';
+  }
   /* upsells by item for the same period: every site in the filter (closed until opened), or the one site picked (always open) */
   function upsItems(list, P, one){
-    var open = one || ST.upo, h = '<div class="sph-card"><div class="sph-ch' + (one ? '' : ' sph-tog" data-upo="1') + '"><h3>Upsells by item · ' + P.lab + '</h3><div class="sph-chips">' + pill('n', 'Eat in, staff tabs out, units only') + (one ? '' : '<button class="sph-btn">' + (open ? 'Close' : 'Open') + '</button>') + '</div></div>';
+    var open = one || ST.upo, h = '<div class="sph-card"><div class="sph-ch' + (one ? '' : ' sph-tog" data-upo="1') + '"><h3>Upsells by item · ' + P.lab + '</h3><div class="sph-chips">' + pill('n', 'Eat in, staff tabs out, units only') + pill('n', 'Click a site for who sold what') + (one ? '' : '<button class="sph-btn">' + (open ? 'Close' : 'Open') + '</button>') + '</div></div>';
     if (!open) return h + '</div>';
     var line = function(lab, g, attr){ var a = pct(g.tot, g.t), b = pct(g.bb, g.t); return '<tr' + attr + '><td style="text-align:left">' + lab + '</td><td>' + g.u[0] + '</td><td>' + g.u[1] + '</td><td>' + g.u[2] + '</td><td>' + g.u[3] + '</td><td>' + g.u[4] + '</td>' + cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(g.t, g.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; };
-    var rows = list.map(function(s){ var g = upAgg([s], P.units); return g ? { v: g.tot, h: line('<b>' + esc(s.code) + '</b> ' + esc(s.name), g, '') } : null; }).filter(Boolean).sort(function(x, y){ return y.v - x.v; }).map(function(x){ return x.h; });
+    var rows = list.map(function(s){ var g = upAgg([s], P.units); if (!g) return null; var on = !!ST.upx[s.code]; return { v: g.tot, h: line('<span class="sph-car">' + (on ? '▾' : '▸') + '</span> <b>' + esc(s.code) + '</b> ' + esc(s.name), g, ' class="sph-p' + (on ? ' on' : '') + '" data-upx="' + esc(s.code) + '" title="Click to see who was working and what each upsold"') + (on ? upPeopleRow(s, P) : '') }; }).filter(Boolean).sort(function(x, y){ return y.v - x.v; }).map(function(x){ return x.h; });
     if (!rows.length) return h + '<div class="sph-empty">No upsell days on file for this period.</div></div>';
     if (!one) rows.push(line(esc(scope()), upAgg(list, P.units), ' class="sph-tot"'));
     return h + tbl('ups', ['Site', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Items sold', 'Bills', 'Upsells vs bills', 'Ramen + sushi on 1 bill'], rows) + '</div>';
@@ -326,6 +344,7 @@
     ROOT.addEventListener('click', function(e){
       var t = e.target, b; if (!t.closest) return;
       if ((b = t.closest('th')) && b.closest('table.sph-t')) { var k = b.closest('table.sph-t').getAttribute('data-k'), o = ST.sort[k]; ST.sort[k] = o && o.c === b.cellIndex ? { c: o.c, d: -o.d } : { c: b.cellIndex, d: 0 }; }
+      else if ((b = t.closest('tr[data-upx]'))) { var ux = b.getAttribute('data-upx'); ST.upx[ux] = !ST.upx[ux]; }
       else if ((b = t.closest('[data-view]'))) ST.view = b.getAttribute('data-view');
       else if ((b = t.closest('[data-pick]'))) ST.site = b.getAttribute('data-pick') || null;
       else if ((b = t.closest('tr[data-open]'))) { ST.site = b.getAttribute('data-open'); ST.view = 'site'; window.scrollTo(0, 0); }
