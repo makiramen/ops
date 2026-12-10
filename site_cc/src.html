@@ -926,9 +926,9 @@ GAPS0.forEach(function(g){if(!S.gaps.some(function(x){return x.id===g.id}))S.gap
 function queue(op,o){S.ob.push({ts:new Date().toISOString().slice(0,16),op:op,pos:S.pos||'',o:o});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* Asana web app (Apps Script holds the token): Mark done completes the task, Add action creates it. No signal: kept in S.pend and retried on the next open. */
-var ASH=(SITE.asana&&SITE.asana.hook)||null;
+var ASH=(SITE.asana&&SITE.asana.hook)||null;var ASK=(SITE.asana&&SITE.asana.k)||'';function ask_(m){var o={},k;for(k in m)o[k]=m[k];o.k=ASK;return o} /* 10/12/2026: every call to the web app carries the shared key */
 function asanaSend(m,retry){if(!retry)S.pend.push(m);save();
-  fetch(ASH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(m)}).then(function(r){return r.json()}).then(function(r){
+  fetch(ASH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(ask_(m))}).then(function(r){return r.json()}).then(function(r){
     var a=S.acts.filter(function(x){return x.id===m.id})[0];
     if(!r||!r.ok){S.pend=S.pend.filter(function(p){return !(p.op===m.op&&p.id===m.id)});
       if(a&&m.op==='done'&&/404|Not a recognized ID/i.test((r&&r.error)||'')){a.gid=null;a.ag=0;a.ax=0;a.loc=1;save();renderActs();renderOb();return toast('That task was deleted in Asana. Kept as done here only')}  /* 20/10/2026 */
@@ -1357,7 +1357,7 @@ function signMerge(rows){var ch=false,seen={};S.signlog.forEach(function(x){seen
     if(x.fields&&x.r==='GM'){var f=S.fields[x.wc]||(S.fields[x.wc]={});for(var q in x.fields){if((f[q]==null||f[q]==='')&&x.fields[q]!=null&&x.fields[q]!==''){f[q]=x.fields[q];ch=true}}}});
   if(!ch)return false;S.signlog.sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:0});var st={};S.signlog.forEach(function(x){if(SIGN_ST[x.act])st[x.wc]=SIGN_ST[x.act];if(x.n&&x.r)S.soName[x.r]=x.n});
   for(var w in st)S.sheets[w]=st[w];return true}
-function signPull(){if(!ASH||navigator.onLine===false)return;fetch(ASH+'?signoffs='+encodeURIComponent(SCODE)).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok||!Array.isArray(r.rows))return;
+function signPull(){if(!ASH||navigator.onLine===false)return;fetch(ASH+'?signoffs='+encodeURIComponent(SCODE)+'&k='+encodeURIComponent(ASK)).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok||!Array.isArray(r.rows))return;
   /* backfill: any signature this device holds that the shared log does not (signed before 20/10, or while offline) goes up now; the server dedupes */
   var have={};r.rows.forEach(function(x){have[x.wc+'|'+x.r+'|'+x.act+'|'+x.ts]=1});S.signlog.forEach(function(e){var k=e.wc+'|'+e.r+'|'+e.act+'|'+e.ts,id=e.wc+'|'+e.r+'|'+e.ts;if(have[k]||S.pend.some(function(p){return p.op==='sign'&&p.id===id}))return;asanaSend({op:'sign',site:SCODE,id:id,wc:e.wc,r:e.r,n:e.n,pos:e.pos||e.r,act:e.act,ts:e.ts,late:!!e.late,fields:e.r==='GM'?(S.fields[e.wc]||{}):null})});
   if(signMerge(r.rows)){save();renderAll();toast('Sign-off log updated')}}).catch(function(){})}
@@ -1480,7 +1480,7 @@ var GRH=SITE.greply||null;
 function grepDraft(r){var nm=r.a&&r.a!=='Anonymous'?r.a.split(' ')[0]:'there';return r.s>=4?'Hi '+nm+', thank you for taking the time to leave us a review. We are glad you enjoyed your visit and we hope to welcome you back to Maki & Ramen '+SITE.name+' soon.':'Hi '+nm+', thank you for your feedback and we are sorry your visit did not meet the standard we aim for. We have shared this with the team at '+SITE.name+' and would like to put it right. Please get in touch with the restaurant directly so we can look into it properly.'}
 function grepForm(r){var d=S.gdraft&&S.gdraft[r.id]!=null?S.gdraft[r.id]:grepDraft(r);return '<div class="grep" data-grepbox="'+r.id+'"><textarea id="gr_'+r.id+'" aria-label="Reply" maxlength="4000">'+esc(d)+'</textarea><div class="row2"><button type="button" class="btn sm pri" data-gsend="'+r.id+'">Post to Google</button><button type="button" class="btn sm" data-gcancel="'+r.id+'">Cancel</button><span class="small">Posts publicly under the restaurant\'s name</span></div></div>'}
 function grepSend(r,text){var btn=document.querySelector('[data-gsend="'+r.id+'"]');if(btn){btn.disabled=true;btn.textContent='Posting...'}
-  fetch(GRH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'reply',site:SCODE,rid:r.g[0],loc:r.g[1],text:text,by:S.soName.GM||'GM'})}).then(function(x){return x.json()}).then(function(x){
+  fetch(GRH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:SITE.gk||'',op:'reply',site:SCODE,rid:r.g[0],loc:r.g[1],text:text,by:S.soName.GM||'GM'})}).then(function(x){return x.json()}).then(function(x){
     if(!x||!x.ok){if(btn){btn.disabled=false;btn.textContent='Post to Google'}return toast('Google said no: '+((x&&x.error)||'error'))}
     S.repl[r.id]=nowIso();S.gdone=S.gdone||{};S.gdone[r.id]=1;S.gopen=null;if(S.gdraft)delete S.gdraft[r.id];queue('replied',{id:r.id,google:1});save();renderDaily();renderOb();toast('Reply posted to Google')
   }).catch(function(){if(btn){btn.disabled=false;btn.textContent='Post to Google'}toast('No signal, reply not posted. Try again')})}
@@ -2055,11 +2055,11 @@ function rtwBlock(){var W=rtwWatch(),ex=W.filter(function(x){return x.i.days<0})
 function onbTick(key,box){if(!ASH){box.checked=false;return toast('No web app link on this page, tick it in the tracker')}
   var p=key.split('|'),row=+p[0],col=p[1],r=onbRows().filter(function(x){return x[0]===row})[0];if(!r){box.checked=false;return}
   var i=ONB_COLS.map(function(c){return c[0]}).indexOf(col);S.onb[key]=nowIso();r[3][i]=true;save();renderTeam();toast('Ticked '+ONB_COLS[i][1]+' for '+r[2]+'. Writing to the tracker');
-  fetch(ASH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'onb',site:SCODE,row:row,col:col,name:r[2],by:S.pos||S.role||''})}).then(function(x){return x.json()}).then(function(x){
+  fetch(ASH,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:ASK,op:'onb',site:SCODE,row:row,col:col,name:r[2],by:S.pos||S.role||''})}).then(function(x){return x.json()}).then(function(x){
     if(x&&x.ok){toast(x.dup?'Already ticked in the tracker':'Ticked in the tracker');return}
     delete S.onb[key];r[3][i]=false;save();renderTeam();toast('Tracker said no: '+((x&&x.error)||'error'))
   }).catch(function(){toast('No signal, the tick stays on this device until the tracker is reachable');})}
-function onbPull(){if(!ASH||navigator.onLine===false||!(TEAM.rows&&TEAM.rows.length))return;fetch(ASH+'?onb='+encodeURIComponent(SCODE)).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok||!Array.isArray(r.rows))return;
+function onbPull(){if(!ASH||navigator.onLine===false||!(TEAM.rows&&TEAM.rows.length))return;fetch(ASH+'?onb='+encodeURIComponent(SCODE)+'&k='+encodeURIComponent(ASK)).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok||!Array.isArray(r.rows))return;
   var live={};r.rows.forEach(function(x){live[x[0]]=x});var ch=false;
   TEAM.rows.forEach(function(t){var l=live[t[0]];if(!l||l[1]!==t[2])return;l[2].forEach(function(v,i){if(!!t[3][i]!==!!v){t[3][i]=!!v;ch=true}if(v)delete S.onb[t[0]+'|'+ONB_COLS[i][0]]})});
   if(ch){save();renderTeam()}}).catch(function(){})}
