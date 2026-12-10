@@ -429,14 +429,23 @@ def build(site, day, now, k, vnames=None):
         x['bill'] = x['tid'] or ('r' + x['rc'])
         x['eat'] = x['mode'] == 'eat in'; x['take'] = x['mode'] == 'takeaway'
         x['staff'] = bool(re.search(r'staff', x['tab'] + ' ' + x['tt'], re.I))
+        x['comp'] = bool(re.search(r'\bcomp|waste|director', x['tt'] or '', re.I))      # 10/12/2026 (Michael: comp is not part of this, 10000000%): Kobas marks a comped, wasted or director line in Transaction Type
         x['closed'] = True if final else ((x['tid'] in closed) if (x['eat'] and A is not None) else (not x['eat']))       # delivery / takeaway has no table to close; a finished day counts every order
         for u, rx in UPS.items(): x[u] = bool(re.search(rx, x['item'], re.I))
-        if x['miso'] and not (x['rev'] or 0) > 0: x['miso'] = False      # 09/12/2026 (Michael): a katsu comes with a miso soup automatically; only a miso soup that is paid for is an upsell
+        if not (x['rev'] or 0) > 0:      # 10/12/2026 (Michael: it needs to be paid for): an upsell only counts when the customer paid for it (was miso soup only, 09/12)
+            for u in UPS: x[u] = False
+        if False and x['miso'] and not (x['rev'] or 0) > 0: x['miso'] = False      # 09/12/2026 (Michael): a katsu comes with a miso soup automatically; only a miso soup that is paid for is an upsell
     if nocat: flags.append('No Kobas category for: ' + ', '.join(sorted(nocat)[:8]))
     unmapped = len({x['order'] for x in rows if x['eat'] and not x['tid']}) if A is not None else 0
     if unmapped and not final: flags.append(f'{unmapped} eat in orders could not be tied to a table: counted as open')
 
     E = [x for x in rows if x['eat'] and not x['staff']]; EC = [x for x in E if x['closed']]
+    # 10/12/2026 (Michael: the bill has to be paid for it to count, comp out): the upsell, ramen + sushi and bill counts leave out every
+    # comp / waste / director line and every bill that came to nothing (a comp tab, a fully free bill). Sales, covers and SPH are untouched.
+    _bt = {}
+    for x in E: _bt[x['bill']] = _bt.get(x['bill'], 0.0) + (x['rev'] or 0)
+    for x in rows: x['paid'] = bool(x['eat'] and not x['staff'] and not x['comp'] and _bt.get(x['bill'], 0) > 0.005)
+    EP = [x for x in E if x['paid']]; ECP = [x for x in EP if x['closed']]
     def units(X): return {u: sum(1 for x in X if x[u]) for u in UPS}
     def bills(X):
         b = {}
@@ -452,7 +461,7 @@ def build(site, day, now, k, vnames=None):
     rev_sit = round(rev_closed_eat + rev_take, 2)      # 26/11/2026: sit in = eat in + takeaway, the cash up basis
     rev_closed_all = round(rev_closed_eat + rev_take + sum(x['rev'] for x in rows if not x['eat'] and not x['take'] and not x['staff']) * vf['delivery'], 2)
     per100 = (lambda n: round(100.0 * n / covers, 1)) if covers else (lambda n: None)
-    uc = units(EC); pc = pair(EC)
+    uc = units(ECP); pc = pair(ECP)
     ok = A is not None or final
     sales_src = 'till, cash up basis'
     if final:      # 27/11/2026: once the site has cashed up, the Cash Log's own net sales x 1.2 ARE the cash up (it also carries refunds the till lines do not)
@@ -464,7 +473,7 @@ def build(site, day, now, k, vnames=None):
                    'sph': round(rev_sit / covers, 2) if (covers and ok) else None, 'tables': len(bills(EC)),
                    'upsell_per_100_covers': {u: per100(n) for u, n in uc.items()}, 'sushi_per_100_covers': per100(pc['sushi']), 'ramen_per_100_covers': per100(pc['bowls'])}
     o['open_tables'] = len(bills([x for x in E if not x['closed']])) if ok else None
-    o['rung'] = {'upsell': units(E), 'pair': pair(E)}
+    o['rung'] = {'upsell': units(EP), 'pair': pair(EP)}; o['paid_only'] = 1
     tgt = day_target(site, day); o['target'] = tgt
     if tgt is None: flags.append('No day sales target in site_cc/data/%s/labour.json' % site)
     close_h = 23.0; now_h = now.hour + now.minute / 60.0
@@ -474,15 +483,16 @@ def build(site, day, now, k, vnames=None):
     H = {}
     for x in E:
         h = H.setdefault(x['time'][:2], {'h': x['time'][:2], 'still': 0, 'spark': 0, 'eda': 0, 'kim': 0, 'miso': 0, 'bowls': 0, 'sushi': 0, 'sales_closed': 0.0})
-        for u in UPS: h[u] += x[u]
-        h['bowls'] += x['ramen']; h['sushi'] += x['sushi']
+        if x['paid']:
+            for u in UPS: h[u] += x[u]
+            h['bowls'] += x['ramen']; h['sushi'] += x['sushi']
         if x['closed']: h['sales_closed'] = round(h['sales_closed'] + x['rev'], 2)
     HA = {}   # closed sales of every kind (eat in closed tables + delivery and takeaway) by the hour rung: the wage % basis
     for x in rows:
         if x['closed'] and not x['staff']: HA[x['time'][:2]] = round(HA.get(x['time'][:2], 0.0) + x['rev'], 2)
     S = {}
     NM = {}
-    for x in E:
+    for x in EP:
         nm = re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I); i = initials(nm); S.setdefault(i, []).append(x)
         if who(nm) not in NM.setdefault(i, []): NM[i].append(who(nm))
     o['servers'] = sorted(({'i': i, 'n': ' / '.join(sorted(NM[i])), **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
