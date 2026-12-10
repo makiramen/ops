@@ -57,7 +57,7 @@ def build(d):
         [''],
         ['WHAT THIS IS'],
         ['Source', 'Kobas Cloud (the till system). Two Kobas reports per venue per week: All Item Sales, and Discounts.'],
-        ['Refresh', 'Twice a day, 09:05 and 15:05 UTC (13:05 and 19:05 Dubai). Runs in the cloud, no laptop needed.'],
+        ['Refresh', 'Twice a day, at 09:05 and 15:05 UK time (13:05 and 19:05 Dubai in winter, one hour earlier in Dubai during UK summer time). Runs in the cloud, no laptop needed.'],
         ['Grain', 'One row per site, per week (Monday to Sunday), per item or per discount. Weekly only: no daily figures, no customer level data.'],
         ['Late edits', 'The current week and the last two full weeks are pulled again on every run. Older weeks are final.'],
         ['Owner', 'Michael Salvador. Built and maintained by Claude. Questions: michael@makiramen.com'],
