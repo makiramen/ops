@@ -425,6 +425,9 @@ def build(site, day, now, k, vnames=None):
         c = x['cat'] or ''
         x['ramen'] = bool((re.match(r'(vegan )?ramen', c, re.I) or (re.search(r'special|lunch', c, re.I) and re.search(r'ramen', x['item'], re.I))) and not re.search(r'surcharge', x['item'], re.I))
         x['sushi'] = bool(re.search(SUSHI_RX, c, re.I))
+        # 12/12/2026 (Michael: ramen or main + sushi worked out per cover; mains are ramen, katsu curry, donburi, yaki soba): each main is 1 cover
+        x['main'] = bool(x['ramen'] or (re.search(r'donburi|yaki ?soba', c, re.I) and not re.search(r'bites|surcharge|^extra', x['item'], re.I))
+                         or (re.search(r'special|lunch|tofoo', c, re.I) and re.search(r'ramen|katsu curry|katsu$|yaki ?soba|teriyaki rice|don$', x['item'].strip(), re.I) and not re.search(r'surcharge|frozen', x['item'], re.I)))
         x['tid'] = order_tab.get(x['order'])
         x['bill'] = x['tid'] or ('r' + x['rc'])
         x['eat'] = x['mode'] == 'eat in'; x['take'] = x['mode'] == 'takeaway'
@@ -454,7 +457,8 @@ def build(site, day, now, k, vnames=None):
     def pair(X):
         B = bills(X); rb = [b for b in B if any(x['ramen'] for x in b)]
         bowls = sum(1 for x in X if x['ramen']); su = sum(1 for x in X if x['sushi'])
-        return {'bowls': bowls, 'sushi': su, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
+        mains = sum(1 for x in X if x['main']); pairs = sum(min(sum(1 for x in b if x['main']), sum(1 for x in b if x['sushi'])) for b in B)      # 12/12/2026: per table, pairs = the lower of mains and sushi
+        return {'bowls': bowls, 'sushi': su, 'mains': mains, 'pairs': pairs, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
                 'sushi_per_10_ramen': round(10.0 * su / bowls, 1) if bowls else None}
     rev_closed_eat = round(sum(x['rev'] for x in EC) * vf['eat in'], 2)
     rev_take = round(sum(x['rev'] for x in rows if x['take'] and not x['staff']) * vf['takeaway'], 2)
@@ -496,6 +500,19 @@ def build(site, day, now, k, vnames=None):
         nm = re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I); i = initials(nm); S.setdefault(i, []).append(x)
         if who(nm) not in NM.setdefault(i, []): NM[i].append(who(nm))
     o['servers'] = sorted(({'i': i, 'n': ' / '.join(sorted(NM[i])), **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
+    if os.environ.get('PREVIEW_CHK') and A is not None:      # 12/12/2026 (Michael: closing a tab must not count as a bill, only adding an item): counts only, no names
+        nrm = lambda n: re.sub(r'\s+', ' ', re.sub(r'\s+-\s+till.*$', '', n or '', flags=re.I)).strip().lower()
+        ring = {e['tgt'].strip(): nrm(e['staff']) for e in A if e['act'] == 'addtotab' and e['obj'] == 'order'}
+        closer = {tab_id(e['tgt']): nrm(e['staff']) for e in A if e['act'] == 'finalpayment' and e['obj'] == 'tab' and tab_id(e['tgt'])}
+        od = {}
+        for x in EP: od.setdefault(x['order'], x)
+        both = [(nrm(x['src']), ring[o_]) for o_, x in od.items() if o_ in ring]
+        tabsrc = {}
+        for x in EP:
+            if x['tid']: tabsrc.setdefault(x['tid'], set()).add(nrm(x['src']))
+        ct = [(t, closer[t]) for t in tabsrc if t in closer]
+        o['chk'] = {'orders': len(both), 'source_is_ringer': sum(1 for a_, b_ in both if a_ == b_), 'paid_tabs_closed': len(ct), 'closer_rang_nothing': sum(1 for t, c_ in ct if c_ not in tabsrc[t]),
+                    'tabs_1_person': sum(1 for t in tabsrc if len(tabsrc[t]) == 1), 'tabs_2plus': sum(1 for t in tabsrc if len(tabsrc[t]) > 1), 'receipt_bills': len({x['bill'] for x in EP if not x['tid']})}
     if A is not None:
         rid = None
         try: rota, rid = rota_today(k, vid, day)
