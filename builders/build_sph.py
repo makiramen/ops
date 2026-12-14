@@ -20,19 +20,29 @@ UK = ('still', 'spark', 'eda', 'kim')
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); A = ap.parse_args(); R = A.root
+    ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True)
+    ap.add_argument('--franchise', action='store_true')      # 14/12/2026 (Michael: SPH tab on MAF4): the same feed for franchise sites with sph_tab in sites.json -> data/sph/sph_f.json, from data/upsell/fdays and names_f.json. The corporate feed never carries a franchise.
+    A = ap.parse_args(); R = A.root; F = A.franchise
     SJ = json.load(open(os.path.join(R, 'site_cc', 'sites.json')))
-    meta = {c: v for c, v in SJ['sites'].items() if not v.get('franchise')}
+    meta = {c: v for c, v in SJ['sites'].items() if (v.get('franchise') and v.get('sph_tab') if F else not v.get('franchise'))}
     files = sorted(glob.glob(os.path.join(R, 'data', 'all_sites_wc_*.json')))[-KEEP_WEEKS:]
     weeks = [re.search(r'(\d{4}-\d{2}-\d{2})', os.path.basename(f)).group(1) for f in files]
     sph = {}; cov = {}; info = {}
     for wc, f in zip(weeks, files):
         for c, s in (json.load(open(f)).get('sites') or {}).items():
-            if not isinstance(s, dict) or s.get('franchise') or c not in meta: continue
+            if not isinstance(s, dict) or (s.get('franchise') and not F) or c not in meta: continue
             k = s.get('kpis') or {}; v = (k.get('sph') or {}).get('actual'); n = (k.get('covers') or {}).get('actual')
             if isinstance(v, (int, float)) and v > 0 and isinstance(n, (int, float)) and n > 0:
                 sph.setdefault(c, {})[wc] = round(float(v), 2); cov.setdefault(c, {})[wc] = int(n)
             info[c] = {'cluster': s.get('cluster') or meta[c].get('cluster')}
+    if F:      # weeks before the AM Control Centre carried the site (MAF4: before w/c 09/11/2026) come from the franchise KPI sheet feed (Matt's sheet, site_cc/data/<site>/weekly.json: covers, SPH)
+        for c in meta:
+            try: WJ = json.load(open(os.path.join(R, 'site_cc', 'data', c, 'weekly.json')))
+            except Exception: continue
+            for r in WJ.get('main') or []:
+                if r[0] in weeks and r[0] not in sph.get(c, {}) and isinstance(r[4], (int, float)) and r[4] > 0 and isinstance(r[3], (int, float)) and r[3] > 0:
+                    sph.setdefault(c, {})[r[0]] = round(float(r[4]), 2); cov.setdefault(c, {})[r[0]] = int(r[3])
+            info.setdefault(c, {'cluster': meta[c].get('cluster')})
     # week in progress from the nightly Kobas pull
     wtd = None
     kf = sorted(glob.glob(os.path.join(R, 'data', 'kobas', 'wc_*.json')))
@@ -81,7 +91,7 @@ def main():
                     l, lc = ly_of(c, [day], 1); dsph.setdefault(day, {})[c] = [round(d['sit_in_gross'] / d['covers'], 2), int(d['covers']), l, lc]
     # upsell days
     days = {}
-    for f in sorted(glob.glob(os.path.join(R, 'data', 'upsell', 'days', '*.json'))):
+    for f in sorted(glob.glob(os.path.join(R, 'data', 'upsell', 'fdays' if F else 'days', '*.json'))):
         try: d = json.load(open(f)); days[d['day']] = d.get('sites') or {}
         except Exception: continue
     def monday(iso):
@@ -102,7 +112,7 @@ def main():
                 for i in range(min(12, len(r) - 1)): p[i] += r[1 + i]
     uweeks = sorted(uw)[-UPS_WEEKS:]
     # 08/12/2026 (Michael: attach names to who sold what): initials -> first name + surname initial, from the upsell archive
-    try: NM = json.load(open(os.path.join(R, 'data', 'upsell', 'names.json')))
+    try: NM = json.load(open(os.path.join(R, 'data', 'upsell', 'names_f.json' if F else 'names.json')))
     except Exception: NM = {}
     qr = lambda n: 'QR code' if re.match(r'(CIC(\s*\d|$)|restaurant\b)', n.strip(), re.I) else n      # 08/12/2026 (Michael): CIC is QR code payments, not a person
     seen = {}
@@ -111,7 +121,7 @@ def main():
     last_days = sorted(days)[-21:]      # this week, last week and the week before, day by day
     # 09/12/2026 (Michael: hide everyone who is BOH from Individuals): data/upsell/depts.json (site_cc/live/pull_depts.py, Kobas rota departments).
     # A login is BOH when its name is BOH at its own site, or is on no list there and BOH (never FOH) somewhere else in the group.
-    try: DP = (json.load(open(os.path.join(R, 'data', 'upsell', 'depts.json'))).get('sites') or {})
+    try: DP = (json.load(open(os.path.join(R, 'data', 'upsell', 'depts_f.json' if F else 'depts.json'))).get('sites') or {})
     except Exception: DP = {}
     allb = {n for m in DP.values() for n, v in m.items() if v == 'BOH'} - {n for m in DP.values() for n, v in m.items() if v == 'FOH'}
     def is_boh(c, n): return (DP.get(c) or {}).get(n) == 'BOH' or (n not in (DP.get(c) or {}) and n in allb)
@@ -120,7 +130,7 @@ def main():
     order = [c for c in meta if (weeks and weeks[-1] in sph.get(c, {})) or (wtd and c in wtd['sites'])]
     out = {
         'generated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'target': TARGET, 'weeks': weeks,
-        'clusters': {g: {'am': v.get('am'), 'dam': v.get('dam')} for g, v in (SJ.get('clusters') or {}).items()},
+        'clusters': {} if F else {g: {'am': v.get('am'), 'dam': v.get('dam')} for g, v in (SJ.get('clusters') or {}).items()},
         'sites': [{'code': c, 'name': meta[c].get('name') or c, 'cluster': (info.get(c) or {}).get('cluster') or meta[c].get('cluster'),
                    'sph': [sph.get(c, {}).get(w) for w in weeks], 'cov': [cov.get(c, {}).get(w) for w in weeks],
                    'ly': [x[0] for x in lys[c]], 'lyc': [x[1] for x in lys[c]]} for c in order],
@@ -136,12 +146,12 @@ def main():
                 'srv_days': {d: {c: v.get('srv') or [] for c, v in days[d].items() if c in meta} for d in sorted(days) if monday(d) in uweeks[-2:]},
                 'srv_day': ({c: v.get('srv') or [] for c, v in days[last_days[-1]].items() if c in meta} if last_days else {})},
     }
-    dst = os.path.join(R, 'data', 'sph'); os.makedirs(dst, exist_ok=True); fp = os.path.join(dst, 'sph.json')
+    dst = os.path.join(R, 'data', 'sph'); os.makedirs(dst, exist_ok=True); fp = os.path.join(dst, 'sph_f.json' if F else 'sph.json')
     try: old = json.load(open(fp))
     except Exception: old = None
     same = old is not None and {k: v for k, v in old.items() if k != 'generated'} == json.loads(json.dumps({k: v for k, v in out.items() if k != 'generated'}))
     if not same: json.dump(out, open(fp, 'w'), separators=(',', ':'))      # an unchanged feed is left alone: no commit, no Pages deploy
-    print('sph.json:', len(weeks), 'closed weeks', weeks[0] if weeks else None, 'to', weeks[-1] if weeks else None, '| sites', len(order),
+    print('sph_f.json:' if F else 'sph.json:', len(weeks), 'closed weeks', weeks[0] if weeks else None, 'to', weeks[-1] if weeks else None, '| sites', len(order),
           '| week in progress', wtd and (wtd['wc'], wtd['through']), '| upsell days', len(days), out['ups']['first'], 'to', out['ups']['last'])
 
 

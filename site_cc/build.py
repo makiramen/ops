@@ -21,7 +21,7 @@ TN=[] if SC.get('franchise') else [k for k,v in TIERS.items() if CODE in v]   # 
 SITE={'code':CODE,'name':SC['name'],'label':SC.get('label') or CODE,'cluster':SC.get('cluster',''),'am':SC.get('am',''),'dam':SC.get('dam',''),
       'tier':TN[0] if TN else None,'tiers':TIERS,'dec':(SJ.get('clusters') or {}).get(SC.get('cluster'),{}).get('dec',''),'sph':SC.get('sph',22),'gm':None,'tierSites':TIERS[TN[0]] if TN else [],'compTab':SC.get('compliance_tab'),
       'has':{'delivery':SC.get('delivery',True)!=False,'loyalty':bool(SC.get('loyalty_venue')),'mapal':bool(SC.get('mapal_location')),'broth':bool(SC.get('broth_label')),'comp':bool(SC.get('compliance_tab'))},
-      'sites':[],'franchise':bool(SC.get('franchise'))}   # 08/10/2026 (Michael): no site switcher on the page, a site sees only itself. 11/11/2026: franchise true (MAF3) = no league, no efficiency score, no fleet or cluster aggregate, FRANCHISE badge
+      'sites':[],'franchise':bool(SC.get('franchise')),'sphTab':bool(SC.get('sph_tab'))}   # 08/10/2026 (Michael): no site switcher on the page, a site sees only itself. 11/11/2026: franchise true (MAF3) = no league, no efficiency score, no fleet or cluster aggregate, FRANCHISE badge
 
 # Weekly KPI rows and Deliveroo weekly (pull_amcc.py writes weekly.json)
 W=J('weekly.json');main=W['main'];droo=W['droo']

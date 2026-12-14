@@ -61,6 +61,20 @@ jobs:
         run: python3 site_cc/live/pull_depts.py data/upsell 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build data/sph/sph.json
         run: python3 builders/build_sph.py --root . 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      # 14/12/2026 (Michael: SPH tab on MAF4): franchise sites with sph_tab in site_cc/sites.json get their own archive
+      # (data/upsell/fdays/) and their own feed (data/sph/sph_f.json). Nothing here touches the corporate files above.
+      # 100 days back covers Braehead from its opening (16/09/2026); only days not yet on file are read.
+      - name: Archive finished upsell days, franchise sites with the SPH tab (Kobas)
+        continue-on-error: true
+        env:
+          TZ: Europe/London
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+        run: python3 site_cc/live/archive_upsell.py --root . --franchise --days 100 --minutes 10 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build data/sph/sph_f.json (franchise)
+        continue-on-error: true
+        run: python3 builders/build_sph.py --root . --franchise 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit and push if changed
         env:
           GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}

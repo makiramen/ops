@@ -74,3 +74,22 @@ Mapal is the only nomination route. The page nomination form is removed (it only
 - Preview now shows Sun 13/12 (the real live file from branch live-data) with mains and pairs for 16/11 to 13/12 from a side branch run (probe-percover-1412, counts and initials only), so day, this week, last week and December carry a real main + sushi %; 4 and 13 weeks wait for the back log.
 - 12:41 Dubai ruling (Michael: AM CC stays in the same format, with ranking and the updated maths for 1 main + 1 roll): sph_view.js and indiv_view.js. Every 'Ramen + sushi on 1 bill' figure on the AM CC SPH tab becomes 'Main + sushi per cover' = main + sushi pairs / mains (site table, upsells by item, who was working, Individuals cards, people table, a person opened), from m, pr on the site lines and columns 11, 12 on the people rows; n/a for a period with a week not read again yet. Individuals people table gets a first column #: the place on upsells vs bills within the scope shown (10 bills a day, 25 a week, 20 a week over longer periods, cap 200), gold, silver and bronze for the top three, and the table opens sorted on it. The one off login rule (under 5 bills at 100%) reads main + sushi instead of ramen + sushi bills. Cache versions sph_view.js?v=20261214b, indiv_view.js?v=20261214a. Tested headless on the patched main with the live feed: Site (all periods, upsells by item, a site opened), Individuals (all periods, a person opened, header sorts): no errors. Known: Ikigai shows 0.0% (no sushi on the menu).
 - 12:47 Dubai ruling (Michael: remove Kei): Kei C. (M17, and the same login at M19) is left out of the Site CC league (top 10, places, week's winners) and gets no place, medal or top upseller on the AM CC Individuals table. The sales stay in the site figures and on the site's own who sold what. Lists: LG_OUT in site_cc/src.html, OUT in indiv_view.js.
+
+## 14/12/2026 21:40 Dubai (Michael): MAF4 Braehead, delivery shown and the SPH tab switched on
+- sites.json MAF4: delivery true (was false; Matt's KPI sheet shows delivery sales most weeks), sph_tab true (new key).
+  Delivery sales now show from the cash up. The Deliveroo ops tab stays "no data" until Braehead has rows in the Deliveroo Daily Master
+  (no MAF4 site_code there on 14/12), so "Deliveroo daily" reads as late data on the page until then.
+- SPH tab for a franchise: build.py passes SITE.sphTab; src.html SPH_ON = sph_tab for a franchise, and a franchise page reads
+  data/sph/sph_f.json, never the corporate data/sph/sph.json. New LG_ON: the League tab and the group league card beside
+  "Who has sold what" stay corporate only. No Live tab for a franchise (unchanged).
+- builders/build_sph.py --franchise writes data/sph/sph_f.json (franchise sites with sph_tab only, same shape). Closed weeks from the
+  AM CC weekly files; weeks before the AM CC carried the site (MAF4: before w/c 09/11) from Matt's KPI sheet feed (weekly.json).
+  The corporate feed was compared before and after: identical.
+- site_cc/live/archive_upsell.py --franchise keeps the franchise upsell days in data/upsell/fdays/ (corporate days untouched).
+  Servers are till initials only: no names file for a franchise until Michael rules on showing the franchisee's staff names
+  (the repo is public). BOH is not filtered for a franchise yet (pull_depts.py is corporate only).
+- .github/workflows/sph-tab.yml: two extra steps (franchise archive, 100 days back, 10 minute box; franchise feed), both continue-on-error.
+- Tested in a headless browser: MAF4 as GM (SPH tab shows 13 weeks, no League tab, corporate feed never requested, no page errors)
+  and M7 as GM (Live, SPH and League unchanged). The Kobas pull for venue 63 could not be run from here: first proof is the next
+  SPH tab workflow run.
+

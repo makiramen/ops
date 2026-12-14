@@ -46,15 +46,23 @@ def compact(o):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--days', type=int, default=3)
-    ap.add_argument('--minutes', type=float, default=20); A = ap.parse_args()
-    out = os.path.join(A.root, 'data', 'upsell', 'days'); os.makedirs(out, exist_ok=True)
+    ap.add_argument('--minutes', type=float, default=20)
+    # 14/12/2026 (Michael: SPH tab on MAF4): --franchise archives the franchise sites that carry the SPH tab (sites.json sph_tab) into
+    # data/upsell/fdays/, apart from the corporate days so no corporate view can pick them up. Servers stay as till initials: no names
+    # file is written for a franchise (their staff are the franchisee's employees; names wait for Michael's ruling).
+    ap.add_argument('--franchise', action='store_true'); A = ap.parse_args(); F = A.franchise
+    out = os.path.join(A.root, 'data', 'upsell', 'fdays' if F else 'days'); os.makedirs(out, exist_ok=True)
     now = datetime.datetime.now(PL.UK).replace(tzinfo=None)
     # yesterday is finished from 06:00 UK (the Live tab's own final pull is 06:30); before that the newest day is the day before
     last = now.date() - datetime.timedelta(1 if now.hour >= 6 else 2)
     sites = [s.strip() for s in (os.environ.get('LIVE_SITES') or DEFAULT_SITES).split(',') if s.strip()]
     sites = [s for s in sites if s in PL.V and s not in PL.FRANCHISE]
+    if F:
+        SJ = json.load(open(os.path.join(A.root, 'site_cc', 'sites.json')))['sites']
+        sites = [c for c, v in SJ.items() if v.get('franchise') and v.get('sph_tab') and v.get('live') and c in PL.V]
+        if not sites: print('upsell archive (franchise): no franchise site carries the SPH tab'); return 0
     nf = os.path.join(A.root, 'data', 'upsell', 'names.json')
-    try: NAMES = json.load(open(nf))
+    try: NAMES = {} if F else json.load(open(nf))
     except Exception: NAMES = {}
     tried = set(NAMES.pop('_tried', []))      # days already re-read for names: never pulled twice for that reason
     todo = []
@@ -64,7 +72,7 @@ def main():
         try:
             SS = json.load(open(f)).get('sites', {})
             if n < 3 and any(not v.get('cs') for v in SS.values()): todo.append(d)
-            elif d.isoformat() not in tried and any(r[0] not in NAMES.get(s, {}) for s, v in SS.items() for r in v.get('srv') or []): todo.append(d)
+            elif not F and d.isoformat() not in tried and any(r[0] not in NAMES.get(s, {}) for s, v in SS.items() for r in v.get('srv') or []): todo.append(d)
         except Exception: todo.append(d)
     # 09/12/2026 (Michael: back log the miso soup in line with everything else): every day on file from before miso soup became
     # the 5th upsell is read again once, newest first, whatever --days says, and the time box stretches until they are done.
@@ -104,7 +112,7 @@ def main():
         def one(s):
             try:
                 o = PL.build(s, d, now, k, {})
-                for r in o.get('servers') or []:
+                for r in ([] if F else o.get('servers') or []):
                     if r.get('n'): NAMES.setdefault(s, {})[r['i']] = r['n']
                 return s, compact(o)
             except Exception as e: print('ERR', s, d, repr(e)[:200], file=sys.stderr); return s, 'ERR'
@@ -120,7 +128,7 @@ def main():
         json.dump({'day': d.isoformat(), 'v': 3, 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
         if not errs: tried.add(d.isoformat())
         if d in miso: mtried.add(d.isoformat()); mtried.add('v2:' + d.isoformat()); mtried.add('v3:' + d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
-        json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
+        if not F: json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
         done += 1
         print(d, 'sites', len(S), 'upsells', sum(sum(v['u']) for v in S.values()), 'ramen bills', sum(v['rb'] for v in S.values()), 'errors', errs or 'none', flush=True)
     return 0
