@@ -44,7 +44,7 @@
   function money(v){ return v == null ? NA : '£' + v.toFixed(2); }
   function num(v){ return v == null ? '' : v.toFixed(4); }
   function T(){ return D.target.now; }
-  function rag(v){ return v == null ? 'n' : v >= T() ? 'g' : v >= T() - 2 ? 'a' : 'r'; }
+  function rag(v){ return v == null ? 'n' : v >= T() ? 'g' : (!(window.OKR27 && window.OKR27.on()) && v >= T() - 2) ? 'a' : 'r'; }   /* 2027: red below the target, no amber */
   function pill(c, t){ return '<span class="sph-pill ' + c + '">' + t + '</span>'; }
   function gapPill(v){ return v == null ? '' : ' ' + pill(rag(v), (v >= T() ? '+' : '-') + '£' + Math.abs(v - T()).toFixed(2)); }
   function chg(a, b){ if (a == null || b == null) return NA; var d = a - b; if (Math.abs(d) < 0.005) return '<span class="sph-na">= £0.00</span>'; return '<span class="' + (d > 0 ? 'sph-up' : 'sph-dn') + '">' + (d > 0 ? '▲ +' : '▼ -') + '£' + Math.abs(d).toFixed(2) + '</span>'; }

@@ -122,7 +122,7 @@
     if (metric === 'sales'){ var t = ctx.target; if (!t) return ''; var vt = pctChange(v, t); return vt >= 0 ? 'green' : vt >= -10 ? 'amber' : 'red'; }
     if (metric === 'vst')   return v >= 0 ? 'green' : v >= -10 ? 'amber' : 'red';
     if (metric === 'covers'){ if (ctx.prev == null) return ''; var cw = pctChange(v, ctx.prev); return cw == null ? '' : cw >= 0 ? 'green' : cw >= -5 ? 'amber' : 'red'; }
-    if (metric === 'sph'){ var st = ctx.sphT != null ? ctx.sphT : 22; return v >= st ? 'green' : v >= st - 2 ? 'amber' : 'red'; }
+    if (metric === 'sph'){ var st = ctx.sphT != null ? ctx.sphT : 22; return v >= st ? 'green' : (!(window.OKR27 && window.OKR27.on(window.currentWeekKey)) && v >= st - 2) ? 'amber' : 'red'; }
     if (metric === 'wage')   return (typeof wageRag === 'function') ? wageRag(v) : (v <= 21 ? 'green' : v <= 23 ? 'amber' : 'red');
     if (metric === 'food')   return (typeof foodRag === 'function') ? foodRag(v) : (v <= 25 ? 'green' : v <= 28 ? 'amber' : 'red');
     if (metric === 'score')  return v >= 95 ? 'green' : v >= 80 ? 'amber' : 'red';

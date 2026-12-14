@@ -185,6 +185,8 @@ ND=lambda v:v.replace(' \u2014 ',', ').replace('\u2014',', ').replace('\u2013','
 import sys as _s;_s.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','builders'))
 from usage_beacon import LOG_URL as _logurl  # 20/10/2026: the gate posts 'entered' rows (position, no names) to the same Area Room log sheet as the beacon
 T['__LOGURL__']=_logurl
+# 14/12/2026: the shared 2027 OKR bands (repo root okr_targets.js) are inlined so every site page carries them
+T['__OKR__']=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','okr_targets.js')).read()
 for k,v in T.items():s=s.replace(k,ND(v))
 
 # Stale feed bar: shows only when a feed is late, Maki orange, never hides the data

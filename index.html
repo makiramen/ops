@@ -2534,6 +2534,7 @@
   <div class="modal" id="modal"></div>
 </div>
 
+<!-- 2027 OKR bands, one shared file (14/12/2026) --><script src="okr_targets.js?v=20261214"></script>
 <script>
 /* =====================================================================
    PART B — RUNTIME DATA LOADER (numbers live, narrative curated)
@@ -3333,7 +3334,9 @@ function weekTarget(code, key){
   if (o.sites.indexOf('*') === -1 && o.sites.indexOf(c) === -1) return null;
   return o[key] != null ? o[key] : null;
 }
-function wageTarget(code){ const w = weekTarget(code, 'wage'); return w != null ? w : 22; }
+// 14/12/2026 (Michael): the control centres swap to the 2027 OKR set from w/c 04/01/2027. Bands live in okr_targets.js (one place to change them); earlier weeks keep theirs.
+function okrOn(){ return !!(window.OKR27 && window.OKR27.on(window.currentWeekKey)); }
+function wageTarget(code){ const w = weekTarget(code, 'wage'); return w != null ? w : (okrOn() ? window.OKR27.wage.green : 22); }
 function wageScoreTarget(code){ const w = weekTarget(code, 'wage'); return w != null ? w : 21; }
 
 const THEMES = [
@@ -4144,7 +4147,7 @@ function wageRag(w, code) {
   w = Math.round(w * 100) / 100;
   const g = wageTarget(code);   // 22 unless a WEEK_TARGETS override applies
   if (w <= g) return 'green';
-  if (w <= g + 2) return 'amber';
+  if (w <= (okrOn() && weekTarget(code, 'wage') == null ? window.OKR27.wage.amber : g + 2)) return 'amber';
   return 'red';
 }
 function foodRag(f) {
@@ -4160,14 +4163,14 @@ function foodVarRag(v) {
   if (v == null) return 'na';
   const a = Math.abs(v);
   if (a <= 5) return 'green';
-  if (a <= 7.5) return 'amber';
+  if (!okrOn() && a <= 7.5) return 'amber';   // 2027: beyond 5% is red, no amber
   return 'red';
 }
 function ratingRag(r) {
   // Lifetime Google star rating (information only)
   if (r == null) return 'na';
   if (r >= 4.7) return 'green';
-  if (r >= 4.5) return 'amber';
+  if (r >= (okrOn() ? window.OKR27.google.amber : 4.5)) return 'amber';
   return 'red';
 }
 
@@ -4186,7 +4189,7 @@ function weeklyRatingRag(wr) {
   // OKR target: weekly average ≥4.7
   if (wr == null) return 'na';
   if (wr >= 4.7) return 'green';
-  if (wr >= 4.5) return 'amber';
+  if (wr >= (okrOn() ? window.OKR27.google.amber : 4.5)) return 'amber';
   return 'red';
 }
 
@@ -4198,6 +4201,7 @@ function sphTarget(code) {
   const c = String(code);
   if (/nori/i.test(c) || c === 'MAF-NQ') return 35;
   if (c === 'IKI2') return 21;
+  if (okrOn()) return window.OKR27.sphT(window.currentWeekKey);   // 23.50 Jan, 25.50 Apr, 28 Jul
   return 22;
 }
 // SPH RAG: green at/above target, amber within £2 below, red further below. null/'na' if missing.
@@ -4205,7 +4209,7 @@ function sphRag(v, code) {
   if (v == null) return 'na';
   const t = sphTarget(code);
   if (v >= t)       return 'green';
-  if (v >= t - 2)   return 'amber';
+  if (!okrOn() && v >= t - 2)   return 'amber';   // 2027: red below the target, no amber
   return 'red';
 }
 
@@ -5014,6 +5018,7 @@ const DELIV_METRIC_DEFS = [
 ];
 function _delivBand(v, g, a, higherBetter){
   if (v == null) return 'missing';
+  if (higherBetter && g === 4.5 && okrOn()) a = g;   // 2027: Deliveroo rating is 4.50 hit or miss, no amber
   if (higherBetter && g > 50) v = Math.round(v * 10) / 10;   // open %: band on the figure as shown (1dp)
   if (higherBetter) return v >= g ? 'green' : (v >= a ? 'amber' : 'red');
   return v <= g ? 'green' : (v <= a ? 'amber' : 'red');
@@ -6847,7 +6852,7 @@ const MEETING_RISK = {
   };
 
   // Daily labour % on the unified wage bands (20/10/2026): green to 22.00%, amber to 24.00%, red above 24%.
-  var ragWage = function (w) { if (w == null) return 'dly-m'; w = Math.round(w * 100) / 100; return w <= 22 ? 'dly-g' : (w <= 24 ? 'dly-a' : 'dly-r'); };
+  var ragWage = function (w) { if (w == null) return 'dly-m'; w = Math.round(w * 100) / 100; return w <= (okrOn() ? window.OKR27.wage.green : 22) ? 'dly-g' : (w <= 24 ? 'dly-a' : 'dly-r'); };
   // Unallocated labour: shifts worked but never assigned to FOH or BOH in the
   // rota system. Anything past 5% of a site's labour cost is a real reporting fault.
   var ragUnal = function (p) {
@@ -6858,7 +6863,7 @@ const MEETING_RISK = {
 
   // ---- Google reviews (Pipe 8b) --------------------------------------
   // RAG on the 7-day average, unified Google rating bands (20/10/2026): green 4.70+, amber 4.50 to 4.69, red below 4.50.
-  var ragStars = function (a) { return a == null ? 'dly-m' : (a >= 4.7 ? 'dly-g' : (a >= 4.5 ? 'dly-a' : 'dly-r')); };
+  var ragStars = function (a) { return a == null ? 'dly-m' : (a >= 4.7 ? 'dly-g' : (a >= (okrOn() ? window.OKR27.google.amber : 4.5) ? 'dly-a' : 'dly-r')); };
   var starStr = function (n) { return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n); };
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
 
@@ -8293,8 +8298,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <!-- ============ /BROTH SCORE script ============ -->
 
 <script>/* Area Room gate: click the Japanese header text */document.querySelectorAll(".maki-brand-kanji").forEach(function(e){e.addEventListener("click",function(){location.href="area_room.html#enter"})});</script>
-<!-- period view: This week / Last week / Month / Quarter (13/10/2026) --><script src="period_view.js?v=20261116fr"></script>
-<!-- SPH tab (02/12/2026) --><script src="sph_view.js?v=20261210b"></script>
+<!-- period view: This week / Last week / Month / Quarter (13/10/2026) --><script src="period_view.js?v=20261214"></script>
+<!-- SPH tab (02/12/2026) --><script src="sph_view.js?v=20261214"></script>
 <!-- Individuals tab (08/12/2026) --><script src="indiv_view.js?v=20261209d"></script>
 <!-- maki usage beacon --><script>(function(){var P="AM Control Centre",U="https://script.google.com/macros/s/AKfycbyVrmiIOv3loHNtR-s6c_d5tfJKe8HXWfy29XdvKt3iz_uWJzK2Ul_89q9BMFYbWu2B/exec";try{if(location.protocol==="file:"||/[?&]embed=1/.test(location.search))return;var k="maki_seen_"+P,n=Date.now();if(+(localStorage.getItem(k)||0)>n-30*60e3)return;localStorage.setItem(k,n);fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify({name:P,kind:"viewed",at:new Date(n).toISOString(),w:screen.width,ua:navigator.userAgent.slice(0,160)})}).catch(function(){})}catch(e){}})();</script>
 </body>
