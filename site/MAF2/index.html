@@ -2362,7 +2362,9 @@ function lgOrd(n){var s=['th','st','nd','rd'],k=n%100;return n+(s[(k-20)%10]||s[
 /* P = {weeks:[w/c], days:[day], live:true|false, liveOnly:true|false, min:bills, key:'r'|'ms'|'t'|'b'} -> everyone in the group, ranked on the key */
 function lgData(P){var C=lgCtx(),U=C.U,G={},d=LV.d,key=P.key||LGS.k,min=P.min||10,usedLive=false,bad={};
   (P.weeks||[]).forEach(function(w){Object.keys(U&&U.weeks[w]||{}).forEach(function(s){if(!lgWkOk(U,w,s))bad[s]=1})});      /* a site with a week not read again yet has no main + sushi % for the period, for anyone */
-  var gadd=function(site,i,n,a){n=whoQR(n||i);if(n==='QR code'||/\d/.test(n)||(U&&U.boh&&(U.boh[site]||[]).indexOf(i)>=0))return;var k=site+'|'+i,p=G[k]=G[k]||{k:k,site:site,n:n,w:0,e:0,t:0,b:0,m:0,pr:0,mk:true};p.w+=a[0];p.e+=a[1];p.t+=a[0]+a[1];p.b+=a[2];if(a[3]==null)p.mk=false;else{p.m+=a[3];p.pr+=a[4]||0}};
+  /* 14/12/2026 (Michael: remove Kei): left out of the league, the places and the week's winners; still on the site's own who sold what */
+  var LG_OUT={'M17|Kei C.':1,'M19|Kei C.':1};
+  var gadd=function(site,i,n,a){n=whoQR(n||i);if(n==='QR code'||/\d/.test(n)||LG_OUT[site+'|'+n]||(U&&U.boh&&(U.boh[site]||[]).indexOf(i)>=0))return;var k=site+'|'+i,p=G[k]=G[k]||{k:k,site:site,n:n,w:0,e:0,t:0,b:0,m:0,pr:0,mk:true};p.w+=a[0];p.e+=a[1];p.t+=a[0]+a[1];p.b+=a[2];if(a[3]==null)p.mk=false;else{p.m+=a[3];p.pr+=a[4]||0}};
   var nm=function(s,i,f){return (U&&U.names&&U.names[s]||{})[i]||f||i};
   (P.weeks||[]).forEach(function(w){var W=U&&U.srv[w]||{};Object.keys(W).forEach(function(s){var ok=!bad[s];W[s].forEach(function(r){gadd(s,r[0],nm(s,r[0]),[r[1]+r[2],r[3]+r[4]+(r[10]||0),r[5],ok&&r.length>=13?r[11]:null,r[12]])})})});
   (P.days||[]).forEach(function(day){var W=C.SD[day]||{};Object.keys(W).forEach(function(s){W[s].forEach(function(r){gadd(s,r[0],nm(s,r[0]),[r[1]+r[2],r[3]+r[4]+(r[10]||0),r[5],r.length>=13?r[11]:null,r[12]])})})});
