@@ -37,7 +37,9 @@ jobs:
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1, persist-credentials: false }
+        # 14/12/2026: always the newest main, not the commit the run was queued on (run 53 waited behind run 52, worked on
+        # the older copy and could not save its 202 day re-read: merge conflicts on the day files).
+        with: { ref: main, fetch-depth: 1, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install --quiet requests
@@ -68,5 +70,5 @@ jobs:
           git config user.name "maki-nori"; git config user.email "michael@makiramen.com"
           git commit -q -m "SPH tab: $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
           URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
-          for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && git rebase FETCH_HEAD; done
+          for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && { git rebase -X theirs FETCH_HEAD || git rebase --abort; }; done   # on a clash this run's fresh Kobas read wins
           exit 1
