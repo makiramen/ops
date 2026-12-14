@@ -2089,6 +2089,9 @@ td.sitecell { white-space: nowrap; }
 #tab-promos svg.lei-svg text.rf{font-size:10.5px;fill:#6E6057;font-weight:600}
 #tab-promos .lei-tip{position:absolute;top:10px;background:#1A1410;color:#fff;border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.45;pointer-events:none;white-space:nowrap}
 #tab-promos .lei-tip .up{color:#86EFAC}#tab-promos .lei-tip .down{color:#FCA5A5}
+#tab-promos .lei-okr{display:inline-block;border:1px solid #D6CCC2;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;color:var(--pm-ink2);white-space:nowrap;margin-left:4px}
+#tab-promos td.hit{color:var(--pm-up);font-weight:600}#tab-promos td.miss{color:var(--pm-down);font-weight:600}
+#tab-promos tr.now td{background:var(--pm-soft)}
 #tab-promos .lei-prog{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--pm-ink2);margin:0 0 10px}
 #tab-promos .lei-prog .lei-bar{flex:0 0 180px;margin:0}
 #tab-promos .lei-prog b{color:var(--pm-ink)}#tab-promos .lei-prog b.down{color:var(--pm-down)}
@@ -2408,14 +2411,23 @@ td.sitecell { white-space: nowrap; }
   }
   function leiLeave(e) { var sv = e.target.closest && e.target.closest('svg.lei-svg'); if (!sv) return; sv.querySelector('.xh').style.display = 'none'; sv.querySelector('.xd').style.display = 'none'; sv.parentNode.querySelector('.lei-tip').style.display = 'none'; }
   // actions: plan rows joined to their Asana task; a subtask added straight in Asana shows too
+  // Asana display names to the short names the plan uses
+  var LEI_WHO = { 'Kei Cannon': 'Kei', 'Georgie Riddle': 'Georgie', 'inka@makiramen.com': 'Inka', 'Vidya Damodaran Vijayan': 'Vidya', 'Michael Salvador': 'Michael', 'michael@makiramen.com': 'Michael', 'Amy Tang': 'Amy', 'Becca': 'Becca' };
+  function leiWho(n) { return n ? (LEI_WHO[n] || n) : n; }
+  // 14 Dec 2026 (Michael): weekly targets. Sales and covers step evenly from plan.weekly.from to .to; SPH and Google are the 2027 OKR lines.
+  function leiWkT(wc) {
+    var K = LEI.plan.weekly, d = function (x) { return Date.parse(x + 'T00:00:00Z'); }, f = Math.max(0, Math.min(1, (d(wc) - d(K.from)) / (d(K.to) - d(K.from))));
+    var sph = null; K.sph.forEach(function (x) { if (wc >= x[0]) sph = x[1]; });
+    return { sales: Math.round((K.sales[0] + (K.sales[1] - K.sales[0]) * f) / 100) * 100, covers: Math.round(K.covers[0] + (K.covers[1] - K.covers[0]) * f), sph: sph, google: K.google };
+  }
   function leiActs(T) {
     var P = LEI.plan, AT = (LEI.as && LEI.as.tasks) || {}, seen = {}, out = [];
     P.actions.forEach(function (a) {
-      var t = a.gid && AT[a.gid], x = { id: a.id, gid: a.gid, phase: a.phase, t: a.t, o: (t && t.o) || a.o, due: (t && t.d) || a.due, m: a.m, dec: a.st === 'decision' };
+      var t = a.gid && AT[a.gid], x = { id: a.id, gid: a.gid, phase: a.phase, t: a.t, o: leiWho((t && t.o) || a.o), due: (t && t.d) || a.due, m: a.m, okr: a.okr, dec: a.st === 'decision' };
       x.as = !!(t && t.c) || a.st === 'done'; x.loc = !x.as && !!LOC.tick[a.gid]; x.done = x.as || x.loc; seen[a.gid] = 1; out.push(x);
     });
     Object.keys(AT).forEach(function (g) { var t = AT[g]; if (seen[g] || !t.sub) return;
-      out.push({ id: 'A' + g, gid: g, phase: 'Added in Asana', t: t.n.replace(/^Leicester:\s*/i, ''), o: t.o || 'Unassigned', due: t.d || '', m: '', as: !!t.c, loc: !t.c && !!LOC.tick[g], done: !!t.c || !!LOC.tick[g] }); });
+      out.push({ id: 'A' + g, gid: g, phase: 'Added in Asana', t: t.n.replace(/^Leicester:\s*/i, ''), o: leiWho(t.o) || 'Unassigned', due: t.d || '', m: '', as: !!t.c, loc: !t.c && !!LOC.tick[g], done: !!t.c || !!LOC.tick[g] }); });
     out.forEach(function (x) { x.over = !x.done && x.due && x.due < T; x.hid = !!LOC.hide[x.id]; });
     return out;
   }
@@ -2445,7 +2457,7 @@ td.sitecell { white-space: nowrap; }
         card(num(mt), 'Mon to Thu a day', 'plan start ' + num(tg.base.mt)) + card(hitc + ' of ' + l13.length, 'Weeks on target', 'last ' + l13.length + ' weeks') + '</div>' +
         leiChart('Covers', l26, function (w) { return w.cov; }, num, [[tg.m3.covers, num(tg.m3.covers) + ' by end Feb'], [tg.m6.covers, num(tg.m6.covers) + ' by end May']]) + '</div>';
       h += hd('Revenue track', 'weekly sales, last ' + l26.length + ' full weeks') + '<div class="lei-track"><div class="kpis lei-side">' +
-        card(gbp(last.sales), 'Sales last week', vs(last.sales, tg.m6.sales, 1)) + card(gbp(s4), '4-week average', vs(s4, tg.m6.sales, 1)) +
+        card(gbp(last.sales), 'Sales last week', vs(last.sales, P.weekly && last.wc >= P.weekly.from ? leiWkT(last.wc).sales : tg.m6.sales, 1)) + card(gbp(s4), '4-week average', vs(s4, tg.m6.sales, 1)) +
         card('£' + sp.toFixed(2), 'Sit-in spend per cover', 'plan start £' + tg.base.spend.toFixed(2)) + card(gate + ' of ' + l13.length, 'Weeks over ' + gbp(tg.m3.sales), 'last ' + l13.length + ' weeks') + '</div>' +
         leiChart('Revenue', l26, function (w) { return w.sales; }, gbp, [[tg.m3.sales, gbp(tg.m3.sales) + ' by end Feb'], [tg.m6.sales, gbp(tg.m6.sales) + ' by end May']]) + '</div>';
       var rows = l13.slice(); if (part) rows.push(part);
@@ -2455,6 +2467,25 @@ td.sitecell { white-space: nowrap; }
           var p = w.days < 7, dc = w.cov - tg.m3.covers, ds = w.sales - tg.m3.sales;
           return '<tr><td>w/c ' + dmy(w.wc) + (p ? ' (to date, ' + w.days + ' days)' : '') + '</td><td>' + num(w.cov) + '</td><td class="' + (p ? 'z' : dc >= 0 ? 'hit' : 'miss') + '">' + (p ? 'n/a' : (dc >= 0 ? '+' : '-') + num(Math.abs(dc))) + '</td><td>' + (w.mtd ? num(w.mt / w.mtd) : 'n/a') + '</td><td>' + (w.spc ? '£' + (w.sp / w.spc).toFixed(2) : 'n/a') + '</td><td>' + gbp(w.sales) + '</td><td class="' + (p ? 'z' : ds >= 0 ? 'hit' : 'miss') + '">' + (p ? 'n/a' : (ds >= 0 ? '+' : '-') + gbp(Math.abs(ds))) + '</td><td>' + (w.mb ? num(w.mb) : '0') + '</td></tr>';
         }).join('') + '</tbody></table></div>';
+    }
+    // weekly targets and who owns what
+    if (P.weekly) {
+      var K = P.weekly, byW = {}, addD = function (wc, n) { var x = new Date(wc + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+      if (LEI.cov && LEI.day) leiWeeks().forEach(function (w) { byW[w.wc] = w; });
+      var nowW = monOf(T), wl2 = [], wcx = K.from; while (wcx <= K.to && wcx <= addD(nowW, 42)) { wl2.push(wcx); wcx = addD(wcx, 7); }
+      var tn = leiWkT(nowW >= K.from ? (nowW <= K.to ? nowW : K.to) : K.from), kc = function (v, k, d) { return '<div class="kpi lei-kpi"><div class="v">' + v + '</div><div class="k">' + k + '</div><div class="d">' + d + '</div></div>'; };
+      h += hd('Weekly targets', 'this week w/c ' + dmy(nowW) + ' · sales and covers step evenly to ' + gbp(K.sales[1]) + ' and ' + num(K.covers[1]) + ' by w/c ' + dmy(K.to, 1)) + '<div class="kpis">' +
+        kc(gbp(tn.sales), 'Sales this week', 'Becca, with Inka and Amy') + kc(num(tn.covers), 'Covers this week', 'Becca (marketing)') +
+        kc('£' + tn.sph.toFixed(2), 'SPH', 'Area Management') + kc(tn.google.toFixed(1), 'Google rating', 'Area Management') + '</div>' +
+        '<div class="card scroll" style="margin-top:10px"><table><thead><tr><th>Week</th><th>Sales target</th><th>Sales</th><th>+/-</th><th>Covers target</th><th>Covers</th><th>+/-</th><th>SPH target</th><th>Sit-in spend per cover</th></tr></thead><tbody>' +
+        wl2.map(function (wc) {
+          var t = leiWkT(wc), w = byW[wc], full = w && w.days === 7, ds = full ? w.sales - t.sales : 0, dc = full ? w.cov - t.covers : 0, sp = w && w.spc ? w.sp / w.spc : null;
+          return '<tr class="' + (wc === nowW ? 'now' : '') + '"><td>w/c ' + dmy(wc, wc.slice(0, 4) !== T.slice(0, 4)) + (w && !full ? ' (to date)' : '') + '</td><td>' + gbp(t.sales) + '</td><td class="' + (w ? '' : 'z') + '">' + (w ? gbp(w.sales) : '') + '</td><td class="' + (full ? (ds >= 0 ? 'hit' : 'miss') : 'z') + '">' + (full ? (ds >= 0 ? '+' : '-') + gbp(Math.abs(ds)) : '') + '</td><td>' + num(t.covers) + '</td><td class="' + (w ? '' : 'z') + '">' + (w ? num(w.cov) : '') + '</td><td class="' + (full ? (dc >= 0 ? 'hit' : 'miss') : 'z') + '">' + (full ? (dc >= 0 ? '+' : '-') + num(Math.abs(dc)) : '') + '</td><td>£' + t.sph.toFixed(2) + '</td><td class="' + (sp == null ? 'z' : full ? (sp >= t.sph ? 'hit' : 'miss') : '') + '">' + (sp == null ? '' : '£' + sp.toFixed(2)) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<p class="pm-note">Shows every plan week so far and the next six. SPH and Google are the 2027 OKR lines (SPH £23.50 from 4 Jan, £25.50 from 5 Apr; Google 4.7). The SPH column here is sit-in spend per cover from the cash up; the Google rating is tracked on the AM Control Centre.</p>';
+      if (P.acc) h += hd('Who owns what', 'each line maps to an existing 2027 OKR line, none added') + '<div class="card scroll"><table class="lei-act"><thead><tr><th>Measure</th><th>Accountable</th><th>2027 OKR line</th><th>Target</th></tr></thead><tbody>' +
+        P.acc.map(function (x) { return '<tr><td><b>' + esc(x.k) + '</b></td><td>' + esc(x.o) + '</td><td class="nw">' + (x.okr ? '<span class="lei-okr" style="margin:0">' + esc(x.okr) + '</span>' : '') + '</td><td>' + esc(x.t) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        (P.rules ? '<p class="pm-note"><b>Rules:</b> ' + P.rules.map(esc).join(' ') + '</p>' : '');
     }
     // actions
     var A = leiActs(T), vis = A.filter(function (a) { return !a.hid; }), n = function (f) { return vis.filter(f).length; }, in7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
@@ -2471,11 +2502,11 @@ td.sitecell { white-space: nowrap; }
       if (a.phase !== ph) { ph = a.phase; t += '<div class="lei-ph">' + esc(ph) + '</div>'; }
       var tag = a.done ? (a.loc && !LOC.sync[a.gid] ? '<span class="lei-st open" title="Saved on this device. It reaches Asana once the tick link is switched on.">Ticked here</span>' : '') : a.over ? '<span class="lei-st over">Overdue</span>' : a.dec ? '<span class="lei-st decision">Decision</span>' : '';
       t += '<div class="lei-row' + (a.done ? ' done' : '') + '"><input type="checkbox" data-tick="' + esc(a.gid) + '"' + (a.done ? ' checked' : '') + (a.as || LOC.sync[a.gid] ? ' disabled title="Completed in Asana. Reopen it there."' : '') + ' aria-label="Mark done">' +
-        '<div class="tx"><div class="t">' + esc(a.t) + ' ' + tag + '</div>' + (a.m ? '<div class="m">' + esc(a.m) + '</div>' : '') + '</div>' +
+        '<div class="tx"><div class="t">' + esc(a.t) + ' ' + tag + (a.okr ? '<span class="lei-okr" title="2027 OKR line this action feeds">' + esc(a.okr) + '</span>' : '') + '</div>' + (a.m ? '<div class="m">' + esc(a.m) + '</div>' : '') + '</div>' +
         '<div class="ow' + (a.o === 'Unassigned' ? ' lei-un' : '') + '">' + esc(a.o) + '</div><div class="du' + (a.over ? ' lei-un' : '') + '">' + (a.due ? dmy(a.due, a.due.slice(0, 4) !== T.slice(0, 4)) : '') + '</div>' +
         '<div class="lk">' + (a.gid && P.asana ? '<a href="' + esc(P.asana.task_url + a.gid) + '" target="_blank" rel="noopener">Asana ↗</a>' : '') + '<a href="#" data-hide="' + esc(a.id) + '">' + (a.hid ? 'Unhide' : 'Hide') + '</a></div></div>';
     });
-    h += (list.length ? t + '</div>' : '<div class="pm-note">Nothing in this view.</div>') + '<p class="pm-note">Every action is an Asana task under "Leicester Plan Live". Complete it in Asana and it shows done here within the hour' + (LEI.as ? ' (last read ' + esc(LEI.as.pulled) + ')' : '') + '. Hide only hides a task on this device. "Unassigned" means the plan names no owner.</p>';
+    h += (list.length ? t + '</div>' : '<div class="pm-note">Nothing in this view.</div>') + '<p class="pm-note">Every action is an Asana task under "Leicester Plan Live". Asana status and owners are as last read' + (LEI.as ? ' (last read ' + esc(LEI.as.pulled) + ')' : '') + '. Hide only hides a task on this device. "Unassigned" means the plan names no owner.</p>';
     // Meta ABCD creative test (snapshot in plan.json abcd, pulled from Meta through Windsor; one row per ad set because two ad sets share an ad name)
     if (P.abcd) {
       var Q = P.abcd, best = Q.rows.slice().sort(function (a, b) { return a[2] / (a[6] || 1e-9) - b[2] / (b[6] || 1e-9); })[0];
