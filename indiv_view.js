@@ -14,7 +14,7 @@
    ===================================================================== */
 (function(){
   var ROOT, D = null, ERR = null, LOADING = false;
-  var ST = { per: 'wk', sub: {}, cluster: 'all', sort: { people: { c: 6, d: -1 }, wow: { c: 5, d: -1 } }, open: null, q: '' };
+  var ST = { per: 'wk', sub: {}, cluster: 'all', sort: { people: { c: 0, d: -1 }, wow: { c: 5, d: -1 } }, open: null, q: '' };
   try { var sv = JSON.parse(localStorage.getItem('amcc_indiv_v2') || '{}'); if (sv.cluster) ST.cluster = sv.cluster; } catch (e) {}
   function save(){ try { localStorage.setItem('amcc_indiv_v2', JSON.stringify({ cluster: ST.cluster })); } catch (e) {} }
   var MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -116,21 +116,25 @@
 
 
   /* ---------- figures: a set is one week or one day of the feed, { site: [[initials, still, sparkling, edamame, kimchi, bills, .., ramen + sushi bills, ..]] } ---------- */
+  /* 14/12/2026 (Michael: the updated maths, 1 main + 1 roll, same as the Site CC): main + sushi = main + sushi pairs / mains. A main is a ramen, katsu curry, donburi or yaki soba; per table the pairs are the lower of its mains and its sushi. m, pr on the site lines, columns 11 and 12 on the people rows; a week counts only when every day of it carries them (mk == d), otherwise n/a. */
+  function tagw(set, w){ var o = Object.create({ __ok: function(c){ var a = ((D.ups.weeks || {})[w] || {})[c]; return !!(a && a.d > 0 && a.mk === a.d); } }); Object.keys(set || {}).forEach(function(c){ o[c] = set[c]; }); return o; }
+  function msv(p){ return p && p.mok && p.m ? p.pr / p.m * 100 : null; }
+  function mst(p){ var v = msv(p); return v == null ? NA : '<b>' + pct(v) + '</b> <span style="opacity:.6">' + p.pr + '/' + p.m + '</span>'; }
   function cw(){ return D.wtd ? D.wtd.wc : null; }
   function closed(){ var c = cw(); return Object.keys(D.ups.srv || {}).sort().filter(function(w){ return w !== c; }); }
   function people(sets, only){
-    var S = SM(), M = {};
-    sets.forEach(function(set){ Object.keys(set || {}).forEach(function(c){ if (!S[c]) return; (set[c] || []).forEach(function(r){ var n = nm(c, r[0]); if (n === 'QR code' || /^restaurant\b/i.test(n)) return; if (((D.ups.boh || {})[c] || []).indexOf(r[0]) >= 0) return; /* 09/12/2026 (Michael): back of house logins stay hidden (Kobas rota department) */ var k = c + '|' + n; if (only && k !== only) return;
-      var p = M[k] = M[k] || { k: k, c: c, n: n, u: [0, 0, 0, 0, 0], b: 0, bb: 0, tot: 0 }; for (var i = 0; i < 4; i++) { p.u[i] += r[1 + i]; p.tot += r[1 + i]; } p.u[4] += r[10] || 0; p.tot += r[10] || 0; /* miso soup, from 09/12/2026 */ p.b += r[5]; p.bb += r[7]; }); }); });
+    var S = SM(), M = {}, bad = {};
+    sets.forEach(function(set){ Object.keys(set || {}).forEach(function(c){ if (!S[c]) return; var ok = set.__ok ? set.__ok(c) : true; if (!ok) bad[c] = 1; (set[c] || []).forEach(function(r){ var n = nm(c, r[0]); if (n === 'QR code' || /^restaurant\b/i.test(n)) return; if (((D.ups.boh || {})[c] || []).indexOf(r[0]) >= 0) return; /* 09/12/2026 (Michael): back of house logins stay hidden (Kobas rota department) */ var k = c + '|' + n; if (only && k !== only) return;
+      var p = M[k] = M[k] || { k: k, c: c, n: n, u: [0, 0, 0, 0, 0], b: 0, bb: 0, tot: 0, m: 0, pr: 0, mok: true }; if (ok && r.length >= 13) { p.m += r[11]; p.pr += r[12] || 0; } else p.mok = false; for (var i = 0; i < 4; i++) { p.u[i] += r[1 + i]; p.tot += r[1 + i]; } p.u[4] += r[10] || 0; p.tot += r[10] || 0; /* miso soup, from 09/12/2026 */ p.b += r[5]; p.bb += r[7]; }); }); });
     /* 09/12/2026 16:19 (Michael: hide everyone on 100%, keep them hidden): a login on under 5 bills whose upsells or ramen + sushi come to 100% of bills
        is a one off ring through (kitchen or a manager), not a server. Left off the list, the cards and the totals. A person opened keeps every day. */
-    return Object.keys(M).map(function(k){ return M[k]; }).filter(function(p){ return p.b >= 1 && (only || !(p.b < 5 && (Math.round(p.tot / p.b * 100) >= 100 || Math.round(p.bb / p.b * 100) >= 100))); });
+    return Object.keys(M).map(function(k){ var p = M[k]; if (bad[p.c]) p.mok = false; return p; }).filter(function(p){ return p.b >= 1 && (only || !(p.b < 5 && (Math.round(p.tot / p.b * 100) >= 100 || (p.mok && p.m && Math.round(p.pr / p.m * 100) >= 100)))); });
   }
-  function sum(L){ var T = { u: [0, 0, 0, 0, 0], b: 0, bb: 0, tot: 0 }; L.forEach(function(p){ for (var i = 0; i < 5; i++) T.u[i] += p.u[i]; T.b += p.b; T.bb += p.bb; T.tot += p.tot; }); return T; }
+  function sum(L){ var T = { u: [0, 0, 0, 0, 0], b: 0, bb: 0, tot: 0, m: 0, pr: 0, mok: L.length > 0 }; L.forEach(function(p){ for (var i = 0; i < 5; i++) T.u[i] += p.u[i]; T.b += p.b; T.bb += p.bb; T.tot += p.tot; if (!p.mok) T.mok = false; else { T.m += p.m; T.pr += p.pr; } }); return T; }
   function months(){ var M = {}, c = cw(); Object.keys(D.ups.srv || {}).sort().forEach(function(w){ var k = w.slice(0, 7); (M[k] = M[k] || { k: k, w: [], part: false }).w.push(w); if (w === c) M[k].part = true; }); return Object.keys(M).sort().map(function(k){ M[k].lab = MONTHS[+k.slice(5) - 1] + ' ' + k.slice(0, 4); return M[k]; }); }
   function qOf(k){ return k.slice(0, 4) + 'Q' + (Math.floor((+k.slice(5) - 1) / 3) + 1); }
   function period(){
-    var U = D.ups, C = closed(), per = ST.per, P = { per: per, subs: [], sets: [], daily: false }, wk = function(W){ return W.map(function(w){ return U.srv[w] || {}; }); };
+    var U = D.ups, C = closed(), per = ST.per, P = { per: per, subs: [], sets: [], daily: false }, wk = function(W){ return W.map(function(w){ return tagw(U.srv[w] || {}, w); }); };
     if (per === 'yd') { P.sets = [U.srv_day || {}]; P.lab = 'Yesterday' + (U.last ? ' · ' + dayName(U.last) + ' ' + dm(U.last) : ''); P.daily = true; }
     else if (per === 'wv') { P.subs = [['w1', 'Last week'], ['w4', 'Last 4 weeks'], ['w13', 'Last 13 weeks']]; var sw = ST.sub.wv || 'w1'; ST.sub.wv = sw; var k = sw === 'w4' ? 4 : sw === 'w13' ? 13 : 1, W = C.slice(-k);
       P.sets = wk(W); P.lab = (k === 1 ? 'Last week' : 'Last ' + W.length + ' weeks') + (W.length ? ' · w/c ' + dm(W[0]) + (W.length > 1 ? ' to ' + dm(W[W.length - 1]) : '') : ''); }
@@ -141,18 +145,18 @@
       sel.forEach(function(m){ ww = ww.concat(m.w); if (m.part) part = true; }); P.sets = wk(ww); var ql = function(q){ return 'Q' + q.slice(5) + ' ' + q.slice(0, 4); };
       P.lab = sm === 'qtd' ? ql(cq) + ' to date' : sm === 'lq' ? ql(pq) : (sel[0] ? sel[0].lab + (part ? ' so far' : '') : 'Month'); }
     else if (per === 'wow') { P.a = C[C.length - 1]; P.b = C[C.length - 2]; P.sets = P.a ? wk([P.a]) : []; P.prev = P.b ? wk([P.b]) : []; P.lab = 'Week on week' + (P.a ? ' · w/c ' + dm(P.a) + (P.b ? ' against w/c ' + dm(P.b) : '') : ''); }
-    else { var c = cw(); P.sets = c && U.srv[c] ? [U.srv[c]] : []; P.lab = 'This week' + (c ? ' · w/c ' + dm(c) : ''); P.daily = true; }
+    else { var c = cw(); P.sets = c && U.srv[c] ? [tagw(U.srv[c], c)] : []; P.lab = 'This week' + (c ? ' · w/c ' + dm(c) : ''); P.daily = true; }
     return P;
   }
 
   /* ---------- a person opened: day by day on Yesterday and This week, week by week everywhere else ---------- */
-  function line(lab, v, p, prev){ return '<tr><td data-v="' + v + '"><b>' + lab + '</b></td><td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td><td><b>' + p.tot + '</b></td><td>' + p.b + '</td>' + cell(rate(p.tot, p.b), '<b>' + pct(rate(p.tot, p.b)) + '</b>') + (prev === undefined ? '' : cell(prev && prev.b ? rate(p.tot, p.b) - rate(prev.tot, prev.b) : null, pts(rate(p.tot, p.b), prev && prev.b ? rate(prev.tot, prev.b) : null))) + cell(rate(p.bb, p.b), p.bb + ' (' + pct(rate(p.bb, p.b)) + ')') + '</tr>'; }
+  function line(lab, v, p, prev){ return '<tr><td data-v="' + v + '"><b>' + lab + '</b></td><td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td><td><b>' + p.tot + '</b></td><td>' + p.b + '</td>' + cell(rate(p.tot, p.b), '<b>' + pct(rate(p.tot, p.b)) + '</b>') + (prev === undefined ? '' : cell(prev && prev.b ? rate(p.tot, p.b) - rate(prev.tot, prev.b) : null, pts(rate(p.tot, p.b), prev && prev.b ? rate(prev.tot, prev.b) : null))) + cell(msv(p), mst(p)) + '</tr>'; }
   function detail(x, P){
     var U = D.ups, H = ['Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsells', 'Bills', 'Upsells vs bills'], rows = [], one = function(set){ return people([set], x.k)[0] || null; };
     if (P.daily) { var c = cw(), dk = Object.keys(U.srv_days || {}).sort().filter(function(d){ return !c || d >= c; }); dk.forEach(function(d){ var p = one(U.srv_days[d]); if (p) rows.push(line(dayName(d) + ' ' + dm(d), d, p)); });
-      return rows.length ? tbl('pd', [esc(x.n) + ', this week day by day'].concat(H, ['Ramen + sushi on 1 bill']), rows) : '<div class="sph-small">No finished day on file this week for ' + esc(x.n) + '.</div>'; }
-    var W = closed().slice(-13), prev = null; W.forEach(function(w){ var p = one(U.srv[w]); if (p) rows.push(line('w/c ' + dm(w), w, p, prev)); prev = p; });
-    return rows.length ? tbl('pw', [esc(x.n) + ', week by week'].concat(H, ['Against the week before', 'Ramen + sushi on 1 bill']), rows.reverse()) : '<div class="sph-small">No closed week on file for ' + esc(x.n) + '.</div>';
+      return rows.length ? tbl('pd', [esc(x.n) + ', this week day by day'].concat(H, ['Main + sushi per cover']), rows) : '<div class="sph-small">No finished day on file this week for ' + esc(x.n) + '.</div>'; }
+    var W = closed().slice(-13), prev = null; W.forEach(function(w){ var p = one(tagw(U.srv[w], w)); if (p) rows.push(line('w/c ' + dm(w), w, p, prev)); prev = p; });
+    return rows.length ? tbl('pw', [esc(x.n) + ', week by week'].concat(H, ['Against the week before', 'Main + sushi per cover']), rows.reverse()) : '<div class="sph-small">No closed week on file for ' + esc(x.n) + '.</div>';
   }
 
   function sval(td){ if (!td) return null; var a = td.getAttribute('data-v'), s = (a != null ? a : td.textContent).trim(); if (s === '' || /^n\/a$/i.test(s)) return null; if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s); var m = s.replace(/[£,\s]/g, '').match(/^[+\-]?\d+(\.\d+)?/); return a == null && m ? parseFloat(m[0]) : s.toLowerCase(); }
@@ -186,11 +190,14 @@
     } else {
       var best = L.filter(function(p){ return p.b >= (P.per === 'yd' ? 10 : 20); }).sort(function(a, b){ return b.tot / b.b - a.tot / a.b; })[0];
       h += '<div class="sph-grid">' + card('Upsells vs bills · ' + esc(scope()) + ' · ' + P.lab, pct(rate(T.tot, T.b)), T.tot.toLocaleString('en-GB') + ' upsells on ' + T.b.toLocaleString('en-GB') + ' bills') + card('Total upsells', T.tot.toLocaleString('en-GB'), 'still ' + T.u[0] + ' · sparkling ' + T.u[1] + ' · edamame ' + T.u[2] + ' · kimchi ' + T.u[3] + ' · miso soup ' + T.u[4])
-        + card('Ramen + sushi on 1 bill', pct(rate(T.bb, T.b)), T.bb.toLocaleString('en-GB') + ' bills') + card('Top upseller', best ? esc(best.n) : NA, best ? esc(best.c) + ' ' + esc(S[best.c].name) + ' · ' + pct(rate(best.tot, best.b)) + ' on ' + best.b + ' bills' : L.length + ' people selling') + '</div>';
-      var rows2 = L.filter(show).sort(function(a, b){ return b.tot - a.tot || b.b - a.b; }).map(function(p){ var on = ST.open === p.k;
-        return '<tr class="sph-p' + (on ? ' on' : '') + '" data-k="' + esc(p.k) + '"><td><b>' + esc(p.n) + '</b></td>' + site(p) + '<td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td><td><b>' + p.tot + '</b></td><td>' + p.b + '</td>' + cell(rate(p.tot, p.b), '<b>' + pct(rate(p.tot, p.b)) + '</b>') + cell(rate(p.bb, p.b), p.bb + ' (' + pct(rate(p.bb, p.b)) + ')') + '</tr>' + (on ? '<tr class="sph-d"><td colspan="11">' + detail(p, P) + '</td></tr>' : ''); });
-      if (rows2.length && !q) rows2.push('<tr class="sph-tot"><td>' + esc(scope()) + '</td><td>' + L.length + ' people</td><td>' + T.u[0] + '</td><td>' + T.u[1] + '</td><td>' + T.u[2] + '</td><td>' + T.u[3] + '</td><td>' + T.u[4] + '</td><td>' + T.tot + '</td><td>' + T.b + '</td><td>' + pct(rate(T.tot, T.b)) + '</td><td>' + T.bb + ' (' + pct(rate(T.bb, T.b)) + ')</td></tr>');
-      h += '<div class="sph-card"><div class="sph-ch"><h3>Who has sold what · ' + P.lab + '</h3>' + search + '</div>' + (rows2.length ? tbl('people', ['Name', 'Site', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsells', 'Bills', 'Upsells vs bills', 'Ramen + sushi on 1 bill'], rows2) : '<div class="sph-empty">' + (q ? 'Nobody matches that search.' : 'No finished day on file for this period yet.') + '</div>') + '<div class="sph-note">Click a person for their ' + (P.daily ? 'week day by day' : 'week by week') + '. Top upseller needs ' + (P.per === 'yd' ? 10 : 20) + ' bills. Eat in only, staff tabs, QR code orders, back of house and one off logins at 100% left out.</div></div>';
+        + card('Main + sushi per cover', pct(msv(T)), msv(T) == null ? 'Arrives once the history has been read again' : T.pr.toLocaleString('en-GB') + ' of ' + T.m.toLocaleString('en-GB') + ' mains had a sushi with them') + card('Top upseller', best ? esc(best.n) : NA, best ? esc(best.c) + ' ' + esc(S[best.c].name) + ' · ' + pct(rate(best.tot, best.b)) + ' on ' + best.b + ' bills' : L.length + ' people selling') + '</div>';
+      /* 14/12/2026 (Michael: same format, with ranking): place on upsells vs bills within the scope shown, same bars as the Site CC league (10 bills a day, 25 a week, 20 a week over longer periods, cap 200); gold, silver and bronze for the top three */
+      var nSets = P.sets.length, minB = P.per === 'yd' ? 10 : nSets <= 1 ? 25 : Math.min(200, 20 * nSets), RK = L.filter(function(p){ return p.b >= minB; }).sort(function(a, b){ return b.tot / b.b - a.tot / a.b || b.tot - a.tot || b.b - a.b; }); RK.forEach(function(p, i){ p.rk = i + 1; });
+      var place = function(p){ return '<td data-v="' + (p.rk ? -p.rk : '') + '">' + (p.rk === 1 ? '&#129351;' : p.rk === 2 ? '&#129352;' : p.rk === 3 ? '&#129353;' : p.rk ? '<b>' + p.rk + '</b>' : '') + '</td>'; };
+      var rows2 = L.filter(show).sort(function(a, b){ return (a.rk || 1e9) - (b.rk || 1e9) || b.tot - a.tot || b.b - a.b; }).map(function(p){ var on = ST.open === p.k;
+        return '<tr class="sph-p' + (on ? ' on' : '') + '" data-k="' + esc(p.k) + '">' + place(p) + '<td><b>' + esc(p.n) + '</b></td>' + site(p) + '<td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td><td><b>' + p.tot + '</b></td><td>' + p.b + '</td>' + cell(rate(p.tot, p.b), '<b>' + pct(rate(p.tot, p.b)) + '</b>') + cell(msv(p), mst(p)) + '</tr>' + (on ? '<tr class="sph-d"><td colspan="12">' + detail(p, P) + '</td></tr>' : ''); });
+      if (rows2.length && !q) rows2.push('<tr class="sph-tot"><td></td><td>' + esc(scope()) + '</td><td>' + L.length + ' people</td><td>' + T.u[0] + '</td><td>' + T.u[1] + '</td><td>' + T.u[2] + '</td><td>' + T.u[3] + '</td><td>' + T.u[4] + '</td><td>' + T.tot + '</td><td>' + T.b + '</td><td>' + pct(rate(T.tot, T.b)) + '</td><td>' + (msv(T) == null ? NA : pct(msv(T))) + '</td></tr>');
+      h += '<div class="sph-card"><div class="sph-ch"><h3>Who has sold what · ' + P.lab + '</h3>' + search + '</div>' + (rows2.length ? tbl('people', ['#', 'Name', 'Site', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsells', 'Bills', 'Upsells vs bills', 'Main + sushi per cover'], rows2) : '<div class="sph-empty">' + (q ? 'Nobody matches that search.' : 'No finished day on file for this period yet.') + '</div>') + '<div class="sph-note">Click a person for their ' + (P.daily ? 'week day by day' : 'week by week') + '. # is the place on upsells vs bills, ' + minB + ' bills or more. Main + sushi is main + sushi pairs against mains (ramen, katsu curry, donburi, yaki soba): 100% is a sushi with every main. Top upseller needs ' + (P.per === 'yd' ? 10 : 20) + ' bills. Eat in only, staff tabs, QR code orders, back of house and one off logins at 100% left out.</div></div>';
     }
     var f = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('sph-q'), pos = f ? document.activeElement.selectionStart : 0;
     ROOT.innerHTML = h; applySort();

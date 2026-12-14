@@ -245,17 +245,18 @@
      Site CC Live tab: eat in, staff tabs out, units only. u = still, sparkling, edamame, kimchi; t = bills; bb = bills
      with ramen and sushi together. */
   function upAgg(list, units){
-    var U = D.ups || { weeks: {}, days: {} }, G = { u: [0, 0, 0, 0, 0], t: 0, bb: 0, n: 0 };
+    var U = D.ups || { weeks: {}, days: {} }, G = { u: [0, 0, 0, 0, 0], t: 0, bb: 0, n: 0, m: 0, pr: 0, mok: true };      /* 14/12/2026 (Michael: the updated maths, 1 main + 1 roll, same as the Site CC): main + sushi = main + sushi pairs / mains. A main is a ramen, katsu curry, donburi or yaki soba; per table the pairs are the lower of its mains and its sushi. m, pr on the site lines, columns 11 and 12 on the people rows; a week counts only when every day of it carries them (mk == d), otherwise n/a. */
     units.forEach(function(un){ var src = un === 'wtd' ? (D.wtd ? U.weeks[D.wtd.wc] : null) : un.charAt(0) === 'd' ? U.days[un.slice(1)] : U.weeks[D.weeks[+un.slice(1)]]; if (!src) return;
       var rows = un === 'wtd' ? (U.srv || {})[D.wtd.wc] : un.charAt(0) === 'd' ? (U.srv_days || {})[un.slice(1)] : (U.srv || {})[D.weeks[+un.slice(1)]];
-      list.forEach(function(s){ var a = src[s.code]; if (!a) return; G.n++; G.t += a.t || 0; G.bb += a.bb || 0; for (var i = 0; i < 5; i++) G.u[i] += a.u[i] || 0;
+      list.forEach(function(s){ var a = src[s.code]; if (!a) return; G.n++; G.t += a.t || 0; G.bb += a.bb || 0; if (a.m == null || (a.mk != null && a.mk !== a.d)) G.mok = false; else { G.m += a.m; G.pr += a.pr || 0; } for (var i = 0; i < 5; i++) G.u[i] += a.u[i] || 0;
         /* 09/12/2026 (Michael: leave out all QR code bills, same as the Site CC): the QR code line comes off the site's bills, ramen + sushi bills and units */
         var nm = (U.names || {})[s.code] || {}; ((rows || {})[s.code] || []).forEach(function(r){ if (true) return; /* 09/12/2026 15:23 (Michael: add the QR line so everything adds up): QR code orders stay in the site figures, shown as their own line on the Site CC */ G.t -= r[5] || 0; G.bb -= r[7] || 0; for (var i = 0; i < 4; i++) G.u[i] -= r[i + 1] || 0; }); }); });
     G.tot = G.u[0] + G.u[1] + G.u[2] + G.u[3] + G.u[4]; return G.n ? G : null;
   }
   function pct(n, d){ return d ? n / d * 100 : null; }
   function pcs(v){ return v == null ? NA : v.toFixed(1) + '%'; }
-  function upCells(g){ if (!g) return cell(null, NA) + cell(null, NA) + cell(null, NA); var a = pct(g.tot, g.t), b = pct(g.bb, g.t); return cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(a, pcs(a)) + cell(b, pcs(b)); }
+  function msv(g){ return g && g.mok && g.m ? g.pr / g.m * 100 : null; }
+  function upCells(g){ if (!g) return cell(null, NA) + cell(null, NA) + cell(null, NA); var a = pct(g.tot, g.t), b = msv(g); return cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(a, pcs(a)) + cell(b, pcs(b)); }
   function siteTable(P){
     var L = sites(), R = ranked(L, P.units), R0 = ranked(L, P.prev), ix = last13();
     var tail = function(list, a, p){ return cell(a.sph, '<b>' + money(a.sph) + '</b>') + cell(diff(a.sph, T()), chg(a.sph, T())) + cell(diff(a.sph, p.sph), chg(a.sph, p.sph)) + cell(a.d, chg(a.ly == null ? null : a.lty, a.ly)) + cell(a.sph, light(a.sph)) + upCells(upAgg(list, P.units)); };
@@ -267,35 +268,37 @@
     rows.push('<tr class="sph-tot"><td></td><td></td><td style="text-align:left">' + esc(scope()) + '</td>' + line(L) + tail(L, agg(L, P.units), agg(L, P.prev)) + '</tr>');
     var key = '<div class="sph-leg"><span><span class="sph-light g"></span>£' + T().toFixed(2) + ' or above</span><span><span class="sph-light a"></span>within £2.00</span><span><span class="sph-light r"></span>more than £2.00 under</span><span style="font-weight:600">Click a site for its own figures</span></div>';
     return '<div class="sph-card"><div class="sph-ch"><h3>' + (ST.cluster === 'all' ? 'All sites' : esc(ST.cluster)) + ' · ' + P.lab + '</h3>' + key + '</div>'
-      + tbl('sites', ['#', 'Moved', 'Site', 'Last 13<br>weeks', 'SPH', 'Against<br>target', 'Against<br>' + P.prevLab, 'Against<br>last year', 'Light', 'Items<br>sold', 'Upsells<br>vs bills', 'Ramen + sushi<br>on 1 bill'], rows)
-      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame, kimchi and miso soup for ' + P.lab.split(' · ')[0].toLowerCase() + '; the two percentages are of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line). Paid for only: comp, waste and staff are out, and a free item is not an upsell.</div></div>';
+      + tbl('sites', ['#', 'Moved', 'Site', 'Last 13<br>weeks', 'SPH', 'Against<br>target', 'Against<br>' + P.prevLab, 'Against<br>last year', 'Light', 'Items<br>sold', 'Upsells<br>vs bills', 'Main + sushi<br>per cover'], rows)
+      + '<div class="sph-note" style="margin-top:8px">Moved is places gained or lost against ' + P.prevLab + '. The dotted line on each 13 week run is £' + T().toFixed(2) + '. Items sold is still, sparkling, edamame, kimchi and miso soup for ' + P.lab.split(' · ')[0].toLowerCase() + '; upsells vs bills is of all eat in bills, each bill counted once, QR code orders included (same as the Site CC site line); main + sushi is main + sushi pairs against mains (ramen, katsu curry, donburi, yaki soba), so 100% is a sushi with every main. Paid for only: comp, waste and staff are out, and a free item is not an upsell.</div></div>';
   }
   /* 10/12/2026 (Michael: click the site line on Upsells by item to see who was working and how much each upsold in total).
      One line per person for the period picked, same rules as Individuals: QR code and back of house logins hidden, and a
      login on under 5 bills at 100% is a one off ring through, not a server. */
   function upPeople(s, units){
-    var U = D.ups || {}, N = (U.names || {})[s.code] || {}, B = (U.boh || {})[s.code] || [], M = {}, hid = 0;
+    var U = D.ups || {}, N = (U.names || {})[s.code] || {}, B = (U.boh || {})[s.code] || [], M = {}, hid = 0, allOk = true;
     units.forEach(function(un){ var set = un === 'wtd' ? (D.wtd ? (U.srv || {})[D.wtd.wc] : null) : un.charAt(0) === 'd' ? (U.srv_days || {})[un.slice(1)] : (U.srv || {})[D.weeks[+un.slice(1)]];
+      var wk_ = un === 'wtd' ? (D.wtd ? D.wtd.wc : null) : un.charAt(0) === 'd' ? null : D.weeks[+un.slice(1)], wa = wk_ ? ((U.weeks || {})[wk_] || {})[s.code] : null, ok = un.charAt(0) === 'd' ? true : !!(wa && wa.d > 0 && wa.mk === wa.d); if ((set || {})[s.code] && !ok) allOk = false;
       ((set || {})[s.code] || []).forEach(function(r){ var n = N[r[0]] || r[0], it = r[1] + r[2] + r[3] + r[4] + (r[10] || 0); if (n === 'QR code' || /^restaurant\b/i.test(n) || B.indexOf(r[0]) >= 0) { hid += it; return; }
-        var p = M[n] = M[n] || { n: n, u: [0, 0, 0, 0, 0], t: 0, bb: 0, tot: 0 }; for (var i = 0; i < 4; i++) p.u[i] += r[1 + i]; p.u[4] += r[10] || 0; p.tot += it; p.t += r[5]; p.bb += r[7]; }); });
-    var L = Object.keys(M).map(function(k){ return M[k]; }).filter(function(p){ if (p.t < 1) return false; if (p.t < 5 && (Math.round(p.tot / p.t * 100) >= 100 || Math.round(p.bb / p.t * 100) >= 100)) { hid += p.tot; return false; } return true; }).sort(function(x, y){ return y.tot - x.tot || y.t - x.t; });
+        var p = M[n] = M[n] || { n: n, u: [0, 0, 0, 0, 0], t: 0, bb: 0, tot: 0, m: 0, pr: 0, mok: true }; for (var i = 0; i < 4; i++) p.u[i] += r[1 + i]; p.u[4] += r[10] || 0; p.tot += it; p.t += r[5]; p.bb += r[7]; if (ok && r.length >= 13) { p.m += r[11]; p.pr += r[12] || 0; } else p.mok = false; }); });
+    if (!allOk) Object.keys(M).forEach(function(k){ M[k].mok = false; });
+    var L = Object.keys(M).map(function(k){ return M[k]; }).filter(function(p){ if (p.t < 1) return false; if (p.t < 5 && (Math.round(p.tot / p.t * 100) >= 100 || (p.mok && p.m && Math.round(p.pr / p.m * 100) >= 100))) { hid += p.tot; return false; } return true; }).sort(function(x, y){ return y.tot - x.tot || y.t - x.t; });
     return { L: L, hid: hid };
   }
   function upPeopleRow(s, P){
     var R = upPeople(s, P.units); if (!R.L.length) return '<tr class="sph-d"><td colspan="10"><div class="sph-note" style="padding-bottom:10px">No one on file for ' + esc(s.name) + ' for this period.</div></td></tr>';
-    var rows = R.L.map(function(p){ var a = pct(p.tot, p.t), b = pct(p.bb, p.t); return '<tr><td style="text-align:left"><b>' + esc(p.n) + '</b></td><td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td>' + cell(p.tot, '<b>' + p.tot.toLocaleString('en-GB') + '</b>') + cell(p.t, p.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; });
-    return '<tr class="sph-d"><td colspan="10">' + tbl('upp_' + s.code, ['Who was working', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsold', 'Bills', 'Upsells vs bills', 'Ramen + sushi on 1 bill'], rows)
+    var rows = R.L.map(function(p){ var a = pct(p.tot, p.t), b = msv(p); return '<tr><td style="text-align:left"><b>' + esc(p.n) + '</b></td><td>' + p.u[0] + '</td><td>' + p.u[1] + '</td><td>' + p.u[2] + '</td><td>' + p.u[3] + '</td><td>' + p.u[4] + '</td>' + cell(p.tot, '<b>' + p.tot.toLocaleString('en-GB') + '</b>') + cell(p.t, p.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; });
+    return '<tr class="sph-d"><td colspan="10">' + tbl('upp_' + s.code, ['Who was working', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Total upsold', 'Bills', 'Upsells vs bills', 'Main + sushi per cover'], rows)
       + '<div class="sph-note" style="margin:8px 0 10px">' + R.L.length + (R.L.length === 1 ? ' person' : ' people') + ' rang eat in bills at ' + esc(s.name) + ', ' + P.lab.split(' · ')[0].toLowerCase() + '. A table rung by two people counts for both, so their bills add up to more than the site’s.' + (R.hid ? ' ' + R.hid + (R.hid === 1 ? ' item' : ' items') + ' on QR code or kitchen logins not shown.' : '') + '</div></td></tr>';
   }
   /* upsells by item for the same period: every site in the filter (closed until opened), or the one site picked (always open) */
   function upsItems(list, P, one){
     var open = one || ST.upo, h = '<div class="sph-card"><div class="sph-ch' + (one ? '' : ' sph-tog" data-upo="1') + '"><h3>Upsells by item · ' + P.lab + '</h3><div class="sph-chips">' + pill('n', 'Eat in, paid bills only, staff and comp out') + pill('n', 'Click a site for who sold what') + (one ? '' : '<button class="sph-btn">' + (open ? 'Close' : 'Open') + '</button>') + '</div></div>';
     if (!open) return h + '</div>';
-    var line = function(lab, g, attr){ var a = pct(g.tot, g.t), b = pct(g.bb, g.t); return '<tr' + attr + '><td style="text-align:left">' + lab + '</td><td>' + g.u[0] + '</td><td>' + g.u[1] + '</td><td>' + g.u[2] + '</td><td>' + g.u[3] + '</td><td>' + g.u[4] + '</td>' + cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(g.t, g.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; };
+    var line = function(lab, g, attr){ var a = pct(g.tot, g.t), b = msv(g); return '<tr' + attr + '><td style="text-align:left">' + lab + '</td><td>' + g.u[0] + '</td><td>' + g.u[1] + '</td><td>' + g.u[2] + '</td><td>' + g.u[3] + '</td><td>' + g.u[4] + '</td>' + cell(g.tot, '<b>' + g.tot.toLocaleString('en-GB') + '</b>') + cell(g.t, g.t.toLocaleString('en-GB')) + cell(a, '<b>' + pcs(a) + '</b>') + cell(b, pcs(b)) + '</tr>'; };
     var rows = list.map(function(s){ var g = upAgg([s], P.units); if (!g) return null; var on = !!ST.upx[s.code]; return { v: g.tot, h: line('<span class="sph-car">' + (on ? '▾' : '▸') + '</span> <b>' + esc(s.code) + '</b> ' + esc(s.name), g, ' class="sph-p' + (on ? ' on' : '') + '" data-upx="' + esc(s.code) + '" title="Click to see who was working and what each upsold"') + (on ? upPeopleRow(s, P) : '') }; }).filter(Boolean).sort(function(x, y){ return y.v - x.v; }).map(function(x){ return x.h; });
     if (!rows.length) return h + '<div class="sph-empty">No upsell days on file for this period.</div></div>';
     if (!one) rows.push(line(esc(scope()), upAgg(list, P.units), ' class="sph-tot"'));
-    return h + tbl('ups', ['Site', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Items sold', 'Bills', 'Upsells vs bills', 'Ramen + sushi on 1 bill'], rows) + '</div>';
+    return h + tbl('ups', ['Site', 'Still', 'Sparkling', 'Edamame', 'Kimchi', 'Miso soup', 'Items sold', 'Bills', 'Upsells vs bills', 'Main + sushi per cover'], rows) + '</div>';
   }
 
   /* ---------- sorting: click a header to sort its table (numbers high to low first, text A to Z), click again to reverse.
