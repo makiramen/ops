@@ -425,6 +425,9 @@ def build(site, day, now, k, vnames=None):
         c = x['cat'] or ''
         x['ramen'] = bool((re.match(r'(vegan )?ramen', c, re.I) or (re.search(r'special|lunch', c, re.I) and re.search(r'ramen', x['item'], re.I))) and not re.search(r'surcharge', x['item'], re.I))
         x['sushi'] = bool(re.search(SUSHI_RX, c, re.I))
+        # 12/12/2026 (Michael: ramen or main + sushi worked out per cover; mains are ramen, katsu curry, donburi, yaki soba): each main is 1 cover
+        x['main'] = bool(x['ramen'] or (re.search(r'donburi|yaki ?soba', c, re.I) and not re.search(r'bites|surcharge|^extra', x['item'], re.I))
+                         or (re.search(r'special|lunch|tofoo', c, re.I) and re.search(r'ramen|katsu curry|katsu$|yaki ?soba|teriyaki rice|don$', x['item'].strip(), re.I) and not re.search(r'surcharge|frozen', x['item'], re.I)))
         x['tid'] = order_tab.get(x['order'])
         x['bill'] = x['tid'] or ('r' + x['rc'])
         x['eat'] = x['mode'] == 'eat in'; x['take'] = x['mode'] == 'takeaway'
@@ -454,7 +457,9 @@ def build(site, day, now, k, vnames=None):
     def pair(X):
         B = bills(X); rb = [b for b in B if any(x['ramen'] for x in b)]
         bowls = sum(1 for x in X if x['ramen']); su = sum(1 for x in X if x['sushi'])
-        return {'bowls': bowls, 'sushi': su, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
+        # 14/12/2026 (Michael: main + sushi for 1 person as a percentage): per table, pairs = the lower of its mains and its sushi; the score is pairs / mains
+        mains = sum(1 for x in X if x['main']); pairs = sum(min(sum(1 for x in b if x['main']), sum(1 for x in b if x['sushi'])) for b in B)
+        return {'bowls': bowls, 'sushi': su, 'mains': mains, 'pairs': pairs, 'bills': len(B), 'ramen_bills': len(rb), 'both_bills': sum(1 for b in rb if any(x['sushi'] for x in b)),
                 'sushi_per_10_ramen': round(10.0 * su / bowls, 1) if bowls else None}
     rev_closed_eat = round(sum(x['rev'] for x in EC) * vf['eat in'], 2)
     rev_take = round(sum(x['rev'] for x in rows if x['take'] and not x['staff']) * vf['takeaway'], 2)
@@ -563,6 +568,13 @@ def main():
         else: O[s] = o
     for s, o in O.items():
         json.dump(o, open(os.path.join(out, s + '.json'), 'w'), separators=(',', ':'))
+    # 14/12/2026 (Michael: league table across the group on the Site CC Live tab, top 10 and medals): one small file with every site's
+    # people for the day, so a site page reads the whole group in one request. Same names as the site files (first name + surname initial).
+    # row = [initials, name, still, sparkling, edamame, kimchi, miso soup, bills, mains, pairs]
+    if O:
+        json.dump({'day': day.isoformat(), 'asof': now.isoformat(timespec='minutes'), 'final': final, 'missing': sorted(s for s in sites if s not in O),
+                   'sites': {s: [[v['i'], v.get('n') or v['i']] + [v.get(u_, 0) for u_ in UPS] + [v.get('bills', 0), v.get('mains', 0), v.get('pairs', 0)] for v in o.get('servers') or []] for s, o in O.items()}},
+                  open(os.path.join(out, 'league.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
         c = o['closed']; print(f"{s} {o['day']}{' FINAL' if o['final'] else ''} sit in {c['eat_in_sales']} all {c['all_sales']} covers {c['covers']} ({c['covers_source']}) sph {c['sph']} tables {c['tables']} open {o['open_tables']} "
                                f"rung {o['rung']['upsell']} pair {o['rung']['pair']} wage {o.get('wage_est')} flags {o['flags']}")
     sys.exit(1 if bad else 0)
