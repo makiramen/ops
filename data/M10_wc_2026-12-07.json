@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-14",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-07 \u2013 2026-12-13",
+    "commencing": "2026-12-07",
+    "ending": "2026-12-13"
+  },
+  "sites": {
+    "M10": {
+      "code": "M10",
+      "name": "Maki 10",
+      "gm": "Ninder Joshi",
+      "gm_confirm": true,
+      "am": "Inka Cheung",
+      "cluster": "North England & Midlands",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 42481.56,
+          "target": 41000.0,
+          "var_pct": 3.61,
+          "prev": 36440.88,
+          "wow_abs": 6040.68,
+          "wow_pct": 16.58
+        },
+        "covers": {
+          "actual": 1284,
+          "prev": 1271,
+          "wow_abs": 13,
+          "wow_pct": 1.02
+        },
+        "sph": {
+          "actual": 24.45,
+          "prev": 23.07,
+          "wow_abs": 1.38,
+          "wow_pct": 5.98,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.09,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 628.21
+        },
+        "waste": {
+          "actual": 17.06
+        },
+        "delivery_total": {
+          "sales": 11082.58,
+          "days": 7,
+          "target": 4920.0,
+          "target_days": 7,
+          "var_pct": 125.26,
+          "orders": 211,
+          "order_days": 5,
+          "prev": 7122.36,
+          "wow_abs": 3960.22,
+          "wow_pct": 55.6,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -1.58,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": -3.93,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-12-07"
+      },
+      "efficiency_score": {
+        "score": 89,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "70% (100+3.61) + 30% (\u00a3gap +1482 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 100.0,
+            "basis": "\u00a324.45 vs \u00a322 tgt \u2014 level 100, WoW +5.98% \u2192 mom 100"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 83.65,
+            "basis": "22.09% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 71.43,
+            "basis": "4.50\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-3.93% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [
+          "food"
+        ],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.5,
+        "new_reviews": 10,
+        "star_breakdown": {
+          "1": 0,
+          "2": 1,
+          "3": 1,
+          "4": 0,
+          "5": 8
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 2,
+            "author": "Haaris Riaz",
+            "text": "Visited today with work colleagues. Really liked the venue and the staff were friendly, respectful, and gave great service.\n\n\u200bMy only criticism was the dry chicken noodles (not the ramen). For a stir fry dish, I felt the noodles could have been a bit firmer, and the whole dish needed a bit more salt and spice to bring the flavour out.\n\n\u200bI also have to mention the paper thin topping sprinkled over the noodles. Seeing it move as the steam rose genuinely made my skin crawl because it looked like the dish itself was moving. The others at my table who ordered the same dish felt the exact same way and were really put off by it.\n\nPlenty of people have phobias around things like that, and I cannot imagine anyone with one reacting well to it without knowing beforehand. A simple warning on the menu, or even labelling it something like dancing noodles, would have been really helpful. \ud83d\ude31\n\n\u200bNot a bad review at all, just some honest feedback on the food because everything else about the place was spot on.",
+            "date": "2026-12-11",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Yoon",
+            "text": "The ramen and curry rice tasted good!\n\nBut the curry took far too long to arrive.\nIt was served 20 minutes after the ramen,\nand only after we asked the staff to check on our order.\n\nThe tempura squid was undercooked,\nso we threw it away after just one bite.\n\nIf you come here,\nI\u2019d recommend sticking to the ramen!",
+            "date": "2026-12-08",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-07..2026-12-13 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-14."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-07.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 3,
+        "tasks": [
+          {
+            "task": "Wifi Consistency",
+            "priority": "\u2014",
+            "logged_week": "Pending",
+            "owner": "Chris",
+            "status": "open"
+          },
+          {
+            "task": "Front Door (Left) Stopper smashed",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Front door Stopper need to be fixed",
+            "priority": "\u2014",
+            "logged_week": "14/09/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "3 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-13",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 7914.0,
+        "orders": 211,
+        "aov": 37.51,
+        "new_customers": null,
+        "rating": 4.86,
+        "open_hours_pct": 100.0,
+        "avg_prep_min": 14.9,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.3,
+        "rider_wait_5min_pct": 2.9,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": 32.8,
+          "orders_abs": null,
+          "prev_gmv": 5958.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": 18.4,
+        "gmv_vs_ly_pct": 23.4,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [
+        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week"
+      ]
+    }
+  }
+}

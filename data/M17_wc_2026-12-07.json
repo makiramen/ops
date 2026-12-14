@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-14",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-07 \u2013 2026-12-13",
+    "commencing": "2026-12-07",
+    "ending": "2026-12-13"
+  },
+  "sites": {
+    "M17": {
+      "code": "M17",
+      "name": "Maki 17",
+      "gm": "Kei Cannon",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 26123.16,
+          "target": 33000.0,
+          "var_pct": -20.84,
+          "prev": 26519.63,
+          "wow_abs": -396.47,
+          "wow_pct": -1.5
+        },
+        "covers": {
+          "actual": 1053,
+          "prev": 1019,
+          "wow_abs": 34,
+          "wow_pct": 3.34
+        },
+        "sph": {
+          "actual": 23.02,
+          "prev": 23.7,
+          "wow_abs": -0.68,
+          "wow_pct": -2.87,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.17,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 413.96
+        },
+        "waste": {
+          "actual": 526.37
+        },
+        "delivery_total": {
+          "sales": 1882.34,
+          "days": 7,
+          "target": 1650.0,
+          "target_days": 7,
+          "var_pct": 14.08,
+          "orders": 44,
+          "order_days": 5,
+          "prev": 2372.74,
+          "wow_abs": -490.4,
+          "wow_pct": -20.67,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 14.39,
+          "target": "\u00b15%",
+          "within_band": false
+        },
+        "food": {
+          "variance_pct": 1.44,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-12-07"
+      },
+      "efficiency_score": {
+        "score": 85,
+        "rag": "amber",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 81.29,
+            "basis": "70% (100-20.84) + 30% (\u00a3gap -6877 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 76.39,
+            "basis": "\u00a323.02 vs \u00a322 tgt \u2014 level 100, WoW -2.87% \u2192 mom 21"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 82.45,
+            "basis": "22.17% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 100.0,
+            "basis": "4.71\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "1.44% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [
+          "food"
+        ],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -20.8% vs target"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.7069,
+        "new_reviews": 58,
+        "star_breakdown": {
+          "1": 2,
+          "2": 0,
+          "3": 2,
+          "4": 5,
+          "5": 49
+        },
+        "negatives": 4,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Lujain Ali",
+            "text": "Maddison was really friendly and provided good service",
+            "date": "2026-12-12",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Miss Small",
+            "text": "Food was good. Steak a little tough. Our server Ellie was lovely. Great value for price. Would go again",
+            "date": "2026-12-11",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Rebecca Jalil",
+            "text": "Very Disappointing Experience \u2013 Wouldn\u2019t Return\n\nWe visited Maki & Ramen for a family meal of 10 people, and unfortunately, the overall experience was extremely disappointing.\n\nTo begin with, a large number of items we wanted to order were unavailable. This included the steak tataki ramen, of which we were only able to order three portions, as well as gyozas, dynamite prawns and even certain drinks. It was frustrating, especially when dining as a large group and expecting a much better selection.\n\nUnfortunately, the food itself was also very hit and miss. One of the dishes had such an overpowering flavour that it was practically inedible, although to their credit, we were given a refund for it. Another dish contained chicken that did not appear to be cooked properly, which was particularly concerning.\n\nThe service was equally disappointing. Whenever we wanted to order anything extra, there seemed to be no staff available. We repeatedly had to call someone over from the bar, and nobody made any effort to check on our table or ask whether we needed anything throughout the meal. For a table of 10, this really wasn\u2019t acceptable.\n\nTo make matters worse, after returning home, several members of our group became unwell, experiencing sickness and upset stomachs. I cannot say for certain that this was caused by the food, but it certainly added to an already unpleasant experience and left us feeling even more disappointed.\n\nI don\u2019t usually leave negative reviews, but considering how poor the overall experience was and the fact that we spent a couple of hundred pounds, I feel it\u2019s only fair to share our experience.\n\nTo give credit where it\u2019s due, the restaurant itself is aesthetically pleasing, the katsu curry was nice, and the sushi was okay. However, these few positives simply weren\u2019t enough to make up for the lack of menu availability, inconsistent food quality and poor service.\n\nOverall, a very disappointing family meal. We expected much better, especially for the amount of money we spent. Unfortunately, we won\u2019t be returning.",
+            "date": "2026-12-11",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "P R C",
+            "text": "Overpriced not tasty food, \u00a342 for lunch- a microwave pack of noodles for \u00a33! Was the reality.\nThe server was lovely and simply wasn\u2019t in the mood to mention my disappointment but I feel robbed hence the review. As a warning to others\nMy advice stick to Wagamama next door for a ramen fix\n\nUpdate since my review  I\u2019ve woken up at 2am with sickness, hot, and I feel very much like I\u2019ve got food poisoning, the pre cooked chicken smelt funny so I only ate one piece and wrapped the rest for the dog.",
+            "date": "2026-12-09",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-07..2026-12-13 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-14."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-07.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-13",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 1969.0,
+        "orders": 44,
+        "aov": 44.75,
+        "new_customers": null,
+        "rating": 5.0,
+        "open_hours_pct": 100.0,
+        "avg_prep_min": 12.5,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.9,
+        "rider_wait_5min_pct": 4.3,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": -17.8,
+          "orders_abs": null,
+          "prev_gmv": 2395.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": -8.7,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": true,
+        "busy_mode_pct": 0.0
+      },
+      "gaps": [
+        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week"
+      ]
+    }
+  }
+}
