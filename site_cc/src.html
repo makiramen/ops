@@ -962,9 +962,9 @@ function rooHas(d){return !!d&&['open','prep','inacc'].some(function(k){return d
 function rooB(m,d){var v=d?d[m.k]:null;if(v==null)return (m.k==='r'||m.k==='rider')&&rooHas(d)?'g':'n';return dmB(m,v)}
 function rooT(m,d,na){var v=d?d[m.k]:null;if(v!=null)return m.fmt(v);if(rooB(m,d)==='g')return m.k==='r'?'No ratings':m.fmt(0);return na}
 function rooDayRag(q){if(q[6]||q[4]||q[1]>18.5||q[3]>4)return 'r';if(q[1]>16.5||q[3]>=3)return 'a';return q[1]==null?'':'g'}
-/* 14/12/2026 (Michael): the control centres swap to the 2027 OKR set from w/c 04/01/2027. Bands come from okr_targets.js (repo root, inlined at build): one place to change them. Earlier weeks keep their bands. w = a week row (its wc decides) or nothing (today decides). Ikigai 2 keeps its own SPH target. */
+/* 14/12/2026 (Michael): the control centres swap to the 2027 OKR set from w/c 04/01/2027. Bands come from okr_targets.js (repo root, inlined at build): one place to change them. Earlier weeks keep their bands. w = a week row (its wc decides) or nothing (today decides). Ikigai 2 moves to 22.50 (okr_targets.js sphSite). */
 function o27(w){var O=window.OKR27;return O&&O.on(w&&w.wc?w.wc:null)?O:null}
-function okrSph(w){var O=o27(w);return O&&SITE.sph===22?O.sphT(w&&w.wc?w.wc:null):SITE.sph}
+function okrSph(w){var O=o27(w);return O&&(SITE.sph===22||O.sphSite[SITE.code]!=null)?O.sphT(w&&w.wc?w.wc:null,SITE.code):SITE.sph}
 function sphRag27(v,w){return o27(w)?band(v,okrSph(w),null,true):band(v,SITE.sph,SITE.sph-2,true)}
 function gRag(v,w){var O=o27(w);return band(v,4.7,O?O.google.amber:4.5,true)}
 function rooRRag(v,w){return o27(w)?band(v,4.5,null,true):band(v,4.5,4.4,true)}

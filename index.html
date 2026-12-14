@@ -2534,7 +2534,7 @@
   <div class="modal" id="modal"></div>
 </div>
 
-<!-- 2027 OKR bands, one shared file (14/12/2026) --><script src="okr_targets.js?v=20261214"></script>
+<!-- 2027 OKR bands, one shared file (14/12/2026) --><script src="okr_targets.js?v=20261214b"></script>
 <script>
 /* =====================================================================
    PART B — RUNTIME DATA LOADER (numbers live, narrative curated)
@@ -4200,8 +4200,8 @@ function sphTarget(code) {
   const ov = weekTarget(code, 'sph'); if (ov != null) return ov;   // WEEK_TARGETS override
   const c = String(code);
   if (/nori/i.test(c) || c === 'MAF-NQ') return 35;
+  if (okrOn()) return window.OKR27.sphT(window.currentWeekKey, c);   // 23.50 Jan, 25.50 Apr, 28 Jul; Ikigai 22.50
   if (c === 'IKI2') return 21;
-  if (okrOn()) return window.OKR27.sphT(window.currentWeekKey);   // 23.50 Jan, 25.50 Apr, 28 Jul
   return 22;
 }
 // SPH RAG: green at/above target, amber within £2 below, red further below. null/'na' if missing.
