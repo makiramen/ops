@@ -93,6 +93,8 @@ h2{margin:2px 0 0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap
 @media (max-width:680px){.lhours .v,.lhours .t i{display:none}.lhours{gap:3px;height:160px}.lups .s3{grid-column:span 6}}
 .lups{grid-template-columns:repeat(5,minmax(0,1fr))}.lups .s3{grid-column:auto}@media (max-width:680px){.lups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lhours .t i{font-style:normal}
+/* 14/12/2026 (Michael): group league beside who has sold what, medals for the top three */
+.lmed{font-size:17px;line-height:1;vertical-align:-2px}.lgrk{display:inline-block;min-width:22px;font-size:11.5px;font-weight:800;color:var(--ink-2)}.lwho td .lgrk{margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--surface-2,#f5f5f5);border:1px solid var(--line,#eee)}.lgt td:first-child .lgrk{margin:0;padding:0;border:0;background:none;font-size:13px}.lgsite{display:block;color:var(--ink-2);font-size:11.5px;font-weight:400}.lwho tr.lgme td{background:var(--maki-orange-bg,#FFF1EA)}.lwho tr.lgsep td{border-top:2px dashed var(--maki-orange)}.lgbest{font-size:12.5px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:var(--maki-orange-bg,#FFF1EA);border:1px solid var(--maki-orange-ring,#f6c9b6)}.lgbest span{color:var(--ink-2)}.lwho tr.lwhod>td{padding:8px 8px 10px}.lwho tr.lwhod .lwho{font-size:12.5px}.lwho tr.lwhod .lwho th,.lwho tr.lwhod .lwho td{padding:6px 6px}.lwho.lgt th,.lwho.lgt td{padding:7px 5px}.lwho.lgt th:nth-child(2),.lwho.lgt td:nth-child(2){text-align:left}.lwho.lgt th:first-child,.lwho.lgt td:first-child{width:30px}
 
 /* pills */
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid transparent}
@@ -1803,6 +1805,7 @@ function renderSheet(){
 }
 function renderBanner(){
   var b=$('#banner');b.className='banner';
+  b.style.display=S.tab==='live'&&S.per!=='month'?'none':'';if(S.tab==='live'&&S.per!=='month')return;      /* 14/12/2026 (Michael: it does not matter on the Live tab) */
   if(S.per==='month'){b.innerHTML='<span><b>Month view.</b> Read-only roll-up of the weekly sheets. A week counts in the month its Monday falls in.</span>';return}
   if(isOpen()){b.innerHTML='<span><b>This week, in progress.</b> Sales, target, covers, SPH and wage % are week to date from the daily cash up ('+(wk(S.wc).wtd||0)+' of 7 days). Food cost, hours, league and efficiency close on Monday. The KPI Sheet and Stock &amp; Cost tabs stay on the last completed week; Deliveroo shows this week to date.</span>'+(LAST?'<button type="button" class="btn sm" data-openwk="'+LAST+'">Go to last completed week</button>':'');return}
   if(isPend(S.wc)){b.innerHTML='<span><b>Week closing (w/c '+dmy(S.wc)+').</b> Sales and covers are final; food cost, stock take, league and efficiency land on Tuesday, when this becomes the last completed week. The KPI Sheet and Stock &amp; Cost tabs stay on the last completed week until then.</span>'+(LAST?'<button type="button" class="btn sm" data-openwk="'+LAST+'">Go to last completed week</button>':'');return}
@@ -2294,62 +2297,96 @@ function liveFetch(force){if(!LIVE_ON||location.protocol==='file:'&&LV.d)return;
    (the AM Control Centre's Individuals feed), this site only; This week also adds today so far. Click a person for their day by day.
    Columns (Michael): still, sparkling, edamame, kimchi, total upsells, bills, upsells vs bills, ramen + sushi on 1 bill. */
 var WHO_SITES=LIVE_SITES.slice(),WHO={v:'today',qr:false,open:null,d:null,err:null,at:0},WHO_URL='https://raw.githubusercontent.com/makiramen/ops/main/data/sph/sph.json';
-function whoFetch(){var now=Date.now();if(now-WHO.at<600000)return;WHO.at=now;fetch(WHO_URL+'?t='+Math.floor(now/600000),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){WHO.d=j;WHO.err=null;whoPaint()}).catch(function(e){WHO.err=String(e&&e.message||e);WHO.at=0;whoPaint()})}
+function whoFetch(){var now=Date.now();if(now-WHO.at<600000)return;WHO.at=now;fetch(WHO_URL+'?t='+Math.floor(now/600000),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){WHO.d=j;WHO.err=null;whoPaint()}).catch(function(e){WHO.err=String(e&&e.message||e);WHO.at=Date.now()-540000;whoPaint()})}
+/* 14/12/2026 (Michael: league table across the group): league.json on the branch live-data, every site's people for the day, written by pull_live.py with the site files */
+var LG={d:null,err:null,at:0},LG_URL='https://raw.githubusercontent.com/makiramen/ops/live-data/league.json';
+function lgFetch(){var now=Date.now();if(now-LG.at<120000)return;LG.at=now;fetch(LG_URL+'?t='+Math.floor(now/120000),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){LG.d=j;LG.err=null;whoPaint()}).catch(function(e){LG.err=String(e&&e.message||e);whoPaint()})}
 function whoPaint(){if(S.tab==='live')renderLive();else if(S.tab==='sph'&&typeof renderSph==='function')renderSph()}
 function whoQR(n){return /^(CIC(\s*\d|$)|restaurant\b)/i.test(String(n||'').trim())?'QR code':n}      /* 09/12/2026 (Michael): a 'restaurant 5V4425' till login goes into QR code too */
 function whoCard(d,isToday,dayLab,opt){      /* opt (SPH tab): {v:'wk'|'lw'|'day'|'weeks', day, weeks, lab} = the tab's own period, no buttons on the card */
-  if(opt||WHO.v!=='today')whoFetch();      /* week figures refresh themselves (at most every 10 minutes) while the view stays open */
-  var U=WHO.d&&WHO.d.ups,N=U&&U.names&&U.names[SCODE]||{},cw=WHO.d&&WHO.d.wtd?WHO.d.wtd.wc:null,wks=U?Object.keys(U.srv||{}).sort():[],closed=wks.filter(function(w){return w!==cw}),lw=closed.length?closed[closed.length-1]:null;
-  if(!cw&&d&&d.day){var x0=new Date(d.day+'T00:00:00Z');cw=new Date(x0.getTime()-((x0.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10)}
-  var v=opt?opt.v:WHO.v,wc=v==='wk'?cw:v==='lw'?lw:null;
-  var add=function(M,n,a){n=whoQR(n);var p=M[n]=M[n]||{n:n,u:[0,0,0,0,0],b:0,bb:0};for(var i=0;i<4;i++)p.u[i]+=a[i];p.u[4]+=a[6]||0;p.b+=a[4];p.bb+=a[5]};
-  var live=function(M){(d.servers||[]).forEach(function(s){add(M,s.n||N[s.i]||s.i,[s.still||0,s.spark||0,s.eda||0,s.kim||0,s.bills||0,s.both_bills||0,s.miso||0])})};
-  var rowsOf=function(M,list){(list||[]).forEach(function(r){add(M,N[r[0]]||r[0],[r[1],r[2],r[3],r[4],r[5],r[7],r[10]||0])})};
+  whoFetch();if(!opt)lgFetch();      /* week figures and the group league refresh themselves while the view stays open */
+  var U=WHO.d&&WHO.d.ups,N=U&&U.names&&U.names[SCODE]||{},cw=WHO.d&&WHO.d.wtd?WHO.d.wtd.wc:null,wks=U?Object.keys(U.srv||{}).sort():[];
+  if(d&&d.day){var x0=new Date(d.day+'T00:00:00Z'),dw=new Date(x0.getTime()-((x0.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);if(!cw||dw>cw)cw=dw}
+  var closed=wks.filter(function(w){return w<cw}),lw=closed.length?closed[closed.length-1]:null;
+  var v=opt?opt.v:WHO.v,wc=v==='wk'?cw:v==='lw'?lw:null,SD=U&&U.srv_days||{};
   var wdays=function(w){var o=[];for(var i=0;i<7;i++)o.push(new Date(Date.parse(w+'T00:00:00Z')+i*864e5).toISOString().slice(0,10));return o};
-  var SD=U&&U.srv_days||{},M={},plusToday=false;
+  /* 14/12/2026 (Michael: medals on the dailies live, the weeklies and the monthlies): This month = the weeks whose Monday falls in the month (the period view rule) */
+  var mon=d&&d.day?d.day.slice(0,7):'',WK=v==='weeks'?(opt.weeks||[]):v==='mo'?wks.filter(function(w){return w.slice(0,7)===mon}):wc?[wc]:[];
+  if(v==='mo'&&cw&&cw.slice(0,7)===mon&&WK.indexOf(cw)<0)WK.push(cw);
+  var inCw=!!(d&&d.day&&cw&&wdays(cw).indexOf(d.day)>=0),liveWk=(v==='wk'||v==='mo')&&inCw&&WK.indexOf(cw)>=0;      /* the live day belongs to a week in this view */
+  var wkOk=function(w,s){var a=U&&(U.weeks[w]||{})[s];return !!a&&a.d>0&&a.mk===a.d};      /* every day of the week carries mains and pairs (upsell archive v3) */
+  var add=function(M,n,a){n=whoQR(n);var p=M[n]=M[n]||{n:n,u:[0,0,0,0,0],b:0,bb:0,m:0,pr:0,mk:true};for(var i=0;i<4;i++)p.u[i]+=a[i];p.u[4]+=a[6]||0;p.b+=a[4];p.bb+=a[5];if(a[7]==null)p.mk=false;else{p.m+=a[7];p.pr+=a[8]||0}};
+  var live=function(M){(d.servers||[]).forEach(function(s){add(M,s.n||N[s.i]||s.i,[s.still||0,s.spark||0,s.eda||0,s.kim||0,s.bills||0,s.both_bills||0,s.miso||0,s.mains,s.pairs])})};
+  var rowsOf=function(M,list,ok){(list||[]).forEach(function(r){var k=ok!==false&&r.length>=13;add(M,N[r[0]]||r[0],[r[1],r[2],r[3],r[4],r[5],r[7],r[10]||0,k?r[11]:null,k?r[12]:null])})};
+  var M={},plusToday=false;
   if(v==='today')live(M);
   else if(v==='day'){if(U&&opt.day)rowsOf(M,(SD[opt.day]||{})[SCODE])}
-  else if(v==='weeks'){if(U)(opt.weeks||[]).forEach(function(w){rowsOf(M,(U.srv[w]||{})[SCODE])})}
-  else if(U&&wc){rowsOf(M,(U.srv[wc]||{})[SCODE]);if(v==='wk'&&d.day>=wc&&wdays(wc).indexOf(d.day)>=0&&!(SD[d.day]&&SD[d.day][SCODE])){live(M);plusToday=true}}
+  else if(U){WK.forEach(function(w){rowsOf(M,(U.srv[w]||{})[SCODE],wkOk(w,SCODE))});if(liveWk&&!(SD[d.day]&&SD[d.day][SCODE])){live(M);plusToday=true}}
   var L=Object.keys(M).map(function(k){var x=M[k];x.t=x.u[0]+x.u[1]+x.u[2]+x.u[3]+x.u[4];return x}).filter(function(x){return x.b>0}).sort(function(a,b){return (a.n==='QR code')-(b.n==='QR code')||b.t-a.t||b.b-a.b});      /* 09/12/2026 (Michael: add the QR line so everything adds up): QR code is its own line, last */
   var pc=function(n,b){return b?(n/b*100).toFixed(1)+'%':NA};
-  var cells=function(x){return '<td>'+x.u[0]+'</td><td>'+x.u[1]+'</td><td>'+x.u[2]+'</td><td>'+x.u[3]+'</td><td>'+x.u[4]+'</td><td><b>'+x.t+'</b></td><td>'+x.b+'</td><td><b>'+pc(x.t,x.b)+'</b></td><td>'+x.bb+' <span style="color:var(--ink-3)">('+pc(x.bb,x.b)+')</span></td>'};
-  var head='<th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Miso soup</th><th>Total upsells</th><th>Bills</th><th>Upsells vs bills</th><th>Ramen + sushi on 1 bill</th>';
-  var det=function(x){var rows='';wdays(wc).forEach(function(day){var D1={};if(SD[day]&&SD[day][SCODE])rowsOf(D1,SD[day][SCODE]);else if(plusToday&&day===d.day)live(D1);var y=D1[x.n];if(y&&y.b){y.t=y.u[0]+y.u[1]+y.u[2]+y.u[3]+y.u[4];rows+='<tr><td data-v="'+day+'">'+dayName(day)+' '+dm(day)+(plusToday&&day===d.day?' <span class="pill p-n">so far</span>':'')+'</td>'+cells(y)+'</tr>'}});
-    return '<tr class="lwhod"><td colspan="10"><table class="lwho"><thead><tr><th>'+esc(x.n)+', day by day</th>'+head+'</tr></thead><tbody>'+(rows||'<tr><td colspan="10">No days on file.</td></tr>')+'</tbody></table></td></tr>'};
-  var T={u:[0,0,0,0,0],b:0,bb:0,t:0};L.forEach(function(x){for(var i=0;i<5;i++)T.u[i]+=x.u[i];T.b+=x.b;T.bb+=x.bb;T.t+=x.t});
-  /* 09/12/2026 (Michael: ramen + sushi as a share of bills must be the same here and on the AM CC, QR code bills left out). The site line
-     is the site's own count: each bill once (two servers on one table is one bill, so adding the lines up counts it twice). 09/12 15:23: QR code
-     stays in, as its own line above the site line, so the units add up. */
-  var SL={u:[0,0,0,0,0],b:0,bb:0,ok:false},qrOf=function(rows){var q={u:[0,0,0,0,0],b:0,bb:0};(rows||[]).forEach(function(r){if(true)return;for(var i=0;i<4;i++)q.u[i]+=r[i+1]||0;q.b+=r[5]||0;q.bb+=r[7]||0});return q};
-  var addS=function(a,rows){if(!a||a.t==null)return;var q=qrOf(rows);for(var i=0;i<5;i++)SL.u[i]+=(a.u[i]||0)-q.u[i];SL.b+=(a.t||0)-q.b;SL.bb+=(a.bb||0)-q.bb;SL.ok=true};
-  var liveS=function(){var rg=d.rung||{},uu=rg.upsell||{},pp=rg.pair||{};if(pp.bills==null)return;addS({u:[uu.still||0,uu.spark||0,uu.eda||0,uu.kim||0,uu.miso||0],t:pp.bills,bb:pp.both_bills||0},(d.servers||[]).map(function(s){return [s.n||N[s.i]||s.i,s.still||0,s.spark||0,s.eda||0,s.kim||0,s.bills||0,0,s.both_bills||0]}))};
+  /* 14/12/2026 (Michael): main + sushi for 1 person as a percentage = main + sushi pairs / mains. Per table the pairs are the lower of its mains and its sushi. */
+  var ms=function(x){return x.mk&&x.m?'<b>'+pc(x.pr,x.m)+'</b> <span style="color:var(--ink-3)" title="'+x.pr+' main + sushi pairs from '+x.m+' mains">'+x.pr+'/'+x.m+'</span>':NA};
+  /* 14/12/2026 (Michael): the table shows Waters (still + sparkling) and Entrees (edamame, kimchi, miso soup); click a person to see what they upsold */
+  var cells=function(x){return '<td>'+(x.u[0]+x.u[1])+'</td><td>'+(x.u[2]+x.u[3]+x.u[4])+'</td><td><b>'+x.t+'</b></td><td>'+x.b+'</td><td><b>'+pc(x.t,x.b)+'</b></td><td>'+(x.mk&&x.m?'<b>'+pc(x.pr,x.m)+'</b>':NA)+'</td>'};      /* the pairs and mains behind the % show when the person is opened */
+  var head='<th>Waters</th><th>Entrees</th><th>Total upsells</th><th>Bills</th><th>Upsells vs bills</th><th>Main + sushi</th>';
+  var dcells=function(x){return '<td>'+x.u[0]+'</td><td>'+x.u[1]+'</td><td>'+x.u[2]+'</td><td>'+x.u[3]+'</td><td>'+x.u[4]+'</td><td><b>'+x.t+'</b></td><td>'+x.b+'</td><td>'+ms(x)+'</td>'};
+  var dhead='<th>Still</th><th>Sparkling</th><th>Edamame</th><th>Kimchi</th><th>Miso</th><th>Upsells</th><th>Bills</th><th>Main + sushi</th>';
+  var det=function(x){var rows='',one=function(lab,dv,D1,sf){var y=D1[x.n];if(y&&y.b){y.t=y.u[0]+y.u[1]+y.u[2]+y.u[3]+y.u[4];rows+='<tr><td data-v="'+dv+'">'+lab+(sf?' <span class="pill p-n">so far</span>':'')+'</td>'+dcells(y)+'</tr>'}};
+    if(wc)wdays(wc).forEach(function(day){var D1={},sf=plusToday&&day===d.day;if(SD[day]&&SD[day][SCODE])rowsOf(D1,SD[day][SCODE]);else if(sf)live(D1);one(dayName(day)+' '+dm(day),day,D1,sf)});
+    else if(v==='mo'||v==='weeks'){WK.forEach(function(w){var D1={};rowsOf(D1,(U.srv[w]||{})[SCODE],wkOk(w,SCODE));one('w/c '+dm(w),w,D1,false)});if(plusToday){var D2={};live(D2);one(dayName(d.day)+' '+dm(d.day),d.day,D2,true)}}
+    return '<tr class="lwhod"><td colspan="7"><table class="lwho"><thead><tr><th>'+esc(x.n.split(' ')[0])+'</th>'+dhead+'</tr></thead><tbody><tr class="lwhot"><td>'+(v==='today'?(isToday?'Today so far':esc(dayLab)):v==='day'?'Day':'Total')+'</td>'+dcells(x)+'</tr>'+rows+'</tbody></table></td></tr>'};
+  var T={u:[0,0,0,0,0],b:0,bb:0,t:0,m:0,pr:0,mk:true};L.forEach(function(x){for(var i=0;i<5;i++)T.u[i]+=x.u[i];T.b+=x.b;T.bb+=x.bb;T.t+=x.t;T.m+=x.m;T.pr+=x.pr;if(!x.mk)T.mk=false});
+  /* 09/12/2026 (Michael: the Site CC and the AM CC must show the same figures). The site line is the site's own count: each bill once (two
+     servers on one table is one bill, so adding the lines up counts it twice), and its main + sushi pairs are worked out per table. QR code orders are in it. */
+  var SL={u:[0,0,0,0,0],b:0,bb:0,m:0,pr:0,mk:true,ok:false};
+  var addS=function(a,ok){if(!a||a.t==null)return;for(var i=0;i<5;i++)SL.u[i]+=a.u[i]||0;SL.b+=a.t||0;SL.bb+=a.bb||0;if(ok===false||a.m==null)SL.mk=false;else{SL.m+=a.m;SL.pr+=a.pr||0}SL.ok=true};
+  var liveS=function(){var rg=d.rung||{},uu=rg.upsell||{},pp=rg.pair||{};if(pp.bills==null)return;addS({u:[uu.still||0,uu.spark||0,uu.eda||0,uu.kim||0,uu.miso||0],t:pp.bills,bb:pp.both_bills||0,m:pp.mains,pr:pp.pairs})};
   if(v==='today')liveS();
-  else if(v==='day'){if(U&&opt.day)addS((U.days[opt.day]||{})[SCODE],(SD[opt.day]||{})[SCODE])}
-  else if(v==='weeks'){if(U)(opt.weeks||[]).forEach(function(w){addS((U.weeks[w]||{})[SCODE],(U.srv[w]||{})[SCODE])})}
-  else if(U&&wc){addS((U.weeks[wc]||{})[SCODE],(U.srv[wc]||{})[SCODE]);if(plusToday)liveS()}
-  if(SL.ok)T={u:SL.u,b:SL.b,bb:SL.bb,t:SL.u[0]+SL.u[1]+SL.u[2]+SL.u[3]+SL.u[4]};
-  var seg='<div class="seg">'+[['today',isToday?'Today, live':dayLab],['wk','This week'],['lw','Last week']].map(function(o){return '<button data-who="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
-  var sub=v==='weeks'?esc(opt.lab||'Month')+' · finished days':v==='day'?(opt.day?dayName(opt.day)+' '+dm(opt.day)+' · final figures':'No finished day on file'):v==='today'?(isToday?'Updates every 30 minutes with the rest of this tab':'Final figures for '+dayLab):!U?(WHO.err?'Week figures not reachable right now':'Loading the week'):!wc?'No week on file yet':'w/c '+dm(wc)+(v==='wk'?(plusToday?' · finished days plus today so far':' · finished days'):'')+' · click a person for day by day';
-  var body=v!=='today'&&!U?'<div class="small">'+sub+'.</div>':!L.length?'<div class="small">'+(v==='today'?'Nothing rung yet today.':v==='day'?'Nothing on file for this day.':'Nothing on file for this week yet.')+'</div>':'<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Server</th>'+head+'</tr></thead><tbody>'+L.filter(function(x){return WHO.qr||x.n!=='QR code'}).map(function(x){var op=wc&&WHO.open===x.n;return '<tr'+(wc?' class="lwhop'+(op?' on':'')+'" data-whok="'+esc(x.n)+'"':'')+'><td><b>'+esc(x.n)+'</b></td>'+cells(x)+'</tr>'+(op?det(x):'')}).join('')+(L.length>1?'<tr class="lwhot"><td>'+esc(SITE.name)+'</td>'+cells(T)+'</tr>':'')+'</tbody></table></div>'+(L.some(function(x){return x.n==='QR code'})?'<div class="small" style="margin-top:8px"><button class="btn" data-whoqr="1" style="height:28px">'+(WHO.qr?'Hide':'Show')+' QR code orders</button> <span style="color:var(--ink-3)">Counted in the site line either way.</span></div>':'');      /* 09/12/2026 15:29 (Michael: hide the QR code line, do not remove it) */
+  else if(v==='day'){if(U&&opt.day)addS((U.days[opt.day]||{})[SCODE])}
+  else if(U){WK.forEach(function(w){addS((U.weeks[w]||{})[SCODE],wkOk(w,SCODE))});if(plusToday)liveS()}
+  if(SL.ok)T={u:SL.u,b:SL.b,bb:SL.bb,m:SL.m,pr:SL.pr,mk:SL.mk,t:SL.u[0]+SL.u[1]+SL.u[2]+SL.u[3]+SL.u[4]};
+  /* ===== Group league (14/12/2026, Michael: "the league table across the group, top 10, a line where we can see where your best performers are,
+     a little gold, silver and bronze medal on the dailies live, the weeklies and the monthlies"). Ranked on upsells vs bills, the same figure as
+     the table beside it. Today = league.json on the branch live-data (every site, written with the live pull); weeks and the month = data/sph/sph.json.
+     QR code, till logins and back of house are left out, as on the AM CC Individuals view. Only the top 10 are named across the group; a site
+     sees its own people's places and nobody else's below the top 10. */
+  var G={},gdone=false,SN={},lgMin=v==='today'?10:v==='mo'?60:25;((WHO.d&&WHO.d.sites)||[]).forEach(function(s){SN[s.code]=s.name});
+  var gadd=function(site,i,n,a){n=whoQR(n||i);if(n==='QR code'||/\d/.test(n)||(U&&U.boh&&(U.boh[site]||[]).indexOf(i)>=0))return;var k=site+'|'+i,p=G[k]=G[k]||{k:k,site:site,n:n,t:0,b:0,m:0,pr:0,mk:true};p.t+=a[0];p.b+=a[1];if(a[2]==null)p.mk=false;else{p.m+=a[2];p.pr+=a[3]||0}};      /* 14/12/2026 11:26 (Michael: the league needs the main + sushi % too) */
+  var gLive=function(skip){var J=LG.d&&LG.d.day===d.day?LG.d.sites||{}:null;if(!J)return false;Object.keys(J).forEach(function(s){if(skip&&skip(s))return;J[s].forEach(function(r){gadd(s,r[0],(U&&U.names&&U.names[s]||{})[r[0]]||r[1],[r[2]+r[3]+r[4]+r[5]+r[6],r[7],r.length>=10?r[8]:null,r[9]])})});return true};
+  var gWeek=function(w){var W=U&&U.srv[w]||{};Object.keys(W).forEach(function(s){var ok=wkOk(w,s);W[s].forEach(function(r){gadd(s,r[0],(U.names[s]||{})[r[0]]||r[0],[r[1]+r[2]+r[3]+r[4]+(r[10]||0),r[5],ok&&r.length>=13?r[11]:null,r[12]])})})};
+  if(!opt){if(v==='today')gdone=gLive();else if(U){WK.forEach(gWeek);gdone=WK.length>0;if(liveWk)gLive(function(s){return !!(SD[d.day]&&SD[d.day][s])})}}
+  var GA=Object.keys(G).map(function(k){var p=G[k];p.r=p.b?p.t/p.b:0;return p}),GL=GA.filter(function(p){return p.b>=lgMin});
+  if(GL.length<10){lgMin=5;GL=GA.filter(function(p){return p.b>=5})}      /* early in a day or a week: the bar drops to 5 bills so the table is never empty */
+  GL.sort(function(a,b){return b.r-a.r||b.t-a.t||b.b-a.b});GL.forEach(function(p,i){p.rk=i+1});
+  var RK={};GL.forEach(function(p){if(p.site===SCODE)RK[p.n]=p.rk});
+  var medal=function(rk){return rk===1?'<span class="lmed" title="Gold, 1st in the group">&#129351;</span>':rk===2?'<span class="lmed" title="Silver, 2nd in the group">&#129352;</span>':rk===3?'<span class="lmed" title="Bronze, 3rd in the group">&#129353;</span>':''};
+  var ord=function(n){var s=['th','st','nd','rd'],k=n%100;return n+(s[(k-20)%10]||s[k]||s[0])};
+  var perLab=v==='today'?(isToday?'Today, live':dayLab):v==='wk'?'This week':v==='lw'?'Last week':v==='mo'?'This month':'';
+  var lgRow=function(p,sep){var me=p.site===SCODE;return '<tr class="'+(me?'lgme':'')+(sep?' lgsep':'')+'"><td>'+(medal(p.rk)||'<span class="lgrk">'+p.rk+'</span>')+'</td><td><b>'+esc(p.n)+'</b><span class="lgsite">'+esc(SN[p.site]||p.site)+'</span></td><td>'+p.t+'</td><td>'+p.b+'</td><td><b>'+pc(p.t,p.b)+'</b></td><td>'+(p.mk&&p.m?pc(p.pr,p.m):NA)+'</td></tr>'};
+  var lgCard=function(){var top=GL.slice(0,10),mine=GL.filter(function(p){return p.site===SCODE}),below=mine.filter(function(p){return p.rk>10}).slice(0,3),nS={};GL.forEach(function(p){nS[p.site]=1});
+    var sub=!gdone?(v==='today'?(LG.err?'Group figures not reachable right now':'Group figures arrive with the next update'):!U?(WHO.err?'Week figures not reachable right now':'Loading the week'):'Nothing on file for this period yet'):'Ranked on upsells vs bills · '+lgMin+' bills or more · '+GL.length+' people across '+Object.keys(nS).length+' sites · QR code and back of house left out';
+    var best=mine.length?'<div class="lgbest"><b>'+esc(SITE.name)+'\'s best:</b> '+mine.slice(0,3).map(function(p){return (medal(p.rk)||'')+esc(p.n)+' <span>'+ord(p.rk)+'</span>'}).join(' · ')+'</div>':(gdone&&GL.length?'<div class="lgbest">Nobody at '+esc(SITE.name)+' has '+lgMin+' bills yet.</div>':'');
+    var tb=!gdone||!GL.length?'':'<div style="overflow-x:auto"><table class="lwho lgt"><thead><tr><th></th><th>Server</th><th>Upsells</th><th>Bills</th><th>Upsells vs bills</th><th>Main + sushi</th></tr></thead><tbody>'+top.map(function(p){return lgRow(p,false)}).join('')+below.map(function(p,i){return lgRow(p,i===0)}).join('')+'</tbody></table></div>';
+    return '<div class="card s5"><div class="ch"><h3>Group league · top 10</h3><span class="pill p-n" style="margin:0;vertical-align:0">'+esc(perLab)+'</span></div><div class="small" style="margin:-4px 0 8px">'+sub+'</div>'+best+tb+'</div>'};
+  var seg='<div class="seg">'+[['today',isToday?'Today, live':dayLab],['wk','This week'],['lw','Last week'],['mo','This month']].map(function(o){return '<button data-who="'+o[0]+'" aria-pressed="'+(v===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  var sub=v==='weeks'?esc(opt.lab||'Month')+' · finished days':v==='day'?(opt.day?dayName(opt.day)+' '+dm(opt.day)+' · final figures':'No finished day on file'):v==='today'?(isToday?'Updates every 30 minutes with the rest of this tab':'Final figures for '+dayLab):!U?(WHO.err?'Week figures not reachable right now':'Loading the week'):v==='mo'?(WK.length?'Weeks starting in '+['January','February','March','April','May','June','July','August','September','October','November','December'][+mon.slice(5,7)-1]+(plusToday?' · finished days plus today so far':' · finished days'):'No week of this month on file yet'):!wc?'No week on file yet':'w/c '+dm(wc)+(v==='wk'?(plusToday?' · finished days plus today so far':' · finished days'):'');
+  var nm=function(x){var rk=opt?null:RK[x.n];return '<b>'+esc(x.n)+'</b>'+(rk?' '+(medal(rk)||'<span class="lgrk" title="Place in the group league">'+ord(rk)+'</span>'):'')};
+  var body=v!=='today'&&!U?'<div class="small">'+sub+'.</div>':!L.length?'<div class="small">'+(v==='today'?'Nothing rung yet today.':v==='day'?'Nothing on file for this day.':v==='mo'?'Nothing on file for this month yet.':'Nothing on file for this week yet.')+'</div>':'<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Server</th>'+head+'</tr></thead><tbody>'+L.filter(function(x){return WHO.qr||x.n!=='QR code'}).map(function(x){var op=WHO.open===x.n;return '<tr class="lwhop'+(op?' on':'')+'" data-whok="'+esc(x.n)+'"><td>'+nm(x)+'</td>'+cells(x)+'</tr>'+(op?det(x):'')}).join('')+(L.length>1?'<tr class="lwhot"><td>'+esc(SITE.name)+'</td>'+cells(T)+'</tr>':'')+'</tbody></table></div>'+(L.some(function(x){return x.n==='QR code'})?'<div class="small" style="margin-top:8px"><button class="btn" data-whoqr="1" style="height:28px">'+(WHO.qr?'Hide':'Show')+' QR code orders</button> <span style="color:var(--ink-3)">Counted in the site line either way.</span></div>':'');      /* 09/12/2026 15:29 (Michael: hide the QR code line, do not remove it) */
   var wOn=!opt||ANN.who!==false;      /* 08/12/2026 19:14 (Michael): on the SPH tab, who has sold what closes and opens like Week on week */
-  return '<div class="grid"><div class="card s12"><div class="ch'+(opt?' sphtog" data-swho="1':'')+'"><h3>Who has sold what</h3>'+(opt?'<div class="chips"><button class="btn" style="height:30px">'+(wOn?'Close':'Open')+'</button></div>':seg)+'</div>'+(wOn?'<div class="small" style="margin:-4px 0 8px">'+sub+' · eat in · units · staff tabs excluded · the site line counts each bill once, so a table rung by two people is one bill</div>'+body:'')+'</div></div>'}
-document.addEventListener('click',function(e){var q=e.target.closest('[data-whoqr]');if(q){WHO.qr=!WHO.qr;whoPaint();return}var b=e.target.closest('[data-who]');if(b){WHO.v=b.dataset.who;WHO.open=null;if(WHO.v!=='today')whoFetch();renderLive();return}
-  if(e.target.closest('tr.lwhod'))return;var r=e.target.closest('tr[data-whok]');if(r){WHO.open=WHO.open===r.dataset.whok?null:r.dataset.whok;renderLive()}});
+  return '<div class="grid"><div class="card '+(opt?'s12':'s7')+'"><div class="ch'+(opt?' sphtog" data-swho="1':'')+'"><h3>Who has sold what</h3>'+(opt?'<div class="chips"><button class="btn" style="height:30px">'+(wOn?'Close':'Open')+'</button></div>':seg)+'</div>'+(wOn?'<div class="small" style="margin:-4px 0 8px">'+sub+' · eat in, paid bills only · click a person to see what they upsold · a bill counts for a person only when they rang an item on it, and once on the site line</div>'+body:'')+'</div>'+(opt?'':lgCard())+'</div>'}
+document.addEventListener('click',function(e){var q=e.target.closest('[data-whoqr]');if(q){WHO.qr=!WHO.qr;whoPaint();return}var b=e.target.closest('[data-who]');if(b){WHO.v=b.dataset.who;WHO.open=null;whoFetch();renderLive();return}
+  if(e.target.closest('tr.lwhod'))return;var r=e.target.closest('tr[data-whok]');if(r){WHO.open=WHO.open===r.dataset.whok?null:r.dataset.whok;whoPaint()}});
 function renderLive(){var el=$('#liveBody');if(!el||!LIVE_ON)return;var d=LV.d;
-  var hd=function(h,sub){return '<div class="row"><div><div class="eyebrow">Live · today\'s trading · eat in</div><h2>'+h+'</h2><div class="small" style="margin-top:4px">'+sub+'</div></div><div class="chips"><span class="tag t-auto">KOBAS · EVERY 30 MIN</span></div></div>'};
+  var hd=function(h,sub,tag){return '<div class="row"><div><h2>'+h+'</h2>'+(sub?'<div class="small" style="margin-top:4px">'+sub+'</div>':'')+'</div><div class="chips"><span class="tag t-auto">'+(tag||'KOBAS · EVERY 30 MIN')+'</span></div></div>'};
   if(!d){el.innerHTML=hd(LV.err?'The live feed is not reachable right now':'Loading today\'s numbers',LV.err?'Trying again every 2 minutes. Nothing is wrong with the till or Kobas: this page could not reach the feed ('+esc(LV.err)+').':'One moment.');return}
   var uk=ukNow(),isToday=d.day===uk.slice(0,10),mins=Math.round((Date.parse(uk+':00Z')-Date.parse(String(d.asof).slice(0,16)+':00Z'))/60000),hm=uk.slice(11,16),inWin=hm>='11:00'&&hm<='23:20';
   var c=d.closed||{},rg=d.rung||{},u=rg.upsell||{},pr=rg.pair||{},tt=d.to_target,w=d.wage_est,per=c.upsell_per_100_covers||{},hrs=d.hours||[],curH=String(d.asof).slice(11,13);
   var n1=function(v){return v==null?NA:(Math.round(v*10)/10).toFixed(1)},n0=function(v){return v==null?NA:String(v)},money2=function(v){return v==null?NA:'£'+v.toFixed(2)};
   var dayLab=dayName(d.day)+' '+dm(d.day);
-  var h2;if(!isToday)h2='Showing '+dayLab+(d.final?' final figures':' at close')+'. Today starts at 11:00 UK.';
-  else if(!tt||d.target==null)h2='Trading today · no day target on file';
-  else if(tt.left>0)h2=gbp(tt.left)+' still needed'+(tt.per_hour?' · '+gbp(tt.per_hour)+' per hour to close':'');
-  else h2='Target passed. '+gbp((c.all_sales||0)-d.target)+' over the day target.';
-  var late=isToday&&inWin&&mins>50;
-  var sub='Last update '+String(d.asof).slice(11,16)+' UK'+(isToday&&mins>=0?' ('+(mins<1?'just now':mins+' min ago')+')':'')+' · updates every 30 minutes, 11:00 to 23:00, final figures at midnight · '+(d.final?'whole day':'closed tables only')+' · staff tabs excluded'+(late?' <span class="pill p-a">! Update is late</span>':'')+(LV.err?' <span class="pill p-n">Feed not reachable, showing the last numbers</span>':'');
-  var h=hd(h2,sub);
+  /* 14/12/2026 (Michael: "just make it a title, just show the date"): the header is the day and nothing else; a late or unreachable feed still says so */
+  var late=isToday&&inWin&&mins>50,dTitle=dayLab;try{dTitle=new Date(d.day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}catch(e){}
+  var sub=(late?'<span class="pill p-a" style="margin:0;vertical-align:0">! Update is late</span> ':'')+(LV.err?'<span class="pill p-n" style="margin:0;vertical-align:0">Feed not reachable, showing the last numbers</span>':'');
+  var h=hd(dTitle,sub,(d.final?'FINAL · ':'UPDATED ')+String(d.asof).slice(11,16)+' UK');
   /* sales vs target, eat in revenue, SPH */
   var pct=tt&&tt.pct!=null?tt.pct:null,sphT=okrSph(),sv=c.sph!=null&&sphT?c.sph-sphT:null;
   h+='<div class="grid"><div class="card s12 lhero"><div class="llab">Sales so far vs today\'s target (closed tables + delivery)</div><div class="big">'+gbp(c.all_sales)+(d.target!=null?' <small>of '+gbp(d.target)+'</small>':'')+(pct!=null?' <span class="pill '+(pct>=100?'p-g':'p-o')+'">'+Math.round(pct)+'%</span>':'')+'</div><div class="lbar"><i style="width:'+Math.max(0,Math.min(100,pct||0))+'%"></i></div><div class="small">'+(d.target==null?'No day sales target on file for today.':tt&&tt.left>0?'<b>'+gbp(tt.left)+'</b> still needed'+(tt.per_hour?', <b>'+gbp(tt.per_hour)+' per hour</b> from now to 23:00':'')+'.':'Day target passed.')+' Open tables are added when they are paid.</div></div>';
@@ -2365,7 +2402,10 @@ function renderLive(){var el=$('#liveBody');if(!el||!LIVE_ON)return;var d=LV.d;
   /* 09/12/2026 16:51 Dubai (Michael): headline is bills with ramen and sushi together per 10 eat in bills, not a %. A bill counts once however many sushi are on it. */
   var pS=pB?pBB/pB*10:null;
   /* 09/12/2026 16:57 Dubai (Michael): the previous hour wage card is gone, ramen + sushi on 1 bill takes its place in the top row; hour by hour is full width */
-  h+='<div class="card s3"><div class="llab">Ramen + sushi on 1 bill</div><div class="big">'+(pS==null?NA:pS.toFixed(1))+' <small>per 10 eat in bills</small></div><div class="small"><b>'+n0(pBB)+' of '+n0(pB)+'</b> bills had ramen and sushi together · a bill counts once · staff tabs left out, QR code orders counted</div></div></div>';
+  /* 14/12/2026 (Michael: main + sushi for 1 person as a percentage): main + sushi pairs / mains. A main is a ramen, katsu curry, donburi or yaki soba (1 main = 1 cover);
+     per table the pairs are the lower of its mains and its sushi, so 4 ramen and 2 rolls is 2 of 4 = 50%. Replaces ramen + sushi on 1 bill (09/12). */
+  var mM=pr.mains,mP=pr.pairs,mPc=mM?mP/mM*100:null;
+  h+='<div class="card s3"><div class="llab">Main + sushi per cover</div><div class="big">'+(mPc==null?NA:mPc.toFixed(1)+'%')+'</div><div class="small">'+(mM==null?'Arrives with the next update.':'<b>'+n0(mP)+' of '+n0(mM)+'</b> mains had a sushi with them · mains are ramen, katsu curry, donburi and yaki soba · 100% is a sushi with every main')+'</div></div></div>';
   /* upsells: units only */
   var hNow={};hrs.forEach(function(x){if(x.h===curH)hNow=x});
   h+='<div class="grid lups">'+[['still','Still water'],['spark','Sparkling water'],['eda','Edamame'],['kim','Kimchi'],['miso','Miso soup']].map(function(k){return '<div class="card s3"><div class="llab">'+k[1]+'</div><div class="big">'+n0(u[k[0]])+'</div><div class="small">'+(isToday?'This hour: '+(hNow[k[0]]||0)+' · ':'')+(per[k[0]]==null?'per 100 covers once tables close':n1(per[k[0]])+' per 100 covers')+'</div></div>'}).join('')+'</div>';

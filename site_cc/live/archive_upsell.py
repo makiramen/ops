@@ -39,8 +39,8 @@ def compact(o):
     if not p.get('bills'): return None
     return {'c': c.get('covers'), 'cs': 1 if c.get('covers_source') == 'cash log' else 0, 's': c.get('eat_in_sales'),
             'u': [u.get(k, 0) for k in UK] + [u.get('miso', 0)], 'b': p.get('bowls', 0), 'su': p.get('sushi', 0), 't': p.get('bills', 0),
-            'rb': p.get('ramen_bills', 0), 'bb': p.get('both_bills', 0),
-            'srv': [[s['i']] + [s.get(k, 0) for k in UK] + [s.get('bills', 0), s.get('ramen_bills', 0), s.get('both_bills', 0), s.get('bowls', 0), s.get('sushi', 0), s.get('miso', 0)]      # 09/12/2026 (Michael): miso soup is the 5th upsell; u[4] and the last srv column, older days have neither
+            'rb': p.get('ramen_bills', 0), 'bb': p.get('both_bills', 0), 'm': p.get('mains', 0), 'pr': p.get('pairs', 0),      # 14/12/2026 (Michael): mains and main + sushi pairs, site and person (the last two srv columns); days on file from before are read again once ('v': 3)
+            'srv': [[s['i']] + [s.get(k, 0) for k in UK] + [s.get('bills', 0), s.get('ramen_bills', 0), s.get('both_bills', 0), s.get('bowls', 0), s.get('sushi', 0), s.get('miso', 0), s.get('mains', 0), s.get('pairs', 0)]      # 09/12/2026 (Michael): miso soup is the 5th upsell; u[4] and the last srv column, older days have neither
                     for s in (o.get('servers') or [])]}
 
 
@@ -86,7 +86,15 @@ def main():
             d = datetime.date.fromisoformat(f[:10])
             if d not in todo and d not in miso and (json.load(open(os.path.join(out, f))).get('v') or 1) < 2: miso.append(d)
         except Exception: pass
-    if miso: todo = sorted(set(todo) | set(miso), reverse=True); A.minutes = max(A.minutes, 25); print('back log (miso soup / paid only):', len(miso), 'days to read again')
+    # 14/12/2026 (Michael: main + sushi per cover as a percentage): every day on file from before mains and pairs were kept (no 'v': 3)
+    # is read again once, newest first, the same way.
+    for f in sorted(os.listdir(out), reverse=True):
+        if not f.endswith('.json') or ('v3:' + f[:10]) in mtried: continue
+        try:
+            d = datetime.date.fromisoformat(f[:10])
+            if d not in todo and d not in miso and (json.load(open(os.path.join(out, f))).get('v') or 1) < 3: miso.append(d)
+        except Exception: pass
+    if miso: todo = sorted(set(todo) | set(miso), reverse=True); A.minutes = max(A.minutes, 25); print('back log (miso soup / paid only / mains and pairs):', len(miso), 'days to read again')
     if not todo: print('upsell archive: nothing to pull, newest day', last); return 0
     k = PL.Kobas()
     if not k.login(): print('LOGIN FAILED', file=sys.stderr); return 30
@@ -109,9 +117,9 @@ def main():
                 for s, v in json.load(open(f)).get('sites', {}).items():
                     if s in errs: S[s] = v
             except Exception: pass
-        json.dump({'day': d.isoformat(), 'v': 2, 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
+        json.dump({'day': d.isoformat(), 'v': 3, 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
         if not errs: tried.add(d.isoformat())
-        if d in miso: mtried.add(d.isoformat()); mtried.add('v2:' + d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
+        if d in miso: mtried.add(d.isoformat()); mtried.add('v2:' + d.isoformat()); mtried.add('v3:' + d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
         json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
         done += 1
         print(d, 'sites', len(S), 'upsells', sum(sum(v['u']) for v in S.values()), 'ramen bills', sum(v['rb'] for v in S.values()), 'errors', errs or 'none', flush=True)
