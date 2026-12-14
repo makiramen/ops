@@ -66,7 +66,7 @@ for wc,xs in sorted(W.items()):
     else:lab['proj'].pop(k,None)
 if not a.check:
     ml['w']=dict(sorted(ml['w'].items()));ml['pulled']=T.isoformat();lab['d']=dict(sorted(lab['d'].items()));lab['proj']=dict(sorted(lab['proj'].items()));lab['pulled']=T.isoformat()
-    lab['open']={'wc':OW.isoformat(),'bud':round(sum(v['bud'] for v in ow.values()),2) if len(ow)==7 and all(v['bud'] is not None for v in ow.values()) else None,'tgt':{k:v['tgt'] for k,v in sorted(ow.items())}}
+    lab['open']={'wc':OW.isoformat(),'bud':round(sum(v['bud'] for v in ow.values()),2) if len(ow)==7 and all(v['bud'] is not None for v in ow.values()) else None,'tgt':{k:v['tgt'] for k,v in sorted(ow.items())},'budd':{k:v['bud'] for k,v in sorted(ow.items())}}   # 14/12/2026 (Michael): budd = the budget rota per day, for the AM CC Current week view
     C.save(P('ml_weekly.json'),ml);C.save(P('labour.json'),lab)
 if not ml['w']:print('mona lisa',a.site,'NO ROWS for',repr(cfg.get('monalisa_venue') or cfg['cashup_venue']),'labels there:',sorted({(x[0] if x else '').strip() for x in r[1:]}-{''}));sys.exit(1)
 print('mona lisa',a.site,'weeks',sum(1 for x in W.values() if len(x)==7),'last',max(ml['w']))

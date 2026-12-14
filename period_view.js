@@ -63,6 +63,23 @@
   .pv-rld{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--line)}\
   .pv-rld.red{background:var(--red)} .pv-rld.amber{background:var(--amber)} .pv-rld.green{background:var(--green)} .pv-rld.na{background:var(--line)}\
   .pv-empty{padding:30px;text-align:center;color:var(--ink-3)}\
+  .cw-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 14px}\
+  .cw-tile{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}\
+  .cw-tile .l{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}\
+  .cw-tile .v{font-size:24px;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-top:2px}\
+  .cw-tile .s{font-size:12px;font-weight:700;margin-top:2px}\
+  .cw-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800}\
+  .cw-pill.red{background:var(--red-bg);color:var(--red)} .cw-pill.amber{background:var(--amber-bg);color:var(--amber)} .cw-pill.green{background:var(--green-bg);color:var(--green)}\
+  table.pv tr.cw-row{cursor:pointer} table.pv tr.cw-row:hover td{filter:brightness(.97)}\
+  table.pv tr.cw-row td.name:before{content:"▸  ";font-size:10px;color:var(--ink-3)} table.pv tr.cw-row.open td.name:before{content:"▾  "}\
+  table.pv tr.cw-det{display:none} table.pv tr.cw-det.open{display:table-row}\
+  table.pv tr.cw-det>td{padding:0 0 10px;background:var(--surface-2)}\
+  table.cw-days{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}\
+  table.cw-days th{background:transparent;font-size:10px;padding:7px 6px;border-bottom:1px solid var(--line)}\
+  table.cw-days td{padding:6px;border-bottom:1px solid var(--line);background:transparent}\
+  table.cw-days tr.proj td{color:var(--ink-3);font-style:italic}\
+  table.cw-days td.d{text-align:left;font-weight:700;padding-left:16px}\
+  .cw-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;font-style:normal;background:var(--line);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}\
   .tabbtn[data-tab=week] .pv-caret{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:-2px;border-radius:6px;font-size:11px;line-height:1;color:inherit;opacity:.75;transition:all .12s}\
   .tabbtn[data-tab=week] .pv-caret:hover{background:rgba(0,0,0,.08);opacity:1}\
   .tabbtn[data-tab=week].pv-open .pv-caret{transform:rotate(180deg);opacity:1}\
@@ -258,7 +275,7 @@
   }
 
   /* ---------- state ---------- */
-  var mode = 'this';        // this | last | month | quarter | year
+  var mode = 'this';        // current (the live week) | this (= latest closed week, shown as Last week) | last (shown as Week before) | month | quarter | year
   var periodKey = null;     // e.g. 2026-10, 2026-Q4, 2026
   var metric = 'sales';
   var scope = 'all';        // all | <cluster name> | site:<jsonCode>
@@ -268,11 +285,11 @@
      The arrow on the tab button opens a small menu with the same five views as the
      View bar (This week / Last week / Month / Quarter / Year to date). The tab's
      label follows whichever view is showing. */
-  var TAB_LABELS = { 'this': 'This Week', 'last': 'Last Week', 'month': 'Month', 'quarter': 'Quarter', 'year': 'Year to date', 'other': 'Week' };
+  var TAB_LABELS = { 'current': 'Current Week', 'this': 'Last Week', 'last': 'Week Before', 'month': 'Month', 'quarter': 'Quarter', 'year': 'Year to date', 'other': 'Week' };
   var tabBtn = document.querySelector('.tabbtn[data-tab="week"]');
   var menu = null, tabLab = null;
   if (tabBtn){
-    tabBtn.innerHTML = '<span class="pv-tablab">This Week</span><span class="pv-caret" role="button" aria-haspopup="menu" aria-label="Change view" title="Change view">&#9662;</span>';
+    tabBtn.innerHTML = '<span class="pv-tablab">Last Week</span><span class="pv-caret" role="button" aria-haspopup="menu" aria-label="Change view" title="Change view">&#9662;</span>';
     tabLab = tabBtn.querySelector('.pv-tablab');
     menu = document.createElement('div'); menu.id = 'pv-menu'; menu.setAttribute('role', 'menu');
     document.body.appendChild(menu);
@@ -288,8 +305,9 @@
   function openMenu(){
     var thisW = weeksIndex[0], lastW = weeksIndex[1];
     var items = [
-      ['this', 'This week', thisW ? wcLabel(thisW.monday) : ''],
-      ['last', 'Last week', lastW ? wcLabel(lastW.monday) : ''],
+      ['current', 'Current week', wcLabel(mondayOf(ukToday()))],
+      ['this', 'Last week', thisW ? wcLabel(thisW.monday) : ''],
+      ['last', 'Week before', lastW ? wcLabel(lastW.monday) : ''],
       ['month', 'Month', ''], ['quarter', 'Quarter', ''], ['year', 'Year to date', '']
     ];
     menu.innerHTML = items.map(function (it) {
@@ -308,7 +326,7 @@
     menu.classList.add('open'); tabBtn.classList.add('pv-open');
   }
   function closeMenu(){ if (!menu) return; menu.classList.remove('open'); tabBtn.classList.remove('pv-open'); }
-  function syncTab(){ if (tabLab) tabLab.textContent = TAB_LABELS[mode] || 'This Week'; }
+  function syncTab(){ if (tabLab) tabLab.textContent = TAB_LABELS[mode] || 'Last Week'; }
 
   /* ---------- bar ---------- */
   var bar = document.createElement('div'); bar.id = 'period-bar';
@@ -325,8 +343,9 @@
   function renderBar(){
     var thisW = weeksIndex[0], lastW = weeksIndex[1];
     var h = '<span class="pv-lab">View</span>';
-    h += '<button class="pv-pill' + (mode === 'this' ? ' active' : '') + '" data-mode="this">This week' + (thisW ? '<small>' + wcLabel(thisW.monday) + '</small>' : '') + '</button>';
-    h += '<button class="pv-pill' + (mode === 'last' ? ' active' : '') + '" data-mode="last">Last week' + (lastW ? '<small>' + wcLabel(lastW.monday) + '</small>' : '') + '</button>';
+    h += '<button class="pv-pill' + (mode === 'current' ? ' active' : '') + '" data-mode="current">Current week<small>' + wcLabel(mondayOf(ukToday())) + '</small></button>';
+    h += '<button class="pv-pill' + (mode === 'this' ? ' active' : '') + '" data-mode="this">Last week' + (thisW ? '<small>' + wcLabel(thisW.monday) + '</small>' : '') + '</button>';
+    h += '<button class="pv-pill' + (mode === 'last' ? ' active' : '') + '" data-mode="last">Week before' + (lastW ? '<small>' + wcLabel(lastW.monday) + '</small>' : '') + '</button>';
     h += '<button class="pv-pill' + (mode === 'month' ? ' active' : '') + '" data-mode="month">Month</button>';
     h += '<button class="pv-pill' + (mode === 'quarter' ? ' active' : '') + '" data-mode="quarter">Quarter</button>';
     h += '<button class="pv-pill' + (mode === 'year' ? ' active' : '') + '" data-mode="year">Year to date</button>';
@@ -369,7 +388,9 @@
   function setMode(m, opts){
     opts = opts || {};
     mode = m;
-    if (m === 'this' || m === 'last'){
+    if (m === 'current'){
+      renderBar(); showWeekly(false); renderCurrent();
+    } else if (m === 'this' || m === 'last'){
       showWeekly(true);
       var w = weeksIndex[m === 'this' ? 0 : 1];
       if (w && !opts.silent && typeof window.applyWeek === 'function' && window.currentWeekKey !== w.monday){
@@ -742,6 +763,160 @@
     host.querySelectorAll('.pv-site-row').forEach(function (tr) { tr.addEventListener('click', function () { scope = 'site:' + tr.getAttribute('data-site'); renderBar(); renderPeriod(); }); });
   }
 
+
+  /* ---------- Current week (14/12/2026, Michael, from Tam's ask) ----------
+     The live Mon to Sun week: actuals for the days already filed (Daily tab cash-up files,
+     data/daily/daily_<date>.json) plus the projection for the days still to come, so the
+     week can be steered before it closes. Sales projection per day = the site's daily
+     target, labour projection per day = its budget rota (both from Mona Lisa via
+     site_cc/data/<site>/labour.json "open"). Forecast week = actual so far + projection
+     for the remaining days. Click a site for its seven days. */
+  function ukToday(){
+    var q = new URLSearchParams(location.search).get('asof');
+    if (q && /^\d{4}-\d\d-\d\d$/.test(q)) return q;
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  }
+  function addDays(iso, n){ var x = d(iso); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function mondayOf(iso){ return addDays(iso, -((d(iso).getUTCDay() + 6) % 7)); }
+  function getJSON(u){ return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  var DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var CW_TOKEN = 0, cwOpen = {};
+  function renderCurrent(){
+    var token = ++CW_TOKEN;
+    var today = ukToday(), mon = mondayOf(today), days = [];
+    for (var i = 0; i < 7; i++) days.push(addDays(mon, i));
+    view.innerHTML = '<div class="pv-card pv-empty">Loading the current week…</div>';
+    getJSON(DATA + 'daily/daily_index.json').then(function (idx) {
+      var have = {}; ((idx && idx.dates) || []).forEach(function (x) { have[x] = 1; });
+      var latest = idx && idx.latest;
+      var wanted = days.filter(function (x) { return have[x]; });
+      var dirDay = wanted.length ? wanted[wanted.length - 1] : latest;
+      return Promise.all([
+        Promise.all(wanted.map(function (x) { return getJSON(DATA + 'daily/daily_' + x + '.json'); })),
+        dirDay ? getJSON(DATA + 'daily/daily_' + dirDay + '.json') : Promise.resolve(null)
+      ]).then(function (res) {
+        var byDay = {}; wanted.forEach(function (x, k) { if (res[0][k]) byDay[x] = res[0][k]; });
+        var dir = res[1] || {};
+        var codes = Object.keys(dir.sites || {});
+        return Promise.all(codes.map(function (c) { return getJSON(DATA.replace(/data\/$/, '') + 'site_cc/data/' + c + '/labour.json'); })).then(function (labs) {
+          if (token !== CW_TOKEN || mode !== 'current') return;
+          var lab = {}; codes.forEach(function (c, k) { lab[c] = labs[k]; });
+          drawCurrent(today, mon, days, byDay, dir, codes, lab);
+        });
+      });
+    });
+  }
+  function cwBuild(code, today, mon, days, byDay, dir, L){
+    var open = (L && L.open && L.open.wc === mon) ? L.open : null;
+    var weekBud = open ? open.bud : (L && L.d && L.d[mon] ? L.d[mon][0] : null);
+    var rows = days.map(function (dt, i) {
+      var f = byDay[dt] && byDay[dt].sites && byDay[dt].sites[code];
+      var tgt = open && open.tgt && open.tgt[dt] != null ? open.tgt[dt] : (f && f.sales ? f.sales.target : null);
+      var done = dt < today && f && f.sales && f.sales.actual != null;
+      return { dt: dt, day: DAYN[i], tgt: tgt, bud: open && open.budd && open.budd[dt] != null ? open.budd[dt] : null,
+        sales: done ? f.sales.actual : null, labour: done && f.labour ? f.labour.total : null, done: !!done, late: dt < today && !done };
+    });
+    var wkT = 0, nT = 0; rows.forEach(function (r) { if (r.tgt != null){ wkT += r.tgt; nT++; } });
+    var perDayBud = rows.every(function (r) { return r.bud != null; });
+    if (!perDayBud) rows.forEach(function (r) { r.bud = (weekBud != null && wkT && r.tgt != null) ? weekBud * r.tgt / wkT : null; });   // no per-day budget rota: the week's budget spread by each day's share of the sales target
+    if (weekBud == null && perDayBud) weekBud = rows.reduce(function (a, r) { return a + r.bud; }, 0);
+    var o = { code: code, rows: rows, nDone: 0, actS: 0, actL: 0, fS: 0, fL: 0, target: nT === 7 ? wkT : null, weekBud: weekBud, spread: !perDayBud, okS: true, okL: true };
+    rows.forEach(function (r) {
+      if (r.done){ o.nDone++; o.actS += r.sales; o.fS += r.sales; if (r.labour != null){ o.actL += r.labour; o.fL += r.labour; } else o.okL = false; }
+      else { if (r.tgt != null) o.fS += r.tgt; else o.okS = false; if (r.bud != null) o.fL += r.bud; else o.okL = false; }
+    });
+    if (!o.okS) o.fS = null; if (!o.okL || o.fS == null) o.fL = null;
+    o.gap = (o.fS != null && o.target != null) ? o.fS - o.target : null;
+    o.gapPct = (o.gap != null && o.target) ? o.gap / o.target * 100 : null;
+    o.labPct = (o.fL != null && o.fS) ? o.fL / o.fS * 100 : null;
+    o.labT = (weekBud != null && o.target) ? weekBud / o.target * 100 : null;
+    o.sBand = o.gapPct == null ? '' : o.gapPct >= 0 ? 'green' : o.gapPct >= -10 ? 'amber' : 'red';
+    o.lBand = (o.labPct == null || o.labT == null) ? '' : o.labPct <= o.labT ? 'green' : o.labPct <= o.labT + 1 ? 'amber' : 'red';
+    if (!o.nDone){ o.sBand = ''; o.lBand = ''; }   // nothing filed yet (a Monday): the forecast is the projection itself, so no colour and no status
+    o.status = (!o.sBand) ? '' : (o.sBand === 'red' || o.lBand === 'red') ? 'red' : (o.sBand === 'green' && (o.lBand === 'green' || !o.lBand)) ? 'green' : 'amber';
+    return o;
+  }
+  function cwSum(list){
+    var t = { actS: 0, fS: 0, fL: 0, target: 0, weekBud: 0, n: 0, okL: true, push: [], ahead: 0 };
+    list.forEach(function (o) {
+      if (o.fS == null || o.target == null) return;
+      t.n++; t.actS += o.actS; t.fS += o.fS; t.target += o.target;
+      if (o.fL != null && o.weekBud != null){ t.fL += o.fL; t.weekBud += o.weekBud; } else t.okL = false;
+      if (o.status === 'red') t.push.push(o.code); if (o.status === 'green') t.ahead++;
+    });
+    t.gap = t.n ? t.fS - t.target : null; t.gapPct = t.target ? t.gap / t.target * 100 : null;
+    t.labPct = (t.okL && t.fS) ? t.fL / t.fS * 100 : null; t.labT = (t.okL && t.target) ? t.weekBud / t.target * 100 : null;
+    return t;
+  }
+  function sgbp(n){ return n == null ? 'n/a' : (n >= 0 ? '+' : '−') + '£' + Math.round(Math.abs(n)).toLocaleString('en-GB'); }
+  var CW_WORD = { red: 'Push', amber: 'Close', green: 'Ahead' };
+  function drawCurrent(today, mon, days, byDay, dir, codes, lab){
+    var list = codes.map(function (c) { return cwBuild(c, today, mon, days, byDay, dir, lab[c]); });
+    var by = {}; list.forEach(function (o) { by[o.code] = o; });
+    var nDone = list.reduce(function (a, o) { return Math.max(a, o.nDone); }, 0);
+    var T = cwSum(list);
+    var tint = function (b) { return b ? ' class="pv-tint-' + b + '"' : ''; };
+    var col = function (b) { return b ? 'color:var(--' + b + ')' : 'color:var(--ink-3)'; };
+    var h = '<div class="hero" style="margin-bottom:16px;"><div class="hero-inner"><div class="eyebrow">AM Current Week Control Centre</div><h1>Current week, ' + wcLabel(mon) + ' (' + rangeLabel(mon) + ')</h1>' +
+      '<div class="sub">' + nDone + ' of 7 days actual, ' + (7 - nDone) + ' projected. Forecast = actual so far + projection for the days still to come.</div></div></div>';
+    h += '<div class="cw-tiles">' +
+      '<div class="cw-tile"><div class="l">Forecast sales</div><div class="v">' + gbp(T.n ? T.fS : null) + '</div><div class="s" style="' + col(T.gap == null ? '' : T.gap >= 0 ? 'green' : T.gapPct >= -10 ? 'amber' : 'red') + '">' + sgbp(T.gap) + ' vs target ' + gbp(T.n ? T.target : null) + '</div></div>' +
+      '<div class="cw-tile"><div class="l">Forecast labour</div><div class="v">' + pct1(T.labPct) + '</div><div class="s" style="' + col(T.labPct == null ? '' : T.labPct <= T.labT ? 'green' : T.labPct <= T.labT + 1 ? 'amber' : 'red') + '">Projected ' + pct1(T.labT) + '</div></div>' +
+      '<div class="cw-tile"><div class="l">Sites to push</div><div class="v">' + T.push.length + ' of ' + T.n + '</div><div class="s" style="' + col(T.push.length ? 'red' : 'green') + '">' + (T.push.length ? esc(T.push.map(function (c) { return siteName(c).code; }).join(', ')) : 'None') + '</div></div>' +
+      '<div class="cw-tile"><div class="l">Sites ahead</div><div class="v">' + T.ahead + ' of ' + T.n + '</div><div class="s" style="color:var(--green)">On or above target, labour in line</div></div></div>';
+    h += '<div class="pv-card"><h2>Site by site: where the week will land</h2><div class="hint">Click a site to see its seven days. Days still to come are shown in grey as projection.</div>' +
+      '<table class="pv"><thead><tr><th style="width:17%">Site</th><th>Actual so far</th><th>Forecast week</th><th>Target</th><th>Gap</th><th>Labour forecast</th><th style="width:11%">Status</th></tr></thead><tbody>';
+    var rowHtml = function (o, nm, cls, clickable) {
+      return '<tr class="' + cls + (clickable && cwOpen[o.code] ? ' open' : '') + '"' + (clickable ? ' data-cw="' + esc(o.code) + '"' : '') + '><td class="name">' + nm + '</td>' +
+        '<td>' + (o.nDone === 0 && clickable ? '<span style="color:var(--ink-3)">none yet</span>' : gbp(o.actS)) + '</td>' +
+        '<td' + (clickable ? tint(o.sBand) : '') + '><strong>' + gbp(o.fS) + '</strong></td><td>' + gbp(o.target) + '</td>' +
+        '<td' + (clickable ? tint(o.sBand) : '') + '><strong>' + sgbp(o.gap) + '</strong>' + (o.gapPct != null ? '<span class="pv-wow na">' + sgn(o.gapPct, 1, '%') + '</span>' : '') + '</td>' +
+        '<td' + (clickable ? tint(o.lBand) : '') + '><strong>' + pct1(o.labPct) + '</strong><span class="pv-wow na">projected ' + pct1(o.labT) + '</span></td>' +
+        '<td>' + (clickable && o.status ? '<span class="cw-pill ' + o.status + '">' + CW_WORD[o.status] + '</span>' : clickable && !o.nDone ? '<span style="color:var(--ink-3);font-size:11px">no actuals yet</span>' : '') + '</td></tr>';
+    };
+    var detHtml = function (o) {
+      var t = '<tr class="cw-det' + (cwOpen[o.code] ? ' open' : '') + '" data-cwd="' + esc(o.code) + '"><td colspan="7"><table class="cw-days"><thead><tr><th style="text-align:left;padding-left:16px;width:19%">Day</th><th>Sales projection</th><th>Sales actual</th><th>vs projection</th><th>Labour projection</th><th>Labour actual</th><th>Labour %</th></tr></thead><tbody>';
+      o.rows.forEach(function (r) {
+        var dd = d(r.dt), lbl = r.day + ' ' + dd.getUTCDate() + ' ' + MON3[dd.getUTCMonth()];
+        if (r.done){
+          var v = r.tgt != null ? r.sales - r.tgt : null, lp = (r.labour != null && r.sales) ? r.labour / r.sales * 100 : null, bp = (r.bud != null && r.tgt) ? r.bud / r.tgt * 100 : null;
+          t += '<tr><td class="d">' + lbl + '</td><td>' + gbp(r.tgt) + '</td><td class="pv-tint-' + (v == null ? '' : v >= 0 ? 'green' : 'red') + '"><strong>' + gbp(r.sales) + '</strong></td><td style="' + col(v == null ? '' : v >= 0 ? 'green' : 'red') + ';font-weight:700">' + sgbp(v) + '</td><td>' + gbp(r.bud) + '</td><td class="pv-tint-' + (r.labour == null || r.bud == null ? '' : r.labour <= r.bud ? 'green' : 'red') + '"><strong>' + gbp(r.labour) + '</strong></td><td style="' + col(lp == null || bp == null ? '' : lp <= bp ? 'green' : 'red') + ';font-weight:700">' + pct1(lp) + '</td></tr>';
+        } else {
+          t += '<tr class="proj"><td class="d">' + lbl + '<span class="cw-tag">' + (r.late ? 'not filed' : 'projected') + '</span></td><td>' + gbp(r.tgt) + '</td><td>' + gbp(r.tgt) + '</td><td></td><td>' + gbp(r.bud) + '</td><td>' + gbp(r.bud) + '</td><td>' + pct1(r.bud != null && r.tgt ? r.bud / r.tgt * 100 : null) + '</td></tr>';
+        }
+      });
+      return t + '</tbody></table></td></tr>';
+    };
+    var seen = {};
+    var groups = (dir.clusters || []).map(function (cl) { return { name: cl.name, codes: (cl.codes || []).filter(function (c) { return by[c]; }) }; });
+    groups.forEach(function (g) { g.codes.forEach(function (c) { seen[c] = 1; }); });
+    var rest = codes.filter(function (c) { return !seen[c]; }); if (rest.length) groups.push({ name: 'Other', codes: rest });
+    var rank = { red: 0, amber: 1, green: 2, '': 3 };
+    groups.forEach(function (g) {
+      if (!g.codes.length) return;
+      h += '<tr class="cluster"><td colspan="7" style="text-align:left">' + esc(g.name) + '</td></tr>';
+      g.codes.map(function (c) { return by[c]; }).sort(function (a, b) { return (rank[a.status] - rank[b.status]) || ((a.gapPct == null ? 0 : a.gapPct) - (b.gapPct == null ? 0 : b.gapPct)); }).forEach(function (o) {
+        var nm = siteName(o.code, dir.sites[o.code] && dir.sites[o.code].name);
+        h += rowHtml(o, esc(nm.code) + (nm.name ? '<span>' + esc(nm.name) + '</span>' : ''), 'cw-row', true) + detHtml(o);
+      });
+      if (groups.length > 1){ var s = cwSum(g.codes.map(function (c) { return by[c]; })); s.sBand = ''; s.lBand = ''; s.nDone = 1; h += rowHtml(s, esc(g.name) + ' total', 'sub', false); }
+    });
+    T.nDone = 1; h += rowHtml(T, 'All sites', 'total', false);
+    h += '</tbody></table>';
+    var spread = list.filter(function (o) { return o.spread && o.weekBud != null; }).length, missing = list.filter(function (o) { return o.fS == null || o.target == null; }).map(function (o) { return siteName(o.code).code; });
+    h += '<div class="pv-foot">Sales projection = each site’s daily sales target; labour projection = its daily budget rota (both from Mona Lisa). Actuals come from the Daily tab cash-up, so a day shows as actual once its cash-up is filed (around 09:30 UK the next morning). Gap: green on or above target, amber to -10%, red below -10%. Labour forecast: green at or under the projected labour %, amber within 1 point over, red beyond. Status: Push = sales red or labour red; Ahead = both green; Close = anything in between.' +
+      (spread ? ' For ' + spread + ' site' + (spread > 1 ? 's' : '') + ' the daily labour projection is the week’s budget rota spread by each day’s share of the sales target.' : '') +
+      (missing.length ? ' No full week of targets for: ' + esc(missing.join(', ')) + '.' : '') + '</div></div>';
+    view.innerHTML = h;
+    view.querySelectorAll('tr.cw-row').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var c = tr.getAttribute('data-cw'); cwOpen[c] = !cwOpen[c];
+        tr.classList.toggle('open', !!cwOpen[c]);
+        var dt = view.querySelector('tr.cw-det[data-cwd="' + c + '"]'); if (dt) dt.classList.toggle('open', !!cwOpen[c]);
+      });
+    });
+  }
+
   /* ---------- boot ---------- */
   fetch(DATA + 'weeks_index.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -758,7 +933,7 @@
       // default-week picker on load) moves the weekly view.
       var lastSeen = null;
       setInterval(function () {
-        if (isPeriod(mode)) return;
+        if (isPeriod(mode) || mode === 'current') return;
         var k = window.currentWeekKey; if (k === lastSeen) return; lastSeen = k;
         var nm = (weeksIndex[0] && k === weeksIndex[0].monday) ? 'this' : (weeksIndex[1] && k === weeksIndex[1].monday) ? 'last' : 'other';
         if (nm !== mode){ mode = nm; renderBar(); }
@@ -767,6 +942,7 @@
       var q = new URLSearchParams(location.search), v = q.get('view');
       if (q.get('site')) scope = 'site:' + q.get('site'); else if (q.get('region')) scope = q.get('region');
       if (isPeriod(v)){ periodKey = q.get('period') || null; setMode(v, { silent: true }); }
+      else if (v === 'current') setMode('current', { silent: true });
     })
     .catch(function () { renderBar(); });
 })();
