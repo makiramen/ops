@@ -2475,17 +2475,24 @@ function sphOk(){return SPH_ON&&S.pos!=='F-Supervisor'}
       service standards 1 point each (12), score = points out of 52 as a %. Checkpoint 16 can be not applicable (comes off the total).
       A missed allergen question is an automatic red. Green 92% and above, amber 85 to 91.99%, red below 85%.
       Green: no annotation for a quarter. Amber: re-annotated in 4 weeks. Red: re-annotated in 2 weeks. The AM verifies every 100% and every red.
-   Storage: ANN_URL (Apps Script web app, one row per annotation in a Google Sheet). While it is empty the log is kept on this device only. */
-var ANN_URL='',ANN={per:'wk',sec:'time',asub:null,wow:true,sort:{},form:null,open:null,log:null};
+   Storage: ANN_URL (Apps Script web app, one row per annotation in a Google Sheet). A copy stays on the device too. */
+var ANN_URL='https://script.google.com/macros/s/AKfycbylDOOAC2paoNWPsN-aOtfy1woLoqgn-Slxsv7KpVuYyOtE3VFWz5eb4crNO_5mUWZP/exec',ANN_KEY='c65cc385fced108d98b77c4b462bbc1e',ANN={per:'wk',sec:'time',asub:null,wow:true,sort:{},form:null,open:null,log:null};
 var ANN_CP=[[1,2,'Allergen question asked (missed = automatic red)',5],[2,3,'Still or sparkling water offered',5],[3,3,'Edamame or kimchi offered',5],[4,4,'Drinks order asked for',5],[5,4,'Specific ramen extra suggested',5],[6,4,'Sushi roll or side recommended',5],[7,7,'Second drink offered',5],[8,8,'Dessert or more drinks offered',5],
   [9,1,'Guests at the door acknowledged',1],[10,2,'Warm greeting, booking checked',1],[11,2,'Drum and "Irrashaimase"',1],[12,3,'Menus, specials and hot sellers introduced',1],[13,3,'Loyalty app asked, server gave their name',1],[14,5,'Each dish introduced, right guest',1],[15,6,'2-2-2 check-back done',1],[16,6,'Concerns resolved and followed up',1],[17,7,'Table kept tidy: water, napkins, plates',1],[18,8,'Plates cleared only once guests finished',1],[19,9,'Bill, service charge, Post-it notes',1],[20,10,'Thanked and invited back',1]];
-function annLoad(){if(ANN.log)return ANN.log;try{ANN.log=JSON.parse(localStorage.getItem('scc_ann_'+SCODE)||'[]')}catch(e){ANN.log=[]}return ANN.log}
+/* 15/12/2026 (Michael: "It should be stored on google sheet"): every annotation is a row in the Google Sheet behind ANN_URL (site_cc/Annotations.gs). The page reads the site's rows back on any device, and sends up anything this device holds that the sheet does not (annotations saved before the sheet existed). */
+function annId(r){return r.id||(r.id=(r.site||SCODE)+'-'+r.date+'-'+String(r.n).replace(/[^A-Za-z0-9]+/g,'').slice(0,20)+'-'+r.pct)}
+function annLoad(){if(ANN.log)return ANN.log;try{ANN.log=JSON.parse(localStorage.getItem('scc_ann_'+SCODE)||'[]')}catch(e){ANN.log=[]}ANN.log.forEach(function(r){if(!r.site)r.site=SCODE;annId(r)});return ANN.log}
+function annPost(r){if(!ANN_URL)return;try{var o={},k;for(k in r)o[k]=r[k];o.key=ANN_KEY;fetch(ANN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)})}catch(x){}}
+function annSync(){if(!ANN_URL||ANN.syn||typeof fetch!=='function')return;ANN.syn=1;
+  fetch(ANN_URL+'?site='+encodeURIComponent(SCODE)+'&key='+ANN_KEY).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.rows)return;var log=annLoad(),have={},rem={},ch=false;
+    log.forEach(function(r){have[annId(r)]=1});j.rows.forEach(function(r){if(!r||!r.id)return;rem[r.id]=1;if(!have[r.id]){log.push(r);have[r.id]=1;ch=true}});
+    log.forEach(function(r){if(!rem[r.id])annPost(r)});if(ch){annStore();if(!ANN.form&&S.tab==='sph')renderSph()}}).catch(function(){ANN.syn=0})}
 function annStore(){try{localStorage.setItem('scc_ann_'+SCODE,JSON.stringify(ANN.log))}catch(e){}}
 function annScore(a){var got=0,tot=0,done=0;ANN_CP.forEach(function(c){var v=a[c[0]];if(v==='na'&&c[0]===16){done++;return}tot+=c[3];if(v==='y'){got+=c[3];done++}else if(v==='n')done++});
   var pct=tot?Math.round(got/tot*10000)/100:0,band=a[1]==='n'?'r':pct>=92?'g':pct>=85?'a':'r';return {got:got,tot:tot,pct:pct,band:band,done:done,auto:a[1]==='n'}}
 function annDue(r){var d=new Date(r.date+'T00:00:00Z'),add=r.band==='g'?91:r.band==='a'?28:14;return new Date(d.getTime()+add*864e5).toISOString().slice(0,10)}
 function annPill(b,t){return '<span class="pill '+(b==='g'?'p-g':b==='a'?'p-a':'p-r')+'">'+t+'</span>'}
-function renderSph(){var el=document.getElementById('sphBody');if(!el)return;whoFetch();
+function renderSph(){var el=document.getElementById('sphBody');if(!el)return;whoFetch();annSync();
   var D=WHO.d;if(!D){el.innerHTML='<div class="card s12"><div class="small">'+(WHO.err?'SPH figures are not reachable right now. Trying again shortly.':'Loading SPH.')+'</div></div>';return}
   var U=D.ups,N=U.names&&U.names[SCODE]||{},st=(D.sites||[]).filter(function(s){return s.code===SCODE})[0]||{sph:[],cov:[]},T=D.target.now,wtd=D.wtd&&D.wtd.sites&&D.wtd.sites[SCODE],W=D.weeks||[];
   var money=function(v){return v==null?NA:'£'+v.toFixed(2)},rag=function(v){return v==null?'p-n':v>=T?'p-g':v>=T-2?'p-a':'p-r'},gap=function(v){return v==null?'':' <span class="pill '+rag(v)+'">'+(v>=T?'+':'-')+'£'+Math.abs(v-T).toFixed(2)+'</span>'};
@@ -2605,7 +2612,7 @@ document.addEventListener('click',function(e){var t=e.target,b;
   if((b=t.closest('[data-asub]'))){ANN.asub=b.dataset.asub;renderSph();return}
   if((b=t.closest('[data-anna]'))){var q=b.dataset.anna.split('|');annKeep();ANN.form.a[+q[0]]=ANN.form.a[+q[0]]===q[1]?null:q[1];renderSph();return}
   if(t.closest('[data-annsave]')){annKeep();var f=ANN.form,s=annScore(f.a);if(s.done<20)return;var rec={n:f.n,date:new Date().toISOString().slice(0,10),by:f.by,voice:f.voice,a:f.a,got:s.got,tot:s.tot,pct:s.pct,band:s.band,auto:s.auto,missed:ANN_CP.filter(function(c){return f.a[c[0]]==='n'}).map(function(c){return c[0]}),site:SCODE};
-    annLoad().push(rec);annStore();if(ANN_URL){try{fetch(ANN_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rec)})}catch(x){}}ANN.form=null;ANN.open=rec.n;ANN.sec='svc';renderSph();return}
+    annLoad().push(rec);annId(rec);annStore();annPost(rec);ANN.form=null;ANN.open=rec.n;ANN.sec='svc';renderSph();return}
   if((b=t.closest('[data-ann]'))){ANN.sec='ann';ANN.asub='form';ANN.form={n:b.dataset.ann,a:{},voice:'',by:(SITE.gm&&!/vacant/i.test(SITE.gm)?SITE.gm:'')};renderSph();return}
   if(t.closest('.annbox')&&!t.closest('[data-annx]'))return;
   if(t.closest('[data-annx]')){ANN.form=null;renderSph();return}
@@ -2627,7 +2634,7 @@ function renderAll(){
   $('#bsub').textContent='Site Control Centre · '+SCODE+' '+SITE.name;
   renderBanner();
   if(mo){renderChips();renderMonth();return}
-  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}if(S.tab==='sph'&&sphOk())renderSph();if(S.tab==='league'&&SPH_ON)renderLeague()
+  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}if(SPH_ON)annSync();if(S.tab==='sph'&&sphOk())renderSph();if(S.tab==='league'&&SPH_ON)renderLeague()
 }
 /* site header and site switcher (sites.json) */
 $('#siteH1').innerHTML=esc(SITE.label)+' <span>·</span> '+esc(SITE.name);
