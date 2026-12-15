@@ -93,3 +93,14 @@ Mapal is the only nomination route. The page nomination form is removed (it only
   and M7 as GM (Live, SPH and League unchanged). The Kobas pull for venue 63 could not be run from here: first proof is the next
   SPH tab workflow run.
 
+## 15/12/2026 10:50 Dubai (Michael, approved): AM CC franchise cards take target and food cost from Matt's KPI sheets
+- builders/patch_franchise_kpis.py (new) copies, for MAF1 to MAF4 only, sales / target / vs target and food cost % from
+  site_cc/data/<site>/weekly.json (Matt's sheets) into data/all_sites_wc_*.json and data/MAF*_wc_*.json, then recomputes the card's
+  Red Light with the dashboard's own rule. Sales come from Matt's sheet too so both sides of "vs target" are on one basis
+  (his sales include delivery). Corporate sites checked identical before and after in every week.
+- Wage % is left as the weekly build wrote it, except where the build's sales are more than 10% away from Matt's: MAF1, every week
+  since 09/11 (build has about £8.6k to £9.4k a week against Matt's £25k to £28k, giving a wage of 63 to 74%). Those weeks take
+  Matt's wage %. The MAF1 Mona Lisa feed itself is still wrong at source and MAF1 has no covers / SPH on the AM CC.
+- Runs in site-cc-nightly.yml after the pulls (continue-on-error), so it re-applies after each weekly rebuild. Idempotent.
+- Back-filled 29 weekly files (w/c 26/10 to 07/12). Franchise tab rendered locally: MAF3 -12.8%, MAF1 -19.8%, MAF2 -7.3%, MAF4 +7.3%.
+

@@ -88,6 +88,12 @@ jobs:
           PYTHONANYWHERE_TOKEN: ${{ secrets.PYTHONANYWHERE_TOKEN }}
           OPS_ROOT: ${{ github.workspace }}
         run: bash site_cc/pipeline/run_nightly.sh
+      # 15/12/2026 (Michael): the four franchise cards on the AM Control Centre take sales vs target and food cost % from Matt's
+      # franchise KPI sheets (the feed pulled just above). Franchise sites only; re-applies itself after a weekly rebuild.
+      - name: Franchise cards, target and food cost from Matt's KPI sheets
+        if: steps.guard.outputs.go == '1' && !cancelled()
+        continue-on-error: true
+        run: python3 builders/patch_franchise_kpis.py --root . 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Guudjob login screenshot (only written when the login failed)
         if: steps.guard.outputs.go == '1' && !cancelled() && hashFiles('guudjob_login.png') != ''
         uses: actions/upload-artifact@v4
