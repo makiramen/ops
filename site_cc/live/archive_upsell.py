@@ -102,7 +102,15 @@ def main():
             d = datetime.date.fromisoformat(f[:10])
             if d not in todo and d not in miso and (json.load(open(os.path.join(out, f))).get('v') or 1) < 3: miso.append(d)
         except Exception: pass
-    if miso: todo = sorted(set(todo) | set(miso), reverse=True); A.minutes = max(A.minutes, 25); print('back log (miso soup / paid only / mains and pairs):', len(miso), 'days to read again')
+    # 15/12/2026 (Michael: a bill made only by a till split does not count for the person who did it): every day on file from
+    # before that rule (no 'v': 4) is read again once, newest first, the same way.
+    for f in sorted(os.listdir(out), reverse=True):
+        if not f.endswith('.json') or ('v4:' + f[:10]) in mtried: continue
+        try:
+            d = datetime.date.fromisoformat(f[:10])
+            if d not in todo and d not in miso and (json.load(open(os.path.join(out, f))).get('v') or 1) < 4: miso.append(d)
+        except Exception: pass
+    if miso: todo = sorted(set(todo) | set(miso), reverse=True); A.minutes = max(A.minutes, 25); print('back log (miso soup / paid only / mains and pairs / till splits):', len(miso), 'days to read again')
     if not todo: print('upsell archive: nothing to pull, newest day', last); return 0
     k = PL.Kobas()
     if not k.login(): print('LOGIN FAILED', file=sys.stderr); return 30
@@ -125,9 +133,9 @@ def main():
                 for s, v in json.load(open(f)).get('sites', {}).items():
                     if s in errs: S[s] = v
             except Exception: pass
-        json.dump({'day': d.isoformat(), 'v': 3, 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
+        json.dump({'day': d.isoformat(), 'v': 4, 'pulled': now.isoformat(timespec='minutes'), 'sites': S, 'errors': errs}, open(f, 'w'), separators=(',', ':'))
         if not errs: tried.add(d.isoformat())
-        if d in miso: mtried.add(d.isoformat()); mtried.add('v2:' + d.isoformat()); mtried.add('v3:' + d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
+        if d in miso: mtried.add(d.isoformat()); mtried.add('v2:' + d.isoformat()); mtried.add('v3:' + d.isoformat()); mtried.add('v4:' + d.isoformat()); json.dump({'tried': sorted(mtried)}, open(mf, 'w'), separators=(',', ':'))      # one go per day, so a day Kobas cannot give never loops
         if not F: json.dump({**{s: dict(sorted(v.items())) for s, v in sorted(NAMES.items())}, '_tried': sorted(tried)[-120:]}, open(nf, 'w'), separators=(',', ':'), ensure_ascii=False)
         done += 1
         print(d, 'sites', len(S), 'upsells', sum(sum(v['u']) for v in S.values()), 'ramen bills', sum(v['rb'] for v in S.values()), 'errors', errs or 'none', flush=True)
