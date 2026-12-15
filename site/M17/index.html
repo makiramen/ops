@@ -2604,7 +2604,7 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
     h+='<div class="grid"><div class="card s12 annask"><div class="eyebrow">MRSEC · staff annotation</div><div class="big" style="font-size:24px">Do you want to start an annotation of staff for the MRSEC?</div><div class="small">The GM watches one full table per team member and answers the 20 checkpoints of the Service Excellence Handbook.</div><div class="annbtns"><button class="btn primary" data-asub="form">Yes, start an annotation</button><button class="btn" data-ssec="svc">No, show the service results</button></div>'+chips+'</div></div>';
   }else{
     h+='<div class="grid"><div class="card s12"><div class="ch"><h3>Who are you annotating?</h3><div class="chips"><span class="pill p-n">Most overdue first</span></div></div><div class="small" style="margin:-4px 0 10px">Watch one full table, then answer the 20 checkpoints. Green 92% and above, amber 85 to 91.99%, red below 85%. The AM verifies every 100% and every red.'+(ANN_URL?'':' <b>For now scores are saved on this device only.</b>')+'</div>';
-    h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th></th></tr></thead><tbody>'+people.map(function(p){var l=latest[p.n];return '<tr><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td><button class="btn primary" data-ann="'+esc(p.n)+'" style="height:30px">Annotate</button></td></tr>'}).join('')+'</tbody></table></div></div></div>';
+    h+='<div style="overflow-x:auto"><table class="lwho"><thead><tr><th>Team member</th><th>Last score</th><th>Annotated</th><th>Next due</th><th></th></tr></thead><tbody>'+people.map(function(p){var l=latest[p.n];return '<tr><td><b>'+esc(p.n)+'</b></td>'+scoreCell(l)+'<td data-v="'+(l?l.date:'')+'">'+(l?dm(l.date)+' · '+esc(l.by||''):NA)+'</td>'+dueCell(l)+'<td><button class="btn primary" data-ann="'+esc(p.n)+'" style="height:30px">'+(function(){var d=annDrafts()[p.n],k=d&&d.a?Object.keys(d.a).filter(function(x){return d.a[x]}).length:0;return k?'Continue, '+k+' of 20':'Annotate'})()+'</button></td></tr>'}).join('')+'</tbody></table></div></div></div>';
   }
   }
   if(sec==='svc'){
@@ -2626,7 +2626,7 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
   /* annotation form */
   if(ANN.form){var f=ANN.form,s=annScore(f.a);
     var row=function(c){var v=f.a[c[0]],b=function(k,t){return '<button data-anna="'+c[0]+'|'+k+'" aria-pressed="'+(v===k)+'">'+t+'</button>'};return '<div class="annq'+(v==='n'?' no':'')+'"><div><b>'+c[0]+'.</b> '+esc(c[2])+' <span style="color:var(--ink-3)">· step '+c[1]+' · '+c[3]+' pt'+(c[3]>1?'s':'')+'</span></div><div class="seg">'+b('y','Yes')+b('n','No')+(c[0]===16?b('na','N/A'):'')+'</div></div>'};
-    h+='<div class="annovl" data-annx="1"><div class="annbox" role="dialog"><div class="ch"><h3>Annotate '+esc(f.n)+'</h3><button class="btn" data-annx="1" style="height:30px">Close</button></div><div class="small" style="margin-bottom:8px">Watch one full table. On QR tables, checkpoints 5 and 6 are scored on recommending before the guest orders.</div>';
+    h+='<div class="annovl" data-annx="1"><div class="annbox" role="dialog"><div class="ch"><h3>Annotate '+esc(f.n)+'</h3><button class="btn" data-annx="1" style="height:30px">Close</button></div><div class="small" style="margin-bottom:8px">Watch one full table. On QR tables, checkpoints 5 and 6 are scored on recommending before the guest orders. Your answers are kept on this device until you save, so you can close and come back.</div>';
     h+='<div class="annhd">Critical checkpoints · 5 points each</div>'+ANN_CP.slice(0,8).map(row).join('')+'<div class="annhd">Service standards · 1 point each</div>'+ANN_CP.slice(8).map(row).join('');
     h+='<div class="annhd">Staff voice</div><textarea id="annVoice" placeholder="Which script or step does not work on the floor?">'+esc(f.voice||'')+'</textarea><div class="annhd">Annotated by</div><input id="annBy" value="'+esc(f.by||'')+'" placeholder="GM or AM name">';
     h+='<div class="annfoot"><div><div class="big" style="font-size:26px">'+(s.done?s.pct+'%':NA)+' '+(s.done===20?annPill(s.band,s.band==='g'?'Green':s.band==='a'?'Amber':s.auto?'Automatic red':'Red'):'<span class="pill p-n">'+s.done+' of 20 answered</span>')+'</div><div class="small">'+s.got+' of '+s.tot+' points'+(s.done===20?' · '+(s.band==='g'?'no annotation for a quarter':s.band==='a'?'coach, re-annotate in 4 weeks':'retrain, re-annotate in 2 weeks, AM to verify')+(s.pct===100?' · £100 once the AM verifies':''):'')+'</div></div><button class="btn primary" data-annsave="1"'+(s.done===20?'':' disabled')+'>Save annotation</button></div></div></div>'}
@@ -2649,17 +2649,22 @@ document.addEventListener('click',function(e){var t=e.target,b;
   if(t.closest('[data-swow]')){ANN.wow=ANN.wow===false;renderSph();return}
   if(t.closest('[data-swho]')){ANN.who=ANN.who===false;renderSph();return}
   if((b=t.closest('[data-asub]'))){ANN.asub=b.dataset.asub;renderSph();return}
-  if((b=t.closest('[data-anna]'))){var q=b.dataset.anna.split('|');annKeep();ANN.form.a[+q[0]]=ANN.form.a[+q[0]]===q[1]?null:q[1];renderSph();return}
+  if((b=t.closest('[data-anna]'))){var q=b.dataset.anna.split('|');annKeep();ANN.form.a[+q[0]]=ANN.form.a[+q[0]]===q[1]?null:q[1];annDraftSave();renderSph();return}
   if(t.closest('[data-annsave]')){annKeep();var f=ANN.form,s=annScore(f.a);if(s.done<20)return;var rec={n:f.n,date:new Date().toISOString().slice(0,10),by:f.by,voice:f.voice,a:f.a,got:s.got,tot:s.tot,pct:s.pct,band:s.band,auto:s.auto,missed:ANN_CP.filter(function(c){return f.a[c[0]]==='n'}).map(function(c){return c[0]}),site:SCODE};
-    annLoad().push(rec);annId(rec);annStore();annPost(rec);ANN.form=null;ANN.open=rec.n;ANN.sec='svc';renderSph();return}
-  if((b=t.closest('[data-ann]'))){ANN.sec='ann';ANN.asub='form';ANN.form={n:b.dataset.ann,a:{},voice:'',by:(SITE.gm&&!/vacant/i.test(SITE.gm)?SITE.gm:'')};renderSph();return}
-  if(t.closest('.annbox')&&!t.closest('[data-annx]'))return;
-  if(t.closest('[data-annx]')){ANN.form=null;renderSph();return}
+    annLoad().push(rec);annId(rec);annStore();annPost(rec);annDraftDel(rec.n);ANN.form=null;ANN.open=rec.n;ANN.sec='svc';renderSph();return}
+  if((b=t.closest('[data-ann]'))){ANN.sec='ann';ANN.asub='form';var dr=annDrafts()[b.dataset.ann];ANN.form={n:b.dataset.ann,a:(dr&&dr.a)||{},voice:(dr&&dr.voice)||'',by:(dr&&dr.by)||(SITE.gm&&!/vacant/i.test(SITE.gm)?SITE.gm:'')};renderSph();return}
+  /* 15/12/2026 (GM feedback): a tap inside the form that was not Yes, No or N/A closed it and wiped the answers (the dim layer behind carried data-annx, so every tap in the box matched it). Now only the Close button closes, and the answers are kept as a draft on the device. */
+  if(t.closest('button[data-annx]')){annKeep();annDraftSave();ANN.form=null;renderSph();return}
+  if(t.closest('.annovl'))return;
   if(t.closest('tr.lwhod'))return;
   if((b=t.closest('tr[data-annrow]'))){ANN.open=ANN.open===b.dataset.annrow?null:b.dataset.annrow;renderSph();return}
   if((b=t.closest('[data-sper]'))){ANN.per=b.dataset.sper;WHO.open=null;renderSph();return}
   if((b=t.closest('[data-ssub]'))){ANN.sub=ANN.sub||{};ANN.sub[per0()]=b.dataset.ssub;WHO.open=null;renderSph();return}
   if(t.closest('tr[data-whok]'))setTimeout(renderSph,0)});
+function annDrafts(){try{return JSON.parse(localStorage.getItem('scc_annd_'+SCODE)||'{}')||{}}catch(e){return {}}}
+function annDraftSave(){var f=ANN.form;if(!f)return;try{var d=annDrafts();d[f.n]={a:f.a,voice:f.voice,by:f.by,t:Date.now()};localStorage.setItem('scc_annd_'+SCODE,JSON.stringify(d))}catch(e){}}
+function annDraftDel(n){try{var d=annDrafts();delete d[n];localStorage.setItem('scc_annd_'+SCODE,JSON.stringify(d))}catch(e){}}
+document.addEventListener('input',function(e){if(ANN.form&&e.target&&(e.target.id==='annVoice'||e.target.id==='annBy')){annKeep();annDraftSave()}});
 function annKeep(){if(!ANN.form)return;var v=document.getElementById('annVoice'),b=document.getElementById('annBy');if(v)ANN.form.voice=v.value;if(b)ANN.form.by=b.value}
 function renderAll(){
   var _so=sphOk(),_ts=document.getElementById('tabSph');if(_ts)_ts.hidden=!_so;if(S.tab==='sph'&&!_so)S.tab='overview';
