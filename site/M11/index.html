@@ -2442,7 +2442,7 @@ document.addEventListener('click',function(e){var q=e.target.closest('[data-whoq
 /* ===== League tab (14/12/2026 11:38, Michael: "a league table tab for just individuals, broken down between yesterday, this week, week view,
    month view and YOY, and maybe the week's winner"). Same figures and rules as the league card; every position sees it. Upsell figures start
    on 26/05/2026, so there is no last year to set a person against yet: YOY shows the last 13 weeks until then. */
-function renderLeague(){var el=document.getElementById('lgBody');if(!el)return;whoFetch();lgFetch();liveFetch();
+function renderLeague(){var el=document.getElementById(S.tab==='sph'?'lgIn':'lgBody');if(!el)return;whoFetch();lgFetch();liveFetch();
   var C=lgCtx(),U=C.U;if(!U){el.innerHTML='<div class="card s12"><div class="small">'+(WHO.err?'League figures are not reachable right now. Trying again shortly.':'Loading the league.')+'</div></div>';return}
   var MN=['January','February','March','April','May','June','July','August','September','October','November','December'],per=LGT.per,SUB=LGT.sub,cl=C.closed,dks=Object.keys(C.SD).sort(),yd=dks.length?dks[dks.length-1]:null,P,lab,subs=[];
   var mset={};C.wks.forEach(function(w){mset[w.slice(0,7)]=1});var mons=Object.keys(mset).sort().slice(-4).reverse();
@@ -2568,7 +2568,9 @@ function renderSph(){var el=document.getElementById('sphBody');if(!el)return;who
      Service results = who has sold what and the coaching cards; Annotate = asks first, then Form and Results.
      Every table header sorts its table (sphSort), Week on week opens and closes. */
   var pbtn=[['yd','Yesterday'],['wk','This week'],['wv','Week view'],['mo','Month'],['yoy','YOY']];
-  var h='<div class="sphhead" role="tablist">'+[['time','SPH over time'],['ann','Annotate'],['svc','Service results']].map(function(o){return '<button data-ssec="'+o[0]+'" aria-pressed="'+(sec===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  var h='<div class="sphhead" role="tablist">'+[['time','SPH over time'],['ann','Annotate'],['svc','Service results']].concat(LG_ON?[['lg','League']]:[]).map(function(o){return '<button data-ssec="'+o[0]+'" aria-pressed="'+(sec===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+  /* 15/12/2026 20:11 (Michael: "Embed the league tab in SPH"): the League is the fourth header inside the SPH tab; the top League tab only stays for a position that cannot see SPH. */
+  if(sec==='lg'&&LG_ON){el.innerHTML=h+'<div id="lgIn" class="pane"></div>';renderLeague();return}
   if(sec==='time')h+='<div class="row" style="margin-bottom:14px"><div><div class="seg">'+pbtn.map(function(o){return '<button data-sper="'+o[0]+'" aria-pressed="'+(per===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+(subs.length?'<div><div class="seg sphsub">'+subs.map(function(o){return '<button data-ssub="'+o[0]+'" aria-pressed="'+(SUB[per]===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>':'')+'</div></div>';
   var m6=months.slice(-6),chg=function(a,b){if(a==null||b==null)return NA;var d=a-b;return '<span style="font-weight:700;color:var(--'+(d>=0?'green':'red')+'-ink)">'+(d>=0?'+':'-')+'£'+Math.abs(d).toFixed(2)+'</span>'};
   if(sec==='time'){
@@ -2644,6 +2646,7 @@ function sphSort(el){ANN.sort=ANN.sort||{};[].forEach.call(el.querySelectorAll('
 function per0(){return ANN.per||'wk'}
 document.addEventListener('click',function(e){var t=e.target,b;
   if(!document.getElementById('sphBody')||!t.closest('#sphBody'))return;
+  if(t.closest('#lgIn'))return;
   if((b=t.closest('th'))&&b.closest('table.lwho')&&b.textContent.trim()){var tb=b.closest('table.lwho'),k=sphKey(tb),o=(ANN.sort=ANN.sort||{})[k];ANN.sort[k]=o&&o.c===b.cellIndex?{c:o.c,d:-o.d}:{c:b.cellIndex,d:0};annKeep();renderSph();return}
   if((b=t.closest('[data-ssec]'))){ANN.sec=b.dataset.ssec;WHO.open=null;renderSph();return}
   if(t.closest('[data-swow]')){ANN.wow=ANN.wow===false;renderSph();return}
@@ -2668,7 +2671,7 @@ document.addEventListener('input',function(e){if(ANN.form&&e.target&&(e.target.i
 function annKeep(){if(!ANN.form)return;var v=document.getElementById('annVoice'),b=document.getElementById('annBy');if(v)ANN.form.voice=v.value;if(b)ANN.form.by=b.value}
 function renderAll(){
   var _so=sphOk(),_ts=document.getElementById('tabSph');if(_ts)_ts.hidden=!_so;if(S.tab==='sph'&&!_so)S.tab='overview';
-  var _tl=document.getElementById('tabLeague');if(_tl)_tl.hidden=!LG_ON;if(S.tab==='league'&&!LG_ON)S.tab='overview';      /* 14/12/2026 (Michael): League tab, every position */
+  var _tl=document.getElementById('tabLeague');if(_tl)_tl.hidden=!LG_ON||_so;if(S.tab==='league'&&!LG_ON)S.tab='overview';if(S.tab==='league'&&_so){S.tab='sph';ANN.sec='lg'}      /* 14/12/2026 (Michael): League tab, every position */
   var mo=S.per==='month';
   $$('[data-per]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.per===S.per)});
   $$('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.role===S.role)});
