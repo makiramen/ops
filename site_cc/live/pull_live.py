@@ -366,6 +366,29 @@ def dbg_block(k, vid, day, rows, A, T, closed):
     return d
 
 
+def split_maps(A):
+    """15/12/2026 (Michael: "yes build it and push", GM feedback: split bills lower the upsell %). A table split at the till makes a
+    new tab for the part split off (audit splittab-from on the table, splittab-to on the new tab, same staff and till, seconds
+    apart). Returns {split off tab id: the tab it came from} and the names of every tab in a split. Checked 10 to 12/12/2026, 19
+    sites: 361 of the 372 tied orders with no addtotab event sat on a split tab; the 209 untied ones were all tab "-" (an eat in
+    order rung with no table: a real bill, left alone)."""
+    def sec(ts):
+        try: return datetime.datetime.strptime(ts[:19], '%Y-%m-%d %H:%M:%S').timestamp()
+        except ValueError: return None
+    F, T, names = [], [], set()
+    for e in A:
+        if e['obj'] != 'tab' or e['act'] not in ('splittab-from', 'splittab-to') or not tab_id(e['tgt']): continue
+        names.add(re.sub(r'\s*\(\d+\)\s*$', '', e['tgt']).strip().lower())
+        (F if e['act'] == 'splittab-from' else T).append(((e['staff'], e['till']), sec(e['ts']), tab_id(e['tgt'])))
+    par = {}
+    for kk, ts, i in T:
+        c = sorted((abs(ts - fs), fi) for fk, fs, fi in F if fk == kk and fi != i and ts is not None and fs is not None and abs(ts - fs) <= 300)
+        if c: par[i] = c[0][1]
+    def root(t, n=0):
+        return root(par[t], n + 1) if t in par and n < 6 else t
+    return {t: root(t) for t in par}, names
+
+
 def build(site, day, now, k, vnames=None):
     vid = V[site]; flags = []; final = day < now.date()
     o = {'site': site, 'day': day.isoformat(), 'asof': now.isoformat(timespec='minutes'), 'final': final, 'flags': flags}
@@ -406,6 +429,8 @@ def build(site, day, now, k, vnames=None):
             if g_ and n_ and 0.95 <= n_ * 1.2 / g_ <= 1.25: vf[mk] = n_ * 1.2 / g_
     except Exception: flags.append('Sales Breakdown net sales missing: sales shown at till gross, not the cash up basis')
     order_tab, closed = audit_maps(A) if A is not None else ({}, {})
+    direct = set(order_tab)      # orders rung onto a table (addtotab); what a split moves has none
+    sp_par, sp_names = split_maps(A) if A is not None else ({}, set()); sp_tabs = set(sp_par) | set(sp_par.values())
     # An order made by a split or a move has no addtotab event. Tie it to a table by its receipt (shared with a tied
     # order), else by the table name: the first table of that name paid at or after the order was rung.
     rc_tab = {}
@@ -429,7 +454,10 @@ def build(site, day, now, k, vnames=None):
         x['main'] = bool(x['ramen'] or (re.search(r'donburi|yaki ?soba', c, re.I) and not re.search(r'bites|surcharge|^extra', x['item'], re.I))
                          or (re.search(r'special|lunch|tofoo', c, re.I) and re.search(r'ramen|katsu curry|katsu$|yaki ?soba|teriyaki rice|don$', x['item'].strip(), re.I) and not re.search(r'surcharge|frozen', x['item'], re.I)))
         x['tid'] = order_tab.get(x['order'])
-        x['bill'] = x['tid'] or ('r' + x['rc'])
+        # 15/12/2026 (Michael): a split off tab is the same bill as the table it came from, and an order made by the split (no
+        # addtotab, on a split tab) is nobody's bill and nobody's upsell: it still counts for the site, not for a person.
+        x['bill'] = sp_par.get(x['tid'], x['tid']) if x['tid'] else ('r' + x['rc'])
+        x['split'] = bool(x['mode'] == 'eat in' and x['order'] not in direct and ((x['tid'] in sp_tabs) if x['tid'] else (x['tab'].strip().lower() in sp_names)))
         x['eat'] = x['mode'] == 'eat in'; x['take'] = x['mode'] == 'takeaway'
         x['staff'] = bool(re.search(r'staff', x['tab'] + ' ' + x['tt'], re.I))
         x['comp'] = bool(re.search(r'\bcomp|waste|director', x['tt'] or '', re.I))      # 10/12/2026 (Michael: comp is not part of this, 10000000%): Kobas marks a comped, wasted or director line in Transaction Type
@@ -498,9 +526,11 @@ def build(site, day, now, k, vnames=None):
     S = {}
     NM = {}
     for x in EP:
+        if x['split']: continue
         nm = re.sub(r'\s+-\s+till.*$', '', x['src'], flags=re.I); i = initials(nm); S.setdefault(i, []).append(x)
         if who(nm) not in NM.setdefault(i, []): NM[i].append(who(nm))
     o['servers'] = sorted(({'i': i, 'n': ' / '.join(sorted(NM[i])), **units(X), **{kk: vv for kk, vv in pair(X).items() if kk != 'bills'}, 'bills': len(bills(X))} for i, X in S.items()), key=lambda s: -s['bills'])
+    o['splits'] = {'tabs': len(sp_par), 'lines': sum(1 for x in EP if x['split'])}
     if A is not None:
         rid = None
         try: rota, rid = rota_today(k, vid, day)
