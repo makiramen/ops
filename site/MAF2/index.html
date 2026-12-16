@@ -2504,6 +2504,16 @@ function renderLive(){var el=$('#liveBody');if(!el||!LIVE_ON)return;var d=LV.d;
   if(WHO_SITES.indexOf(SCODE)>=0)h+=whoCard(d,isToday,dayLab);      /* 08/12/2026 (Michael): M7 first, every live site from 08/12/2026 19:33 Dubai */
   el.innerHTML=h}
 setInterval(function(){if(LIVE_ON&&S.per==='week'&&S.tab==='live'&&!document.hidden){liveFetch();renderLive()}},60000);
+/* 16/12/2026 (Michael: M9 still showed the 09/12 Ramen + sushi card while M18 had Main + sushi): a page left open kept its old code for days because only the figures refresh.
+   The page now checks its own file on the server (when it comes back into view, and every 10 minutes) and reloads itself once when a newer build is live, so every site shows the same version.
+   Not while someone is typing or has an annotation open; one reload per build (session flag) so a slow CDN cannot loop it. Never on a local file. */
+(function(){if(location.protocol==='file:')return;var mine=Date.parse(document.lastModified)||0,busy=false,last=0;
+function chk(){if(busy||document.hidden||!mine||Date.now()-last<120000)return;last=Date.now();busy=true;
+  fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){busy=false;var lm=Date.parse(r.headers.get('Last-Modified')||'')||0;if(!r.ok||!lm||lm-mine<90000)return;
+    var a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='gpos';if(typing||(typeof ANN!=='undefined'&&ANN.form))return;
+    try{if(sessionStorage.getItem('scc_reloaded')===String(lm))return;sessionStorage.setItem('scc_reloaded',String(lm))}catch(e){return}
+    location.reload()}).catch(function(){busy=false})}
+document.addEventListener('visibilitychange',chk);window.addEventListener('focus',chk);setInterval(chk,600000);setTimeout(chk,20000)})();
 document.addEventListener('visibilitychange',function(){if(LIVE_ON&&!document.hidden&&S.tab==='live')liveFetch(true)});
 /* 08/12/2026 (Michael): SPH tab on the Site CC, M7 first, then every live site the same evening (WHO_SITES = LIVE_SITES), the Live tab stays as it is. Not shown to the F-Supervisor position (it carries Annotate). */
 var SPH_ON=FRAN?!!SITE.sphTab:WHO_SITES.indexOf(SCODE)>=0,LG_ON=!FRAN&&SPH_ON;      /* 14/12/2026 (Michael): a franchise gets the SPH tab when sites.json says sph_tab (MAF4 first); the League tab and the group league card stay corporate only */
