@@ -3,7 +3,7 @@
 REGIONS = {
     "scotland": {"label": "Scotland & Newcastle", "dec": "Penny",  "am": "Ka Ho",   "order": 1},
     "midlands": {"label": "North England & Midlands", "dec": "Artur Mroczkowski", "am": "Inka Cheung", "order": 2},
-    "south":    {"label": "South England", "dec": 'Srawut "O" Chairipu', "am": "Lincoln / Ziang", "order": 3},
+    "south":    {"label": "South England", "dec": 'Srawut "O" Chairipu', "am": "Nichakorn Sornhirun", "order": 3},
     "franchise":{"label": "Franchise", "dec": "n/a", "am": "Matthew Jenner (BDM)", "order": 4},
     "unmapped": {"label": "Unmapped", "dec": "?", "am": "?", "order": 9},
 }

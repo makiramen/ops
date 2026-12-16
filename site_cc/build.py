@@ -18,7 +18,7 @@ CODE=A.site or JD('weekly.json',{}).get('site') or 'M14'
 if CODE not in SJ['sites']:sys.exit(f'BUILD FAILED, nothing written: {CODE} not in sites.json')
 SC=SJ['sites'][CODE];TIERS=SJ.get('tiers') or {}
 TN=[] if SC.get('franchise') else [k for k,v in TIERS.items() if CODE in v]   # franchise (MAF3): never in a Maki League tier
-SITE={'code':CODE,'name':SC['name'],'label':SC.get('label') or CODE,'cluster':SC.get('cluster',''),'am':SC.get('am',''),'dam':SC.get('dam',''),
+SITE={'code':CODE,'name':SC['name'],'label':SC.get('label') or CODE,'cluster':SC.get('cluster',''),'od':SC.get('od',''),'am':SC.get('am',''),'dam':SC.get('dam',''),
       'tier':TN[0] if TN else None,'tiers':TIERS,'dec':(SJ.get('clusters') or {}).get(SC.get('cluster'),{}).get('dec',''),'sph':SC.get('sph',22),'gm':None,'tierSites':TIERS[TN[0]] if TN else [],'compTab':SC.get('compliance_tab'),
       'has':{'delivery':SC.get('delivery',True)!=False,'loyalty':bool(SC.get('loyalty_venue')),'mapal':bool(SC.get('mapal_location')),'broth':bool(SC.get('broth_label')),'comp':bool(SC.get('compliance_tab'))},
       'sites':[],'franchise':bool(SC.get('franchise')),'sphTab':bool(SC.get('sph_tab'))}   # 08/10/2026 (Michael): no site switcher on the page, a site sees only itself. 11/11/2026: franchise true (MAF3) = no league, no efficiency score, no fleet or cluster aggregate, FRANCHISE badge

@@ -3002,7 +3002,7 @@ const SITES = [
     "name": "Lakeside",
     "cluster": "south",
     "clusterName": "South England",
-    "am": "Lincoln",
+    "am": "Nichakorn Sornhirun",
     "gm": "Kei Cannon",
     "rag": "red",
     "vsTarget": -29.12,
@@ -3031,7 +3031,7 @@ const SITES = [
     "name": "Soho",
     "cluster": "south",
     "clusterName": "South England",
-    "am": "Lincoln Z.",
+    "am": "Nichakorn Sornhirun",
     "gm": "Imre Balogh",
     "rag": "deep-red",
     "vsTarget": 16.94,
@@ -3062,7 +3062,7 @@ const SITES = [
     "name": "Maki 19 (Shoreditch)",
     "cluster": "south",
     "clusterName": "South England",
-    "am": "Lincoln",
+    "am": "Nichakorn Sornhirun",
     "gm": "TBC",
     "rag": "amber",
     "vsTarget": 0,
@@ -3084,7 +3084,7 @@ const SITES = [
     "name": "Maki 20 (Southampton)",
     "cluster": "south",
     "clusterName": "South England",
-    "am": "Lincoln",
+    "am": "Nichakorn Sornhirun",
     "gm": "TBC",
     "rag": "amber",
     "vsTarget": 0,
@@ -3216,7 +3216,7 @@ const SITES = [
     "name": "Maki Nori",
     "cluster": "south",
     "clusterName": "South England",
-    "am": "Lincoln Z.",
+    "am": "Nichakorn Sornhirun",
     "gm": "—",
     "rag": "amber",
     "vsTarget": -14.49,
@@ -3919,7 +3919,7 @@ function metricValueFor(s, metric) {
 const CLUSTER_DEFS = [
   { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
   { id: 'north',    name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · AM Nichakorn Sornhirun' }
+  { id: 'south',    name: 'South England', am: 'Operations Director Lincoln (Ziang) · AM Nichakorn Sornhirun' }
 ];
 
 // Single source of truth for a tile's RAG bucket under the active metric.
@@ -4151,7 +4151,7 @@ function renderClusters() {
   const clusters = [
     { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
     { id: 'north', name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · AM Nichakorn Sornhirun' }
+    { id: 'south', name: 'South England', am: 'Operations Director Lincoln (Ziang) · AM Nichakorn Sornhirun' }
   ];
   wrap.innerHTML = clusters.map(c => {
     const sites = SITES.filter(s => s.cluster === c.id).sort((a,b) => a.vsTarget - b.vsTarget);
@@ -4911,8 +4911,8 @@ const GM_ROSTER = [
   ['M7','Calum Heriot','Ka Ho'],['M8','Scott Renwick','Ka Ho'],['M12','Matt Lee','Ka Ho'],
   ['M13','Joe Herera','Ka Ho'],['IKI2','Sujan (RM)','Ka Ho'],['M15','Kieran Day','Óisín / Ka Ho'],
   ['M9','Kai Chau Leung / Chan Zhi Quan','Inka'],['M10','Ninder Joshi','Inka'],['M11','Caroline / JJ','Inka'],
-  ['M14','(vacant)','Inka'],['M16','(vacant)','Inka'],['M17','Kei Cannon','Lincoln'],['M18','Imre Balogh','Lincoln'],
-  ['M19','TBC','Lincoln'],['M20','TBC','Lincoln']
+  ['M14','(vacant)','Inka'],['M16','(vacant)','Inka'],['M17','Kei Cannon','Nichakorn'],['M18','Imre Balogh','Nichakorn'],
+  ['M19','TBC','Nichakorn'],['M20','TBC','Nichakorn']
 ];
 function renderGmScore(){
   document.getElementById('gm-dims').innerHTML = GM_DIMS.map(d=>`
@@ -5217,7 +5217,7 @@ function renderPeopleBoard() {
       <div class="pb-row" onclick="pbToggle('${a.id}')" title="${a.region} · ${a.siteCount} sites · ${gapTxt || 'no £ figure this week'}${a.completeness != null && a.completeness < 100 ? ' · only ' + a.completeness + '% of KPI components reported' : ''} — click to expand the sites behind this number">
         <div class="pb-rank">${i + 1}</div>
         <div class="pb-people">
-          <div class="pb-line"><span class="pb-tag">HEAD</span>${a.head}</div>
+          <div class="pb-line"><span class="pb-tag">${/ziang|lincoln/i.test(a.head||'')?'OPS DIR':'HEAD'}</span>${a.head}</div>
           <div class="pb-line"><span class="pb-tag">${/nichakorn/i.test(a.dam||'')?'AM':'DAM'}</span>${a.dam}</div>
           <span class="pb-chev">${open ? '▾ hide sites' : '▸ show sites'}</span>
         </div>
@@ -6645,7 +6645,7 @@ const MEETING_RISK = {
     }
     return '<tr class="dly-band"><td colspan="' + NCOL + '"><div class="dly-bandrow">'
       + '<span class="dly-bandname">' + esc(cl.name) + '</span>'
-      + '<span class="dly-bandwho">AM <b>' + esc(cl.am) + '</b> &nbsp;·&nbsp; ' + (/nichakorn/i.test(cl.dam||'')?'AM':'DAM') + ' <b>' + esc(cl.dam) + '</b>'
+      + '<span class="dly-bandwho">' + (/ziang|lincoln/i.test(cl.am||'')?'Operations Director':'AM') + ' <b>' + esc(cl.am) + '</b> &nbsp;·&nbsp; ' + (/nichakorn/i.test(cl.dam||'')?'AM':'DAM') + ' <b>' + esc(cl.dam) + '</b>'
       + ' &nbsp;·&nbsp; ' + cl.codes.length + ' sites</span>'
       + (rvBand ? '<span class="dly-bandsum" style="margin-left:auto">' + rvBand + '</span>' : '')
       + '<span class="dly-bandsum"' + (rvBand ? ' style="margin-left:14px"' : '') + '>' + sum + '</span>'
