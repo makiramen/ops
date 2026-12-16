@@ -138,3 +138,8 @@ Mapal is the only nomination route. The page nomination form is removed (it only
   Limits: the position is picked at the gate with no password, and the checker's name is the site's AM from sites.json (SITE.am), not typed. Payroll should pay the £100 from the sheet column "100 club checked by", not from the score alone.
   Sheet script: site_cc/Annotations.gs, deployed as version 2 of the same web app (same URL, no new authorisation). Four columns added after Raw: Edit of, Replaced by, 100 club checked by, Checked on.
   Tested: mock store headless on M18 (GM saves 100, sees "AM cross check due" and no confirm button; GM edits to 98.08 then back to 100; AM on another device confirms; a fresh GM device shows "Checked by"), no errors. Real web app from Chrome: check on a 98% refused, edit marked the old row replaced, check written on the 100%, the six M18 rows still read back. Test rows deleted.
+
+## 16/12/2026 10:21 Dubai (Michael: "update all sites so all the Site CCs look like M18's... M18 says main + sushi, M9 still has ramen and sushi")
+- Checked first: every site page already carried the same code as M18 (Live card, who has sold what, League all read Main + sushi). The one place still on the old measure, on every site, was SPH tab, Service results, "Every team member": column "Ramen + sushi" (bills with both, share of bills).
+- Now "Main + sushi" there too: pairs / mains over the last 4 weeks, per person (agg carries m, pr, mk; a week not read again yet for the site = n/a, same rule as the League, lgWkOk). Sortable. site_cc/src.html and all 23 site/*/index.html.
+- Tested headless on M9, M18 and MAF4 against the real sph.json: header, figures, sort, no errors, no NaN / undefined.
