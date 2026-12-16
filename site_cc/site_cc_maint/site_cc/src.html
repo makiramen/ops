@@ -1476,7 +1476,7 @@ function renderAll(){
 /* site header and site switcher (sites.json) */
 $('#siteH1').innerHTML=esc(SITE.label)+' <span>·</span> '+esc(SITE.name);
 document.title=SITE.label+' '+SITE.name+' · Site Control Centre';
-$('#siteMeta').innerHTML='GM '+(SITE.gm&&!/vacant/i.test(SITE.gm)?esc(SITE.gm):'<b style="color:var(--red-ink)">'+(SITE.gm?'vacant':'not on file')+'</b>')+' · AM '+esc(SITE.am)+(SITE.dam?' · DAM '+esc(SITE.dam):'')+(SITE.dec?' · DEC '+esc(SITE.dec):'')+' · '+esc(SITE.cluster);
+$('#siteMeta').innerHTML='GM '+(SITE.gm&&!/vacant/i.test(SITE.gm)?esc(SITE.gm):'<b style="color:var(--red-ink)">'+(SITE.gm?'vacant':'not on file')+'</b>')+' · AM '+esc(SITE.am)+(SITE.dam?' · '+(/nichakorn/i.test(SITE.dam||'')?'AM':'DAM')+' '+esc(SITE.dam):'')+(SITE.dec?' · DEC '+esc(SITE.dec):'')+' · '+esc(SITE.cluster);
 $$('.decName').forEach(function(e){e.textContent=SITE.dec||'DEC'});
 $('#siteSel').innerHTML=(SITE.sites||[]).map(function(x){return '<option value="'+x[0]+'"'+(x[0]===SCODE?' selected':'')+'>'+esc(x[1]+' · '+x[2])+'</option>'}).join('')+'<option value="__all">All sites…</option>';
 $('#siteSel').addEventListener('change',function(e){var v=e.target.value;location.href=v==='__all'?'../':'../'+v+'/'});

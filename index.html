@@ -4361,7 +4361,7 @@ function metricValueFor(s, metric) {
 const CLUSTER_DEFS = [
   { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
   { id: 'north',    name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
+  { id: 'south',    name: 'South England', am: 'Lincoln (Ziang) · AM Nichakorn Sornhirun' }
 ];
 
 // Single source of truth for a tile's RAG bucket under the active metric.
@@ -4594,7 +4594,7 @@ function renderClusters() {
   const clusters = [
     { id: 'scotland', name: 'Scotland & Newcastle', am: 'Ka Ho · DAM Óisín Patrick Darragh' },
     { id: 'north', name: 'North England & Midlands', am: 'Inka Cheung · DAM Amy Tang' },
-    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · DAM Nichakorn Sornhirun' }
+    { id: 'south', name: 'South England', am: 'Lincoln (Ziang) · AM Nichakorn Sornhirun' }
   ];
   wrap.innerHTML = clusters.map(c => {
     const sites = SITES.filter(s => s.cluster === c.id).sort((a,b) => a.vsTarget - b.vsTarget);
@@ -5661,7 +5661,7 @@ function renderPeopleBoard() {
         <div class="pb-rank">${i + 1}</div>
         <div class="pb-people">
           <div class="pb-line"><span class="pb-tag">HEAD</span>${a.head}</div>
-          <div class="pb-line"><span class="pb-tag">DAM</span>${a.dam}</div>
+          <div class="pb-line"><span class="pb-tag">${/nichakorn/i.test(a.dam||'')?'AM':'DAM'}</span>${a.dam}</div>
           <span class="pb-chev">${open ? '▾ hide sites' : '▸ show sites'}</span>
         </div>
         <div class="sc-chip ${sRag}">${a.vsTargetPct == null ? 'N/A' : (a.vsTargetPct >= 0 ? '+' : '') + a.vsTargetPct.toFixed(1) + '%'}</div>
@@ -7039,7 +7039,7 @@ const MEETING_RISK = {
     }
     return '<tr class="dly-band"><td colspan="' + NCOL + '"><div class="dly-bandrow">'
       + '<span class="dly-bandname">' + esc(cl.name) + '</span>'
-      + '<span class="dly-bandwho">AM <b>' + esc(cl.am) + '</b> &nbsp;·&nbsp; DAM <b>' + esc(cl.dam) + '</b>'
+      + '<span class="dly-bandwho">AM <b>' + esc(cl.am) + '</b> &nbsp;·&nbsp; ' + (/nichakorn/i.test(cl.dam||'')?'AM':'DAM') + ' <b>' + esc(cl.dam) + '</b>'
       + ' &nbsp;·&nbsp; ' + cl.codes.length + ' sites</span>'
       + (rvBand ? '<span class="dly-bandsum" style="margin-left:auto">' + rvBand + '</span>' : '')
       + '<span class="dly-bandsum"' + (rvBand ? ' style="margin-left:14px"' : '') + '>' + sum + '</span>'

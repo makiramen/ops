@@ -269,7 +269,7 @@ var RM=[
  ["Systems · Stock & ordering",[["Stock variance","Near zero"],["Waste %","5 to 7% target"],["Ordering behaviour","Accurate, no over-ordering"]]],
  ["Deliveroo",[["Deliveroo ticket time","Under 12 mins"],["Packaging accuracy","Zero wrong orders"],["Handoff flow","Smooth, no congestion"],["Deliveroo revenue build","90% of forecast by week 4"]]]
 ];
-var SIGN=["Hajime lead · Setup / Ops","Hajime lead · BOH","Hajime lead · FOH","Hajime lead · Sushi","Owari lead / GM (receiving)","AGM","DAM sign-off","Region AM sign-off","Operations Director"];
+var SIGN=["Hajime lead · Setup / Ops","Hajime lead · BOH","Hajime lead · FOH","Hajime lead · Sushi","Owari lead / GM (receiving)","AGM","AM or DAM sign-off","Region AM sign-off","Operations Director"];
 var WEEKS=8;
 var DEPTS=['Operations','AM','AM / Marketing','Marketing','Exec Chef','BOH Kitchen','BOH Sushi','FOH','Systems','Compliance','People / HR','Finance','Maintenance','Supply chain','Deliveroo'];
 
@@ -379,7 +379,7 @@ function reportHTML(){
    '<div><label for="c_code">Site code</label><input id="c_code" placeholder="Not ruled yet"></div>'+
    '<div><label for="c_cluster">Cluster</label><select id="c_cluster">'+clopts+'</select></div>'+
    '<div><label for="c_am">Region AM</label><input id="c_am"></div>'+
-   '<div><label for="c_dam">DAM / DEC</label><input id="c_dam"></div>'+
+   '<div><label for="c_dam">AM or DAM / DEC</label><input id="c_dam"></div>'+
    '<div><label for="c_gm">GM (Owari lead)</label><input id="c_gm" placeholder="Name"></div>'+
    '<div><label for="c_haj">Hajime lead</label><input id="c_haj"></div>'+
    '<div><label for="c_agm">AGM</label><input id="c_agm" placeholder="Name"></div>'+
@@ -525,7 +525,7 @@ function block(title,items,pfx,g){var o='\n'+title.toUpperCase()+'\n';items.forE
 function buildText(){
   var t='MAKI & RAMEN · HAJIME → OWARI HANDOVER\n';
   t+='Site: '+v('c_site')+'   Code: '+(v('c_code')||'not ruled')+'   Cluster: '+(v('c_cluster')||'TBC')+'   Phase: '+S.phase+'\n';
-  t+='Region AM: '+(v('c_am')||'TBC')+'   DAM: '+(v('c_dam')||'TBC')+'   GM (Owari lead): '+(v('c_gm')||'TBC')+'   AGM: '+(v('c_agm')||'TBC')+'\n';
+  t+='Region AM: '+(v('c_am')||'TBC')+'   '+(/nichakorn/i.test(v('c_dam')||'')?'AM':'DAM')+': '+(v('c_dam')||'TBC')+'   GM (Owari lead): '+(v('c_gm')||'TBC')+'   AGM: '+(v('c_agm')||'TBC')+'\n';
   t+='Hajime lead: '+(v('c_haj')||'TBC')+'   Team: '+['c_h1','c_h2','c_h3','c_h4'].map(v).filter(Boolean).join(', ')+'\n';
   t+='Key dates: '+MILES.map(function(m){return m[1]+' '+(ukDate(v(m[0]))||'TBC')}).join(' · ')+'\n';
   t+=block('1.1 BOH kitchen',BOH,'B')+block('1.2 FOH service',FOH,'F')+block('1.3 Systems',SYS,'Y');

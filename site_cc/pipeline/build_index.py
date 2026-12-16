@@ -25,7 +25,7 @@ body=''
 for g in order:
     if g not in groups:continue
     cl=(S.get('clusters') or {}).get(g,{})
-    who=' · '.join(x for x in (('AM '+cl['am']) if cl.get('am') else '',('DAM '+cl['dam']) if cl.get('dam') else '') if x)
+    who=' · '.join(x for x in (('AM '+cl['am']) if cl.get('am') else '',(('AM ' if 'Nichakorn' in cl['dam'] else 'DAM ')+cl['dam']) if cl.get('dam') else '') if x)
     body+=f'<section><h2>{E(g)}</h2><div class="who">{E(who)}</div><div class="g">'+''.join(card(k,c) for k,c in groups[g])+'</div></section>'
 now=datetime.datetime.now(datetime.timezone.utc).strftime('%d/%m/%Y %H:%M UTC')
 page=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
