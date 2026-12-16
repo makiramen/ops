@@ -2539,7 +2539,7 @@
 /* =====================================================================
    PART B — RUNTIME DATA LOADER (numbers live, narrative curated)
    ---------------------------------------------------------------------
-   The inline SITES / METRICS / REVIEWS / HISTORY objects below are kept
+   The inline SITES / METRICS / REVIEWS objects below are kept
    as DEFAULTS so the page renders instantly and never goes blank. On
    load we fetch the am_rebuild per-site JSON and OVERWRITE the live
    numbers in place, then re-run the existing render functions. Changing
@@ -2551,9 +2551,6 @@
                        cadence; not a weekly per-site source.
      • DELIVEROO_RAG — the weekly per-site `deliveroo` field is mostly
                        null; no clean per-week source to drive it.
-     • HISTORY       — multi-week series for sparklines; a single-week
-                       runtime fetch can't supply the full series, so the
-                       baked series keeps the sparklines working.
      • GM_ROSTER     — static reference data.
    ===================================================================== */
 
@@ -3687,451 +3684,12 @@ const REVIEWS = {
   "MAF4": { rating: null, total: null, weekCount: 0, stars: [0,0,0,0,0] }
 };
 
-// --- HISTORY (last 5 weeks for sparklines) ---
-// Each: [w/e 10 May, 17 May, 24 May, 31 May, 7 Jun]. Sales = vs target % (sheet uses revised targets — may differ from headline report number).
-const HISTORY = {
-  "M1/2": {
-    "sales": [
-      -15.64,
-      -21.63,
-      -24.08,
-      -21.19,
-      -13.9
-    ],
-    "wage": [
-      20.36,
-      21.62,
-      22.48,
-      21.11,
-      21.26,
-      23.0
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M3": {
-    "sales": [
-      6.74,
-      25.08,
-      23.53,
-      9.2,
-      8.6,
-      -16.4
-    ],
-    "wage": [
-      21.43,
-      20.1,
-      20.64,
-      21.49,
-      21.44,
-      27.4
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M6": {
-    "sales": [
-      -9.39,
-      -14.49,
-      -2.84,
-      -10.58,
-      -15.0,
-      -15.0
-    ],
-    "wage": [
-      21.24,
-      21.82,
-      20.08,
-      21.95,
-      23.41,
-      28.5
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M7": {
-    "sales": [
-      2.06,
-      -0.26,
-      1.08,
-      11.02,
-      2.9,
-      -18.6
-    ],
-    "wage": [
-      20.47,
-      21.15,
-      20.66,
-      20.76,
-      21.75,
-      26.7
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M8": {
-    "sales": [
-      11.54,
-      2.19,
-      7.2,
-      8.43,
-      2.9,
-      -22.5
-    ],
-    "wage": [
-      21.86,
-      24.65,
-      21.97,
-      23.12,
-      23.26,
-      29.1
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M9": {
-    "sales": [
-      10.66,
-      0.23,
-      -0.52,
-      8.72,
-      -3.5,
-      -14.3
-    ],
-    "wage": [
-      18.67,
-      19.2,
-      19.73,
-      19.02,
-      20.02,
-      22.7
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M10": {
-    "sales": [
-      0.34,
-      0.72,
-      3.69,
-      -6.56,
-      -14.9,
-      -21.5
-    ],
-    "wage": [
-      20.7,
-      21.54,
-      21.24,
-      22.41,
-      22.40,
-      26.0
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M11": {
-    "sales": [
-      -31.86,
-      -26.59,
-      -38.43,
-      -19.72,
-      -1.4,
-      -43.9
-    ],
-    "wage": [
-      26.02,
-      24.11,
-      26.88,
-      23.98,
-      22.07,
-      26.6
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M12": {
-    "sales": [
-      -15.75,
-      -5.74,
-      -9.13,
-      -0.01,
-      -19.7,
-      -36.4
-    ],
-    "wage": [
-      25.35,
-      24.61,
-      25.57,
-      22.55,
-      26.67,
-      32.5
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M13": {
-    "sales": [
-      -10.37,
-      -8.8,
-      -12.38,
-      -15.68,
-      -2.9,
-      -2.9
-    ],
-    "wage": [
-      21.19,
-      21.6,
-      21.48,
-      22.41,
-      22.27,
-      29.1
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M14": {
-    "sales": [
-      -30.97,
-      -32.9,
-      -44.23,
-      -24.52,
-      4.2,
-      -42.2
-    ],
-    "wage": [
-      21.84,
-      23.02,
-      25.9,
-      19.9,
-      19.26,
-      25.7
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M15": {
-    "sales": [
-      5.83,
-      -2.23,
-      -24.48,
-      -2.4,
-      3.5,
-      -19.6
-    ],
-    "wage": [
-      20.88,
-      21.25,
-      24.96,
-      21.96,
-      21.00,
-      25.2
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M16": {
-    "sales": [
-      -21.98,
-      -26.46,
-      -24.55,
-      -25.58,
-      -1.8,
-      -37.9
-    ],
-    "wage": [
-      24.48,
-      23.93,
-      22.94,
-      23.3,
-      22.28,
-      27.0
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M17": {
-    "sales": [
-      -11.54,
-      0.21,
-      -25.96,
-      8.34,
-      -17.5,
-      -40.9
-    ],
-    "wage": [
-      21.77,
-      20.36,
-      24.37,
-      20.94,
-      21.65,
-      33.7
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "M18": {
-    "sales": [
-      -54.69,
-      -47.24,
-      -61.13,
-      -50.3,
-      16.9,
-      -58.4
-    ],
-    "wage": [
-      33.11,
-      28.99,
-      37.99,
-      25.6,
-      28.10,
-      31.9
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "Maki Nori": {
-    "sales": [
-      null,
-      null,
-      null,
-      47.94,
-      3.2,
-      -0.2
-    ],
-    "wage": [
-      null,
-      null,
-      null,
-      null,
-      30.85,
-      41.8
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  },
-  "IKI2": {
-    "sales": [
-      -3.09,
-      -9.12,
-      -17.32,
-      -18.55,
-      -5.8,
-      -28.2
-    ],
-    "wage": [
-      20.9,
-      20.33,
-      25.21,
-      24.02,
-      22.00,
-      28.6
-    ],
-    "food": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-    ]
-  }
-};
+// --- HISTORY (trend lines in the site popup) ---
+// LIVE since 16/12/2026. Filled by loadHistory() from the weekly JSON: the 6 weeks
+// ending on the selected week, { site: { sales: [GBP], wage: [%], food: [%] } }.
+// Never bake numbers in here again: the old literal froze on w/e 7 Jun 2026 and
+// drew May/June trends beside live figures.
+const HISTORY = {};
 
 // Active metric for heat-map colouring
 let activeMetric = 'sales';
@@ -4320,7 +3878,7 @@ function sparkline(values, direction = 'up-is-good', color = '#4f46e5') {
   const last = real[real.length - 1];
   const prev = real[real.length - 2];
   const improving = direction === 'up-is-good' ? last > prev : last < prev;
-  const trendColor = improving ? '#059669' : '#dc2626';
+  const trendColor = last === prev ? color : (improving ? '#059669' : '#dc2626');   // no change = neutral
   const dots = points.map((p, i) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === points.length - 1 ? 2.5 : 1.5}" fill="${i === points.length - 1 ? trendColor : color}"/>`).join('');
   return `<svg width="${w}" height="${h}" style="display:block;"><path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.65"/>${dots}</svg>`;
 }
@@ -4563,7 +4121,6 @@ function renderScorecard() {
     const wkRag = weeklyRatingRag(wr);
     const ltRag = ratingRag(r.rating);
     const effRag = efficiencyRag(eff);
-    const h = HISTORY[s.code] || {};
     const sphVal     = m.sph;
     const sphWow     = m.sphWowPct;
     const sphRagCls  = sphRag(sphVal, s.code);
@@ -4679,13 +4236,13 @@ function openSite(code) {
         <div class="kpi">
           <div class="kpi-label">Wage % (≤22%, amber to 24%)</div>
           <div class="kpi-value ${wageRag((METRICS[s.code]||{}).wage, s.code)}">${(METRICS[s.code]||{}).wage == null ? 'N/A' : (METRICS[s.code]).wage.toFixed(2) + '%'}</div>
-          <div class="kpi-spark">${sparkline((HISTORY[s.code]||{}).wage, 'down-is-good', '#4f46e5')}</div>
+          <div class="kpi-spark" data-spark="wage" data-site="${s.code}">${historySpark(s.code, 'wage')}</div>
           <div class="kpi-trend">${wowChip(((METRICS[s.code]||{}).wageActual != null && window.PREV_WEEK.wage[s.code] != null) ? (METRICS[s.code]).wageActual - window.PREV_WEEK.wage[s.code] : null, 'down-is-good', 'pp')}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Food Cost % (&lt;25%, amber to 26%)</div>
           <div class="kpi-value ${foodRag((METRICS[s.code]||{}).food)}">${(METRICS[s.code]||{}).food == null ? 'N/A' : (METRICS[s.code]).food.toFixed(2) + '%'}</div>
-          <div class="kpi-spark">${sparkline((HISTORY[s.code]||{}).food, 'down-is-good', '#4f46e5')}</div>
+          <div class="kpi-spark" data-spark="food" data-site="${s.code}">${historySpark(s.code, 'food')}</div>
           <div class="kpi-trend">${wowChip(((METRICS[s.code]||{}).foodActual != null && window.PREV_WEEK.food[s.code] != null) ? (METRICS[s.code]).foodActual - window.PREV_WEEK.food[s.code] : null, 'down-is-good', 'pp')}</div>
         </div>
         <div class="kpi">
@@ -5771,7 +5328,7 @@ if (document.readyState === 'loading') {
 // the live actual is not known (baked weeks / failed fetch).
 function salesCell(s){
   const m = METRICS[s.code] || {};
-  const spark = `<div class="kpi-spark">${sparkline((HISTORY[s.code]||{}).sales, 'up-is-good', '#4f46e5')}</div>`;
+  const spark = `<div class="kpi-spark" data-spark="sales" data-site="${s.code}">${historySpark(s.code, 'sales')}</div>`;
   const wow   = `<div class="kpi-trend">${wowChip(m.salesWowPct, 'up-is-good', '%')}</div>`;
   if (m.salesActual == null) {
     return `<div class="kpi">
@@ -6296,6 +5853,53 @@ function loadPrevWeek(mondayISO){
     .catch(function(){});
 }
 
+// Trend lines: the 6 weeks ending on the selected week, for every site, from the
+// same weekly files as the headline numbers. A missing week is a gap, never a guess.
+const HISTORY_WEEKS = 6;
+const HISTORY_DIR = { sales: 'up-is-good', wage: 'down-is-good', food: 'down-is-good' };
+const HISTORY_FILES = {};
+let HISTORY_KEY = null;
+
+function historySpark(code, metric){
+  return sparkline((HISTORY[code] || {})[metric], HISTORY_DIR[metric], '#4f46e5');
+}
+function paintHistorySparks(){
+  document.querySelectorAll('[data-spark]').forEach(function(el){
+    el.innerHTML = historySpark(el.dataset.site, el.dataset.spark);
+  });
+}
+function historyFile(monday){
+  if (!HISTORY_FILES[monday]) {
+    HISTORY_FILES[monday] = fetch(DATA_DIR + 'all_sites_wc_' + monday + '.json', {cache:'no-store'})
+      .then(r => r.ok ? r.json() : null)
+      .catch(function(){ delete HISTORY_FILES[monday]; return null; });
+  }
+  return HISTORY_FILES[monday];
+}
+function loadHistory(mondayISO){
+  if (HISTORY_KEY === mondayISO) return;
+  HISTORY_KEY = mondayISO;
+  Object.keys(HISTORY).forEach(k => { delete HISTORY[k]; });   // never leave another week's line up
+  paintHistorySparks();
+  const weeks = [mondayISO];
+  while (weeks.length < HISTORY_WEEKS) weeks.unshift(prevMonday(weeks[0]));
+  Promise.all(weeks.map(historyFile)).then(function(files){
+    if (HISTORY_KEY !== mondayISO) return;                     // week changed while loading
+    files.forEach(function(j, i){
+      Object.keys((j && j.sites) || {}).forEach(function(code){
+        const kp = (j.sites[code] || {}).kpis || {};
+        const disp = jsonToDisplay(code);
+        const h = HISTORY[disp] || (HISTORY[disp] = {
+          sales: Array(HISTORY_WEEKS).fill(null), wage: Array(HISTORY_WEEKS).fill(null), food: Array(HISTORY_WEEKS).fill(null) });
+        h.sales[i] = (kp.sales && kp.sales.actual) || null;    // 0 = closed week, shown as a gap
+        h.wage[i]  = (kp.wage_pct && kp.wage_pct.actual != null) ? kp.wage_pct.actual : null;
+        h.food[i]  = (kp.food_pct && kp.food_pct.actual != null) ? kp.food_pct.actual : null;
+      });
+    });
+    paintHistorySparks();
+  });
+}
+
 // One WoW chip. `delta` null -> says so out loud rather than showing a bare dash,
 // because "unknown" and "flat" must not look the same.
 function wowChip(delta, direction, unit){
@@ -6392,7 +5996,7 @@ function loadLiveWeek(manifestFile, isNewest){
 
 // ===================== WEEK TOGGLE =====================
 // Swap sales% vs target + wage% across the dashboard when a past week is selected.
-// Sparklines (HISTORY) and OKRs stay frozen. Live numbers now come from the
+// Sparklines (HISTORY) follow the selected week; OKRs stay frozen. Live numbers now come from the
 // Part B loader above; the dropdown is populated from weeks_index.json.
 (function setupWeekToggle(){
   // Weeks now come from weeks_index.json (newest first). The hardcoded
@@ -6438,6 +6042,8 @@ function loadLiveWeek(manifestFile, isNewest){
     loadLiveWeek(meta.file, isCurrent);
     // ...and the previous week, for the wage % / food % WoW deltas.
     try { loadPrevWeek(weekKey); } catch(e){}
+    // ...and the 6 week run for the popup trend lines.
+    try { loadHistory(weekKey); } catch(e){}
   }
   window.applyWeek = applyWeek;
 
