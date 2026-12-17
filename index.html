@@ -7907,6 +7907,46 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <!-- period view: This week / Last week / Month / Quarter (13/10/2026) --><script src="period_view.js?v=20261214b"></script>
 <!-- SPH tab (02/12/2026) --><script src="sph_view.js?v=20261214b"></script>
 <!-- Individuals tab (08/12/2026) --><script src="indiv_view.js?v=20261214b"></script>
+<!-- open pages refresh themselves after each Site CC run (17/12/2026) --><script>
+(function(){
+  // A page left open kept yesterday's figures and yesterday's code. Every 5 minutes, and on coming back to the tab, look at
+  // site/last_run.json (stamped by every Site CC run). When it has moved on, reload and come back to the same tab and week.
+  // Never while a popup is open, someone is typing, or the page was used in the last minute.
+  var KEY = 'amcc_refresh', seen = null, home = null, used = Date.now(), last = 0;
+  try {
+    var r = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY);
+    if (r) {
+      var b = document.querySelector('.tabbtn[data-tab="' + r.tab + '"]'); if (b) b.click();
+      setTimeout(function(){ window.scrollTo(0, r.y || 0); }, 1500);
+      if (r.week) { var n = 0, t = setInterval(function(){
+        if (window.currentWeekKey) { clearInterval(t); home = window.currentWeekKey; window.applyWeek(r.week); document.dispatchEvent(new Event('week-changed')); }
+        else if (++n > 60) clearInterval(t); }, 500); }
+    }
+  } catch (e) {}
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(ev){ addEventListener(ev, function(){ used = Date.now(); }, { passive: true }); });
+  function busy(){
+    var f = document.activeElement;
+    if (document.getElementById('modal-bg').classList.contains('show')) return true;
+    if (f && (f.isContentEditable || /^(INPUT|TEXTAREA)$/.test(f.tagName))) return true;
+    if ([].some.call(document.querySelectorAll('textarea'), function(x){ return x.offsetParent && x.value !== x.defaultValue; })) return true;
+    return !document.hidden && Date.now() - used < 60000;
+  }
+  function look(){
+    if (!home) home = window.currentWeekKey || null;
+    if (Date.now() - last < 30000) return; last = Date.now();
+    fetch('site/last_run.json?t=' + last, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j || !j.built) return;
+      if (seen === null) { seen = j.built; return; }
+      if (j.built === seen || busy()) return;
+      var a = document.querySelector('.tabbtn.active'), w = window.currentWeekKey;
+      try { sessionStorage.setItem(KEY, JSON.stringify({ tab: a ? a.dataset.tab : 'daily', y: window.scrollY, week: w && home && w !== home ? w : null })); } catch (e) {}
+      location.reload();
+    }).catch(function(){});
+  }
+  look(); setInterval(look, 300000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) look(); });
+})();
+</script>
 <!-- maki usage beacon --><script>(function(){var P="AM Control Centre",U="https://script.google.com/macros/s/AKfycbyVrmiIOv3loHNtR-s6c_d5tfJKe8HXWfy29XdvKt3iz_uWJzK2Ul_89q9BMFYbWu2B/exec";try{if(location.protocol==="file:"||/[?&]embed=1/.test(location.search))return;var k="maki_seen_"+P,n=Date.now();if(+(localStorage.getItem(k)||0)>n-30*60e3)return;localStorage.setItem(k,n);fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify({name:P,kind:"viewed",at:new Date(n).toISOString(),w:screen.width,ua:navigator.userAgent.slice(0,160)})}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>

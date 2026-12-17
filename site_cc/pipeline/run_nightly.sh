@@ -16,6 +16,8 @@ step python3 pipeline/pull_deliveroo_daily.py --estate "$ROOT/data/deliveroo_dai
 [ -n "${GUUDJOB_PASSWORD:-}" ] && step python3 pipeline/pull_guudjob_eotm.py --out data/guudjob_eotm.json --shot "$ROOT/guudjob_login.png"
 # Stock-take variance kept current on the AM CC weekly files (Kobas nightly + Stocktake Variance sheet), before pull_amcc.py mirrors them, 30/11/2026
 step python3 pipeline/sync_variance.py --root "$ROOT"
+# Popup trend lines on the AM CC: every live site, every run; also stamps site/last_run.json so open AM CC pages refresh themselves, 17/12/2026
+step python3 pipeline/sync_trends.py --root "$ROOT"
 for CODE in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open('sites.json'))['sites'].items() if v.get('live')))"); do
   D="data/$CODE"; mkdir -p "$D"
   step python3 pipeline/seed_site.py     --site "$CODE" --data "$D"
