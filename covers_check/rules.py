@@ -8,29 +8,34 @@ import re
 
 MAIN_RX = re.compile(r'ramen|tonkotsu|tantan|paitan|\bhell\b|yaki ?soba|katsu curry|teriyaki rice|black pepper (beef|chicken)'
                      r'|tom ?yum|halal steak tataki|kids bento'
-                     r'|vegantan|^\s*vegan (chicken|tofu)\s*$|christmas set menu', re.I)      # 18/12/2026 Michael: count these as a main
+                     r'|vegantan|^\s*vegan (chicken|tofu)\s*$', re.I)      # 18/12/2026 Michael: count these as a main
 NOT_MAIN_RX = re.compile(r'^\s*(extra|frozen)\b|\broll\b|nigiri|sashimi|hosomaki|cook book|voucher', re.I)
 KIDS_RX = re.compile(r'kids bento', re.I)
 SET_RX = re.compile(r'\bset\s*$', re.I)
+# A per person set menu (Christmas Set Menu). Its main is rung as its own line too, so the menu line must not be added on top
+# (18/12/2026: M3 preorder of 10 was read as 20 guests). Guests = whichever is higher, the mains or the set menus.
+MENU_RX = re.compile(r'set menu', re.I)
 
 
 def classify(name):
     """-> 'main', 'kids' (a main that is a kids meal), 'set' or '' (does not count as a guest)."""
     n = (name or '').strip()
+    if MENU_RX.search(n): return 'menu'
     if SET_RX.search(n): return 'set'
     if MAIN_RX.search(n) and not NOT_MAIN_RX.search(n): return 'kids' if KIDS_RX.search(n) else 'main'
     return ''
 
 
 def count(items):
-    """items: [(qty, name, unit_price)] -> dict mains, sets, kids (kids are inside mains)."""
-    m = s = k = 0
+    """items: [(qty, name, unit_price)] -> dict mains, sets, kids (kids are inside mains). mains = max(main dishes, set menus)."""
+    m = s = k = menus = 0
     for q, n, *_ in items:
         c = classify(n)
         if c in ('main', 'kids'): m += q
         if c == 'kids': k += q
         if c == 'set': s += q
-    return {'mains': m, 'sets': s, 'kids': k}
+        if c == 'menu': menus += q
+    return {'mains': max(m, menus), 'sets': s, 'kids': k}
 
 
 def flag(covers, mains, sets, kids):

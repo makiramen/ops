@@ -85,9 +85,10 @@ def run(bills, cfg, history=None):
     for site, s in sites.items():
         s['listed'] = sum(1 for p in people if p['site'] == site and p['listed'])
         s['one_off'] = sum(1 for p in people if p['site'] == site and not p['listed'])
-        s['sph_flag'] = s['impact'] > cfg['sph_impact_gbp']
-        rule = cfg.get('site_rule', 'sph')      # sph: SPH lifted past the limit and someone on pattern. people: anyone on pattern. either
-        s['problem'] = s['listed'] > 0 and (rule == 'people' or s['sph_flag']) if rule != 'either' else (s['listed'] > 0 or s['sph_flag'])
+        s['sph_flag'] = round(s['impact'], 2) >= cfg['sph_impact_gbp']
+        # 18/12/2026 Michael, the hard rule: a site is flagged and gets a report only when at least site_min_covers_short guests
+        # were missed AND the adjusted SPH is at least sph_impact_gbp lower than the keyed SPH. Both, not either.
+        s['problem'] = s['covers_short'] >= cfg['site_min_covers_short'] and s['sph_flag']
     seen = collections.Counter()
     for b in T:
         for q, n, price in b['items']:
