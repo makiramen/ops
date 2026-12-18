@@ -5,7 +5,7 @@
    files the weekly view uses, so there is no new data pipe.
    Rules:
      - a week belongs to the month / quarter / year its Monday falls in
-     - Sales, covers are summed; SPH = sales / covers
+     - Sales, covers are summed; SPH = sit in sales / covers (delivery excluded), covers-weighted from the site SPH
      - wage % and food % are sales-weighted (= total £ / total sales)
      - score is the plain average of site efficiency scores
      - "vs prior period" is like for like: the same number of
@@ -243,11 +243,11 @@
   // Aggregate a list of site records (one or many sites, one or many weeks).
   function aggregate(recs){
     var a = { sales: 0, target: 0, nTarget: 0, covers: 0, wageNum: 0, wageDen: 0, foodNum: 0, foodDen: 0, scoreSum: 0, scoreN: 0, red: 0, amber: 0, green: 0, n: 0, redSites: [], sphTNum: 0, sphTDen: 0, ratNum: 0, ratDen: 0, nRev: 0, revKnown: false,
-      dv: { rating: 0, nR: 0, open_hours_pct: 0, nO: 0, avg_prep_min: 0, nP: 0, inaccuracy_pct: 0, nI: 0, rider_wait_5min_pct: 0, nW: 0, n: 0 }, nRed: 0, trig: {}, nSales: 0, nCovers: 0 };
+      dv: { rating: 0, nR: 0, open_hours_pct: 0, nO: 0, avg_prep_min: 0, nP: 0, inaccuracy_pct: 0, nI: 0, rider_wait_5min_pct: 0, nW: 0, n: 0 }, nRed: 0, trig: {}, nSales: 0, nCovers: 0, sphNum: 0, sphDen: 0 };
     recs.forEach(function (r) {
       a.n++;
       if (r.sales != null){ a.sales += r.sales; a.nSales++; if (r.target != null){ a.target += r.target; a.nTarget++; } }
-      if (r.covers != null){ a.covers += r.covers; a.nCovers++; if (r.sphT != null){ a.sphTNum += r.sphT * r.covers; a.sphTDen += r.covers; } }
+      if (r.covers != null){ a.covers += r.covers; a.nCovers++; if (r.sph != null && r.covers){ a.sphNum += r.sph * r.covers; a.sphDen += r.covers; } if (r.sphT != null){ a.sphTNum += r.sphT * r.covers; a.sphTDen += r.covers; } }
       if (r.nReviews != null){ a.nRev += r.nReviews; a.revKnown = true; }
       if (r.rating != null && r.nReviews){ a.ratNum += r.rating * r.nReviews; a.ratDen += r.nReviews; }
       if (r.wage != null && r.sales != null){ a.wageNum += r.wage * r.sales; a.wageDen += r.sales; }
@@ -262,7 +262,7 @@
     var dv = a.dv.n ? { n: a.dv.n, rating: a.dv.nR ? a.dv.rating / a.dv.nR : null, open_hours_pct: a.dv.nO ? a.dv.open_hours_pct / a.dv.nO : null, avg_prep_min: a.dv.nP ? a.dv.avg_prep_min / a.dv.nP : null, inaccuracy_pct: a.dv.nI ? a.dv.inaccuracy_pct / a.dv.nI : null, rider_wait_5min_pct: a.dv.nW ? a.dv.rider_wait_5min_pct / a.dv.nW : null } : { n: 0 };
     var out = {
       sales: a.nSales ? a.sales : null, target: a.nTarget ? a.target : null,
-      covers: a.nCovers ? a.covers : null, sph: a.covers && a.nSales ? a.sales / a.covers : null,
+      covers: a.nCovers ? a.covers : null, sph: a.sphDen ? a.sphNum / a.sphDen : null,
       wage: a.wageDen ? a.wageNum / a.wageDen : null, food: a.foodDen ? a.foodNum / a.foodDen : null,
       score: a.scoreN ? a.scoreSum / a.scoreN : null,
       red: a.red, amber: a.amber, green: a.green, redSites: a.redSites, n: a.n, nRed: a.nRed,
@@ -647,7 +647,7 @@
     var thW = ' style="width:' + colW + '%"';
     if (siteOnly){
       var sc = siteOnly;
-      h += '<div class="pv-card"><h2>' + esc(scopeLabel) + ', every measure ' + (mode === 'year' ? 'month by month' : 'week by week') + '</h2><div class="hint">Period column: sales and covers summed, SPH from the totals, wage % and food % sales-weighted, score averaged' + (totPrev ? '; compared like for like with ' + prevLabel : '') + '.</div><table class="pv' + dense + '"><thead><tr><th>Measure</th>' + curB.map(function (b) { return '<th' + thW + '>' + esc(b.short) + '</th>'; }).join('') + '<th' + thW + '>' + esc(mode === 'year' ? periodKey + ' YTD' : label) + '</th>' + (totPrev ? '<th' + thW + '>vs prior</th>' : '') + '</tr></thead><tbody>';
+      h += '<div class="pv-card"><h2>' + esc(scopeLabel) + ', every measure ' + (mode === 'year' ? 'month by month' : 'week by week') + '</h2><div class="hint">Period column: sales and covers summed, SPH sit in sales over covers (delivery excluded), wage % and food % sales-weighted, score averaged' + (totPrev ? '; compared like for like with ' + prevLabel : '') + '.</div><table class="pv' + dense + '"><thead><tr><th>Measure</th>' + curB.map(function (b) { return '<th' + thW + '>' + esc(b.short) + '</th>'; }).join('') + '<th' + thW + '>' + esc(mode === 'year' ? periodKey + ' YTD' : label) + '</th>' + (totPrev ? '<th' + thW + '>vs prior</th>' : '') + '</tr></thead><tbody>';
       function cellsFor(mk){
         var cells = '';
         curB.forEach(function (b, i) {
@@ -706,7 +706,7 @@
       h += rowFor(scope === 'all' ? 'Estate' : esc(scope) + ' total', perE, allPrev, 'total');
       h += '</tbody></table></div>';
     }
-    h += '<div class="pv-foot">Every cell is banded red, amber or green on the same bands as the weekly view. Sales vs target: green at or above target, amber to -10%, red below -10%. Covers: ' + rowWord + ', green up, amber to -5%, red below -5%. SPH vs the site target (£22; Maki Nori £35; Ikigai £21): green at target, amber within £2, red below. Wage %: green 21% and under, amber to 23%, red above 23%. Food %: green 25% and under, amber to 28%, red above 28%. Score: green 95 and above, amber 80 to 94, red below 80. Rating: green 4.7 and above, amber 4.5 to 4.69, red below 4.5. Deliveroo: the five-metric rollup the Deliveroo RAG tab uses (rating 4.7 / 4.0, open hours 98% / 95%, prep 15 / 18 min, inaccuracy 2% / 3%, rider wait 2% / 4% green / amber thresholds): any metric red = red, all five green = green, otherwise amber; figures are plain averages of the storefronts in scope. Complaints: Google reviews of any star rating carrying at least one classified issue (Reviews intelligence file), green at 2% of reviews or under, amber to 6%, red above; hygiene = dirty premises or a foreign body / food safety mention. "vs prior" cells: green if the move is good, red if bad. A week sits in the month, quarter or year its Monday falls in' + (mode === 'year' ? '; the year view rolls weeks up into calendar months' : '') + '. Sales and covers are summed; SPH is period sales over period covers; wage % and food % are sales-weighted; score is the average of the site scores. Red light board per KPI: ' + RL_KPIS.map(function (k) { return k.label + ' (' + k.rule + ')'; }).join('; ') + '. Sources: the same weekly site JSON files the This Week view reads.</div>';
+    h += '<div class="pv-foot">Every cell is banded red, amber or green on the same bands as the weekly view. Sales vs target: green at or above target, amber to -10%, red below -10%. Covers: ' + rowWord + ', green up, amber to -5%, red below -5%. SPH vs the site target (£22; Maki Nori £35; Ikigai £21): green at target, amber within £2, red below. Wage %: green 21% and under, amber to 23%, red above 23%. Food %: green 25% and under, amber to 28%, red above 28%. Score: green 95 and above, amber 80 to 94, red below 80. Rating: green 4.7 and above, amber 4.5 to 4.69, red below 4.5. Deliveroo: the five-metric rollup the Deliveroo RAG tab uses (rating 4.7 / 4.0, open hours 98% / 95%, prep 15 / 18 min, inaccuracy 2% / 3%, rider wait 2% / 4% green / amber thresholds): any metric red = red, all five green = green, otherwise amber; figures are plain averages of the storefronts in scope. Complaints: Google reviews of any star rating carrying at least one classified issue (Reviews intelligence file), green at 2% of reviews or under, amber to 6%, red above; hygiene = dirty premises or a foreign body / food safety mention. "vs prior" cells: green if the move is good, red if bad. A week sits in the month, quarter or year its Monday falls in' + (mode === 'year' ? '; the year view rolls weeks up into calendar months' : '') + '. Sales and covers are summed; SPH is period sit in sales over period covers (delivery excluded); wage % and food % are sales-weighted; score is the average of the site scores. Red light board per KPI: ' + RL_KPIS.map(function (k) { return k.label + ' (' + k.rule + ')'; }).join('; ') + '. Sources: the same weekly site JSON files the This Week view reads.</div>';
 
     view.innerHTML = h;
     view.querySelectorAll('td.pv-x').forEach(function (td) { td.addEventListener('click', function (ev) { ev.stopPropagation(); td.classList.toggle('open'); }); });
