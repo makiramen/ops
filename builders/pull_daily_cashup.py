@@ -800,6 +800,11 @@ def main():
             except Exception:
                 continue
             for c, site in (dj.get("sites") or {}).items():
+                # 18/12/2026 (Michael): a permanently closed site (Maki Nori) is left out of the
+                # compliance table altogether, not carried for 28 days after its last trading day.
+                _cl = CLOSURES.get(c)
+                if _cl and not _cl.get("until") and window and str(_cl.get("from") or "9999") <= window[0]:
+                    continue
                 st = (site.get("labour") or {}).get("split_status") or "absent"
                 e = comp.setdefault(c, {"name": site.get("name"), "days": 0, "ok": 0,
                                         "unverified": 0, "absent": 0, "bad_dates": []})

@@ -134,14 +134,27 @@ function slice(src, [start, end], label) {
   const strip = t => { const o = JSON.parse(t); if (o.meta) delete o.meta.generated_at; return JSON.stringify(o); };
   const changed = strip(json) !== strip(seedTxt);
 
-  const filed = (out.daily_spend.sites || []).filter(s => s.hc_wtd != null).length;
-  const total = (out.daily_spend.sites || []).length;
+  // 18/12/2026 (Michael): a closed site (Maki Nori, permanently closed from 23/11/2026) is not a non-filer
+  // and is not counted. Closures come from builders/covers_accepted.json, the same file the tab reads.
+  // The ledger codes Maki Nori as MN and Ikigai as IK2.
+  let closedNow = {};
+  try {
+    const cl = JSON.parse(fs.readFileSync(require('path').join(__dirname, 'covers_accepted.json'), 'utf8')).closures || {};
+    const alias = { MakiNori: 'MN', IKI2: 'IK2' };
+    for (const k of Object.keys(cl)) {
+      const c = cl[k] || {};
+      if (c.from && c.from <= through && (!c.until || c.until >= through)) closedNow[alias[k] || k] = true;
+    }
+  } catch (e) { warn.push('could not read closures from covers_accepted.json (' + e.message + '); closed sites are counted as non-filers in this report'); }
+  const openSites = (out.daily_spend.sites || []).filter(s => !closedNow[s.code]);
+  const filed = openSites.filter(s => s.hc_wtd != null).length;
+  const total = openSites.length;
   const report = {
     ledger_rows: rows.length,
     ledger_through: through,
     seed_through: seedThrough,
     sites_filed: filed + '/' + total,
-    non_filers: (out.daily_spend.sites || []).filter(s => s.hc_wtd == null).map(s => s.code).join(', ') || '—',
+    non_filers: openSites.filter(s => s.hc_wtd == null).map(s => s.code).join(', ') || 'none',
     changed_vs_committed: changed,
     warnings: warn,
   };
