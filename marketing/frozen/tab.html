@@ -1,0 +1,519 @@
+<style>
+:host{display:block}
+a{color:#C2410C}a:hover{color:#9A3412}
+button{cursor:pointer;font-family:inherit}
+.fr-root{color:#0F172A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.35}
+.fr-t{border-collapse:separate;border-spacing:0;overflow:clip}
+.fr-day:hover{background:rgba(233,78,27,.10)!important}
+.fr-opt:hover{background:#FFF1E8!important}
+.fr-wk:hover{color:#9A3412!important}
+.fr-t tbody tr:last-child td,.fr-t tbody tr:last-child th{border-bottom:0}
+.fr-bub:hover{background:rgba(233,78,27,.75)!important}
+</style>
+<div class="fr-root">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 10px">
+<h2 style="margin: 0; font-family: 'Zilla Slab', Georgia, serif; font-size: 26px; color: #1A1410; text-transform: none; letter-spacing: 0">Frozen ramen <span style="color: #4B5563; font-size: 15px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif; font-weight: 500">Maki at Home</span></h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 11px; color: #334155">
+<sc-for list="{{fresh}}" as="f"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{f.c}}"></span>{{f.t}}</span></sc-for>
+<span style="color: #64748B">Built {{stamp}}</span>
+<button type="button" data-fzc="{{lock}}" style="border: 1px solid #D6CEC4; background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600; color: #334155">Lock</button>
+</div>
+</div>
+<div style="background: #fff; border: 1px solid #EBE4DC; border-radius: 14px; padding: 6px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(16,24,40,.06)">
+<div style="position: relative; flex: none; width: 252px; margin-right: 8px">
+<button type="button" aria-haspopup="true" aria-expanded="{{ddExp}}" data-fzc="{{ddToggle}}" style="position: relative; z-index: 31; background: #FFFFFF; border: 1.5px solid #D2400F; border-radius: 10px; padding: 9px 14px; min-height: 44px; font-size: 14px; font-weight: 700; color: #1A1410; display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: 8px; white-space: nowrap">{{viewLabel}} <span style="font-size: 12px; font-weight: 500; color: #4B5563">{{viewSub}}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style="flex: none; margin-left: auto; transform: {{ddTurn}}"><path d="M2 4l4 4 4-4" fill="none" stroke="#C2410C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<sc-if value="{{ddOpen}}"><button type="button" aria-label="Close the list" tabindex="-1" data-fzc="{{ddToggle}}" style="position: fixed; inset: 0; z-index: 30; background: transparent; border: 0; cursor: default"></button>
+<div role="group" aria-label="Pick a view" style="position: absolute; z-index: 32; top: 50px; left: 0; width: 300px; background: #fff; border: 1px solid #D6CEC4; border-radius: 12px; padding: 6px; box-shadow: 0 12px 28px rgba(16,24,40,.18); display: flex; flex-direction: column; max-height: min(72vh, 660px); overflow-y: auto">
+<sc-for list="{{periods}}" as="p"><button type="button" class="fr-opt" aria-pressed="{{p.sel}}" data-fzc="{{p.pick}}" style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 36px; flex: none; text-align: left; font-size: 14px; font-weight: {{p.weight}}; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}<span style="font-size: 12px; font-weight: 500; color: #4B5563">{{p.sub}}</span></button></sc-for>
+</div></sc-if>
+</div>
+<div style="display: flex; flex: 1 1 960px; min-width: 0; align-items: flex-start; gap: 8px">
+<div role="tablist" aria-label="Frozen ramen sections" style="display: flex; flex: 1 1 0; min-width: 0; flex-wrap: wrap; gap: 4px">
+<sc-for list="{{tabs}}" as="t"><button type="button" role="tab" aria-selected="{{t.sel}}" data-fzc="{{t.pick}}" style="background: {{t.bg}}; border: 0; border-radius: 10px; padding: 10px 14px; min-height: 44px; font-size: 14px; font-weight: {{t.weight}}; color: {{t.fg}}; display: inline-flex; align-items: center; gap: 7px">{{t.label}}<sc-if value="{{t.hasBadge}}"><span style="background: #B91C1C; color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px">{{t.badge}}</span></sc-if></button></sc-for>
+</div>
+
+</div>
+</div>
+
+
+
+
+
+<sc-if value="{{tabOverview}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px">
+<div style="background: linear-gradient(135deg, #1A1410 0%, #B8390F 100%); color: #fff; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #FFC078">{{hero.label}}</div></div>
+<div style="font-size: 32px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em">{{hero.value}}</div>
+<div style="font-size: 11px; color: #FBE9DC; margin-top: 2px"><span style="color: {{hero.dc}}; font-weight: 700">{{hero.d}}</span> {{hero.sub}}</div>
+</div>
+<sc-for list="{{cards}}" as="c"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">{{c.label}}</div></div>
+<div style="font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em">{{c.value}}</div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 2px"><span style="color: {{c.dc}}; font-weight: 700">{{c.d}}</span> {{c.sub}}</div>
+</div></sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 560px">
+<sc-if value="{{isWeekly}}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">{{barTitle}}</h3><div style="font-size: 13px; color: #334155"><b style="font-size: 18px; color: #0F172A">{{head.v}}</b> <b style="color: {{head.dc}}">{{head.d}}</b> {{head.t}}</div></div><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Online</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #1E293B; border-radius: 2px"></span>Restaurants</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #F7B58F; border-radius: 2px"></span>B2B and other</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 0; border-top: 2px dashed #0E7490"></span>Ad spend</span></div>
+</sc-if>
+<sc-if value="{{isDaily}}">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 14px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Online sales by day</h3><div style="font-size: 13px; color: #334155"><b style="font-size: 18px; color: #0F172A">{{head.v}}</b> <b style="color: {{head.dc}}">{{head.d}}</b> {{head.t}}</div></div><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 3px; background: #E94E1B; border-radius: 2px"></span>Online frozen sales</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 0; border-top: 2px dotted #F2A77F"></span>{{prevLabel}}</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 16px; height: 3px; background: #1E293B; border-radius: 2px"></span>Ad spend</span></div>
+</sc-if>
+<div style="overflow-x: auto"><div style="position: relative; min-width: 620px">
+{{{chartSvg}}}
+<sc-for list="{{dayCols}}" as="d"><div class="fr-day" title="{{d.tip}}" style="position: absolute; top: 0; bottom: 0; left: {{d.l}}; width: {{d.w}}; border: 0; padding: 0; border-radius: 6px; background: {{d.bg}}"></div></sc-for>
+<sc-for list="{{pinMarks}}" as="p"><span aria-hidden="true" style="position: absolute; pointer-events: none; left: {{p.c}}; top: {{p.top}}; transform: translateX(-50%); min-width: 20px; height: 20px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid {{p.bd}}; background: {{p.bg}}; color: {{p.fg}}; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center">{{p.n}}</span></sc-for>
+</div></div>
+<ol aria-label="What happened, by number on the chart" style="list-style: none; margin: 8px 0 0 0; padding: 10px 0 0 0; border-top: 1px solid #F1ECE6; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: #1F2937">
+<sc-for list="{{pinList}}" as="n"><li style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="min-width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid {{n.bd}}; background: {{n.bg}}; color: {{n.fg}}; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center">{{n.n}}</span><b>{{n.when}}</b><span>{{n.text}}</span></li></sc-for>
+</ol>
+<div style="font-size: 12px; color: #4B5563; margin-top: 8px">{{chartHint}}</div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 340px">
+<h3 style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">What the data is saying</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{findings}}" as="f"><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #1F2937"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #E94E1B; flex: none; margin-top: 6px"></span><span><b>{{f.b}}</b> {{f.t}}</span></li></sc-for>
+</ul>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px">
+<sc-for list="{{chan}}" as="c"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">{{c.name}}</div><div style="font-size: 11px; color: #4B5563">{{c.shareT}}</div></div>
+<div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{c.value}}</div>
+<div style="background: #F7F3EE; border-radius: 4px; height: 6px; margin: 8px 0"><div style="width: {{c.w}}; height: 6px; border-radius: 4px; background: #E94E1B"></div></div>
+<div style="font-size: 11px; color: #4B5563"><span style="color: {{c.dc}}; font-weight: 700">{{c.d}}</span> {{c.meta}}</div>
+</div></sc-for>
+</div>
+
+
+</sc-if>
+
+<sc-if value="{{tabAnalysis}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; border-top: 4px solid #15803D; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0 0 12px 0; font-size: 15px; color: #14532D">What&#39;s working</h3>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{working}}" as="w"><div>
+<div style="font-size: 14px; font-weight: 700; color: #0F172A">{{w.b}}</div>
+<div style="font-size: 13px; line-height: 1.45; color: #334155; margin-top: 2px">{{w.t}}</div>
+</div></sc-for>
+</div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; border-top: 4px solid #B91C1C; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0 0 12px 0; font-size: 15px; color: #7F1D1D">What&#39;s not working</h3>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{notWorking}}" as="w"><div>
+<div style="font-size: 14px; font-weight: 700; color: #0F172A">{{w.b}}</div>
+<div style="font-size: 13px; line-height: 1.45; color: #334155; margin-top: 2px">{{w.t}}</div>
+</div></sc-for>
+</div>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px"><section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 560px"><div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"><div><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Who the ads reach, and who buys</h3><div style="font-size: 12px; color: #475569; margin-top: 3px">By age, {{dm.note}}. {{dm.purch}} purchases credited by Meta.</div></div><div role="group" aria-label="Who to show" style="display: flex; background: #F1ECE6; border-radius: 10px; padding: 3px"><sc-for list="{{dmTog}}" as="v"><button type="button" aria-pressed="{{v.sel}}" data-fzc="{{v.pick}}" style="border: 0; border-radius: 8px; padding: 9px 14px; min-height: 38px; font-size: 13px; font-weight: 600; background: {{v.bg}}; color: {{v.fg}}">{{v.label}}</button></sc-for></div></div><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #1E293B; border-radius: 2px"></span>Sees the ads (share of ad views)</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Buys (share of purchases)</span></div><div style="height: 6px"></div><div style="display: flex; flex-direction: column; gap: 12px"><sc-for list="{{dmAges}}" as="g"><div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center"><div style="font-size: 13px; font-weight: 600; color: #0F172A">{{g.age}}</div><div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.sw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #1E293B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums">{{g.see}}</span></div><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.bw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #E94E1B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums"><b style="color: #0F172A">{{g.buy}}</b> ({{g.n}})</span></div></div></div></sc-for></div></section><section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 340px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Women and men</h3><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Women</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #7C2D12; border-radius: 2px"></span>Men</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #CBD5E1; border-radius: 2px"></span>Not known</span></div><div style="height: 6px"></div><div style="display: flex; flex-direction: column; gap: 14px"><sc-for list="{{dm.gen}}" as="g"><div><div style="display: flex; justify-content: space-between; font-size: 13px"><b>{{g.name}}</b><span style="color: #334155; font-variant-numeric: tabular-nums">{{g.f}} women, {{g.m}} men</span></div><div aria-hidden="true" style="display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden; margin-top: 5px; background: #CBD5E1"><div style="width: {{g.f}}; background: #E94E1B"></div><div style="width: {{g.m}}; background: #7C2D12"></div></div></div></sc-for></div><div style="font-size: 13px; color: #1F2937; margin-top: 16px; padding-top: 12px; border-top: 1px solid #F1ECE6">Biggest group buying: <b>{{dm.hero.value}}</b>, {{dm.hero.d}}.</div><button type="button" data-fzc="{{goDemo}}" style="margin-top: 10px; background: #fff; border: 1px solid #D6CEC4; border-radius: 10px; padding: 9px 14px; min-height: 44px; font-size: 13px; font-weight: 600; color: #B8390F">Open Demographics</button></section></div>
+
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; margin-bottom: 14px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Every ad</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Meta, {{adNote}}. Return is the sales Meta credits to the ad for each £1 spent. No keep, kill or scale call yet: there is not enough data to judge an ad.</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 600px; font-size: 13px">
+<thead><tr>
+<th scope="col" style="width: 40%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Ad</th>
+<th scope="col" style="width: 15%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Spend</th>
+<th scope="col" style="width: 15%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Purchases</th>
+<th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales credited</th>
+<th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Return</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{ads}}" as="a"><tr>
+<th scope="row" style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600; color: #0F172A">{{a.name}}</th>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{a.spend}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{a.purch}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{a.sales}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{a.ret}}</td>
+</tr></sc-for>
+</tbody>
+</table></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 380px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Meta&#39;s claim against Shopify&#39;s count</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 12px">Meta counts a sale if someone saw or clicked an ad in the days before. Shopify only counts the last click. The truth sits between the two.</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="border: 1px solid #EBE4DC; border-radius: 10px; padding: 12px 14px">
+<div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Meta says</div>
+<div style="font-size: 24px; font-weight: 700; margin-top: 4px">{{claim.metaV}}</div>
+<div style="font-size: 12px; color: #4B5563; margin-top: 2px">{{claim.metaP}} purchases · {{claim.metaR}} return</div>
+</div>
+<div style="border: 1px solid #EBE4DC; border-radius: 10px; padding: 12px 14px">
+<div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Shopify last click says</div>
+<div style="font-size: 24px; font-weight: 700; margin-top: 4px">{{claim.shopV}}</div>
+<div style="font-size: 12px; color: #4B5563; margin-top: 2px">{{claim.shopO}} orders · {{claim.shopR}} return</div>
+</div>
+</div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 10px">{{claimLine}}</div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 420px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">From visiting the shop to buying</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 12px">{{visitLine}}</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{funnel}}" as="f"><div style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 150px; gap: 10px; align-items: center; font-size: 13px">
+<div style="color: #334155">{{f.label}}</div>
+<div style="background: #F7F3EE; border-radius: 4px; height: 20px"><div style="width: {{f.w}}; height: 20px; border-radius: 4px; background: #E94E1B"></div></div>
+<div style="font-variant-numeric: tabular-nums"><b>{{f.n}}</b> <span style="color: #334155">{{f.rate}}</span> <span style="color: #4B5563; font-size: 11px">{{f.was}}</span></div>
+</div></sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tabProducts}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px">
+<div style="background: linear-gradient(135deg, #1A1410 0%, #B8390F 100%); color: #fff; border-radius: 14px; padding: 14px 16px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #FFC078">Ramens sold</div><div style="font-size: 32px; font-weight: 700; margin-top: 4px">{{portions}}</div><div style="font-size: 11px; color: #FBE9DC; margin-top: 2px">Single portions, online, {{prodNote}}</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Bundles sold</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{prodUnits}}</div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">Packs of 2 or 3 ramens</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Orders</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{prodOrders}}</div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">Online frozen orders</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Sales</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{prodSales}}</div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">Before shipping, after refunds</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 360px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Ramens sold, by flavour</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Every bundle opened up into single ramens. Adds up to {{portions}}.</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{flav}}" as="f"><div style="font-size: 14px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #0F172A; font-weight: 600">{{f.name}}</span><span style="font-variant-numeric: tabular-nums"><b>{{f.n}}</b> <span style="color: #334155">{{f.share}}</span></span></div>
+<div style="background: #F7F3EE; border-radius: 4px; height: 12px; margin-top: 5px"><div style="width: {{f.w}}; height: 12px; border-radius: 4px; background: #E94E1B"></div></div>
+</div></sc-for>
+</div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 12px">Discovery Pack counted as one each of Black Garlic, Hell and Tori Paitan. Gift cards and the cookbook left out.</div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 600px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Bundles sold</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Click a bundle to see the ramens inside it. Totals match the cards above.</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 560px; font-size: 13px">
+<thead><tr><th scope="col" style="width: 46%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Bundle</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Bundles</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Ramens</th><th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales</th><th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Change</th></tr></thead>
+<tbody>
+<sc-for list="{{prodRows}}" as="r"><tr>
+<th scope="row" style="padding: 5px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600; vertical-align: top"><button type="button" aria-expanded="{{r.exp}}" data-fzc="{{r.toggle}}" style="background: transparent; border: 0; padding: 6px 0; min-height: 32px; font-size: 13px; font-weight: 600; color: #0F172A; text-align: left; display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="display: inline-block; width: 12px; color: #C2410C; font-size: 11px">{{r.chev}}</span>{{r.name}}</button>
+<sc-if value="{{r.open}}"><div style="margin: 2px 0 8px 20px; padding: 8px 10px; background: #FFF7ED; border-radius: 8px; font-weight: 500; color: #7C2D12; display: flex; flex-direction: column; gap: 3px"><div style="font-size: 11px; color: #9A3412">{{r.size}}</div><sc-for list="{{r.parts}}" as="q"><div><b>{{q.q}}</b> {{q.n}}</div></sc-for></div></sc-if></th>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top">{{r.units}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top; font-weight: 700">{{r.ram}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top">{{r.sales}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top"><span style="color: {{r.dc}}; font-weight: 700">{{r.d}}</span> <span style="color: #4B5563; font-size: 11px">{{r.was}}</span></td>
+</tr></sc-for>
+</tbody>
+<tfoot><tr><th scope="row" style="padding: 9px 8px 9px 28px; border-top: 2px solid #E5E7EB; text-align: left; font-weight: 700">Total</th><td style="padding: 9px 8px; border-top: 2px solid #E5E7EB; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{prodUnits}}</td><td style="padding: 9px 8px; border-top: 2px solid #E5E7EB; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{portions}}</td><td style="padding: 9px 8px; border-top: 2px solid #E5E7EB; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">{{prodSales}}</td><td style="padding: 9px 8px; border-top: 2px solid #E5E7EB"><br></td></tr></tfoot>
+</table></div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tabSplits}}">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; margin-bottom: 14px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Sales by channel</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 12px">{{chanNote}}</div>
+<div aria-hidden="true" style="display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-bottom: 12px; background: #F7F3EE"><div style="width: {{split.on}}; background: #E94E1B"></div><div style="width: {{split.re}}; background: #1E293B"></div><div style="width: {{split.b2}}; background: #F7B58F"></div></div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 600px; font-size: 13px">
+<thead><tr>
+<th scope="col" style="width: 26%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Channel</th>
+<th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales</th>
+<th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Share</th>
+<th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Orders</th>
+<th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Average order</th>
+<th scope="col" style="width: 20%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Change</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{chan}}" as="c"><tr>
+<th scope="row" style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600; color: #0F172A"><span aria-hidden="true" style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{c.sw}}; margin-right: 8px"></span>{{c.name}}</th>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{c.value}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{c.share}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{c.orders}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{c.aov}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums"><span style="color: {{c.dc}}; font-weight: 700">{{c.d}}</span> <span style="color: #4B5563; font-size: 11px">{{c.was}}</span></td>
+</tr></sc-for>
+</tbody>
+</table></div>
+</section>
+
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; margin-bottom: 14px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Restaurants by site</h3><span style="font-size: 11px; font-weight: 700; color: #9A3412; background: #FFF1E8; border: 1px solid #F7B58F; border-radius: 999px; padding: 2px 10px">Auto from Kobas</span></div>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 12px">Kobas tills, Frozen Ramen category, every site, {{rk.range}}. Pulled at 05:40 and 12:10 UK each day. Sales are what the till took, VAT included.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px">
+<div style="flex: 1 1 150px; border: 1px solid #EBE4DC; border-radius: 10px; padding: 10px 12px; min-width: 0"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Ramens rung through</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{rk.units}}</div><div style="font-size: 11px; color: #4B5563">{{rk.nSites}} sites</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #EBE4DC; border-radius: 10px; padding: 10px 12px; min-width: 0"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Paid for</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{rk.paid}}</div><div style="font-size: 11px; color: #4B5563">{{rk.avg}} a ramen on average</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #EBE4DC; border-radius: 10px; padding: 10px 12px; min-width: 0"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Rung through at £0.00</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{rk.zero}}</div><div style="font-size: 11px; color: #4B5563">no money taken</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #EBE4DC; border-radius: 10px; padding: 10px 12px; min-width: 0"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Taken at the tills</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{rk.gross}}</div><div style="font-size: 11px; color: #4B5563">{{rk.range}}</div></div>
+</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 680px; font-size: 13px">
+<thead><tr>
+<th scope="col" style="width: 22%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Site</th>
+<th scope="col" style="width: 10%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Ramens</th>
+<th scope="col" style="width: 10%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">At £0.00</th>
+<th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales</th>
+<th scope="col" style="width: 18%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Share of sales</th>
+<th scope="col" style="width: 28%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Flavours</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rk.sites}}" as="r"><tr>
+<th scope="row" style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600; color: #0F172A">{{r.name}}</th>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{r.units}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; color: #4B5563">{{r.zero}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{r.sales}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6"><div style="display: flex; align-items: center; gap: 8px"><div aria-hidden="true" style="flex: 1; background: #F7F3EE; border-radius: 4px; height: 8px"><div style="width: {{r.w}}; height: 8px; border-radius: 4px; background: #E94E1B"></div></div><span style="width: 34px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums">{{r.share}}</span></div></td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-size: 12px; color: #334155">{{r.flav}}</td>
+</tr></sc-for>
+</tbody>
+</table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center"><span style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">By flavour</span>
+<sc-for list="{{rk.flav}}" as="f"><span style="font-size: 12px; border: 1px solid #EBE4DC; border-radius: 999px; padding: 3px 10px; background: #FBF8F5"><b>{{f.n}}</b> {{f.name}} <span style="color: #4B5563">({{f.share}})</span></span></sc-for>
+</div>
+<sc-if value="{{rk.hasSheet}}"><div style="font-size: 12px; color: #334155; margin-top: 12px; padding-top: 10px; border-top: 1px solid #F3F4F6">{{rk.sheet}}</div></sc-if>
+<sc-if value="{{rk.hasExtra}}"><div style="font-size: 12px; color: #334155; margin-top: 8px">{{rk.extra}}</div></sc-if>
+</section>
+
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 520px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Where online orders came from</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">{{srcLine}}</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 520px; font-size: 13px">
+<thead><tr>
+<th scope="col" style="width: 36%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Source</th>
+<th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Visits</th>
+<th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Orders</th>
+<th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales</th>
+<th scope="col" style="width: 18%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Visits that bought</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{src}}" as="s"><tr>
+<th scope="row" style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600; color: #0F172A">{{s.name}}</th>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{s.sessions}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{s.orders}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{s.sales}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{s.conv}}</td>
+</tr></sc-for>
+</tbody>
+</table></div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 14px; flex: 1 1 340px; min-width: 0">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">New against returning buyers</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 12px">Online frozen orders, {{nrNote}}. Returning means they have ordered from the shop before, by Shopify&#39;s count.</div>
+<div aria-hidden="true" style="display: flex; height: 18px; border-radius: 6px; overflow: hidden; background: #E94E1B"><div style="flex: 1"></div><div style="width: {{newret.retW}}; background: #1E293B"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; margin-top: 8px"><span><b>{{newret.newN}}</b> new ({{newret.newPct}})</span><span><b>{{newret.retN}}</b> returning ({{newret.retPct}})</span></div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Online: from gross to banked</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Shopify frozen orders, {{shopNote}}. Refunds sit on the day of the order.</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-variant-numeric: tabular-nums">
+<div style="display: flex; justify-content: space-between"><span>Gross sales</span><span>{{bridge.gross}}</span></div>
+<div style="display: flex; justify-content: space-between"><span>Discounts</span><span>{{bridge.disc}}</span></div>
+<div style="display: flex; justify-content: space-between"><span>Refunds ({{bridge.refPct}} of gross)</span><span style="color: #B91C1C; font-weight: 600">{{bridge.ref}}</span></div>
+<div style="display: flex; justify-content: space-between"><span>Shipping charged</span><span>{{bridge.ship}}</span></div>
+<div style="display: flex; justify-content: space-between; border-top: 2px solid #E5E7EB; padding-top: 6px; font-weight: 700"><span>Total online sales</span><span>{{bridge.total}}</span></div>
+</div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabMap}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px">
+<div style="background: linear-gradient(135deg, #1A1410 0%, #B8390F 100%); color: #fff; border-radius: 14px; padding: 14px 16px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #FFC078">{{dm.hero.label}}</div><div style="font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.01em">{{dm.hero.value}}</div><div style="font-size: 11px; color: #FBE9DC; margin-top: 4px"><b>{{dm.hero.d}}</b> {{dm.hero.sub}}</div></div>
+<sc-for list="{{dm.cards}}" as="c"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">{{c.label}}</div><div style="font-size: 24px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em">{{c.value}}</div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">{{c.sub}}</div></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 560px"><div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px"><div><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Who the ads reach, and who buys</h3><div style="font-size: 12px; color: #475569; margin-top: 3px">By age, {{dm.note}}. {{dm.purch}} purchases credited by Meta.</div></div><div role="group" aria-label="Who to show" style="display: flex; background: #F1ECE6; border-radius: 10px; padding: 3px"><sc-for list="{{dmTog}}" as="v"><button type="button" aria-pressed="{{v.sel}}" data-fzc="{{v.pick}}" style="border: 0; border-radius: 8px; padding: 9px 14px; min-height: 38px; font-size: 13px; font-weight: 600; background: {{v.bg}}; color: {{v.fg}}">{{v.label}}</button></sc-for></div></div><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #1E293B; border-radius: 2px"></span>Sees the ads (share of ad views)</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Buys (share of purchases)</span></div><div style="height: 6px"></div><div style="display: flex; flex-direction: column; gap: 12px"><sc-for list="{{dmAges}}" as="g"><div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center"><div style="font-size: 13px; font-weight: 600; color: #0F172A">{{g.age}}</div><div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.sw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #1E293B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums">{{g.see}}</span></div><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.bw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #E94E1B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums"><b style="color: #0F172A">{{g.buy}}</b> ({{g.n}})</span></div></div></div></sc-for></div></section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 340px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Women and men</h3><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Women</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #7C2D12; border-radius: 2px"></span>Men</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #CBD5E1; border-radius: 2px"></span>Not known</span></div><div style="height: 6px"></div><div style="display: flex; flex-direction: column; gap: 14px"><sc-for list="{{dm.gen}}" as="g"><div><div style="display: flex; justify-content: space-between; font-size: 13px"><b>{{g.name}}</b><span style="color: #334155; font-variant-numeric: tabular-nums">{{g.f}} women, {{g.m}} men</span></div><div aria-hidden="true" style="display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden; margin-top: 5px; background: #CBD5E1"><div style="width: {{g.f}}; background: #E94E1B"></div><div style="width: {{g.m}}; background: #7C2D12"></div></div></div></sc-for></div></section></div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 640px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Primary consumers</h3><div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Every group, most purchases first, {{dm.note}}. The top 3 make {{dm.primT}} of purchases.</div><div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 620px; font-size: 13px"><thead><tr><th scope="col" style="width: 24%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Group</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Purchases</th><th scope="col" style="width: 15%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Share of purchases</th><th scope="col" style="width: 15%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Share of ad views</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Ad spend</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sales credited</th><th scope="col" style="width: 10%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Return</th></tr></thead><tbody><sc-for list="{{dm.tab}}" as="r"><tr><th scope="row" style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: {{r.fw}}; color: #0F172A"><span style="display: inline-block; width: 24px; color: #9A3412">{{r.rank}}</span>{{r.name}}</th><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{r.buy}}</td><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; ">{{r.buyp}}</td><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; ">{{r.see}}</td><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; ">{{r.spend}}</td><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; ">{{r.sales}}</td><td style="background: {{r.bg}}; padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{r.ret}}</td></tr></sc-for></tbody></table></div><div style="font-size: 12px; line-height: 1.45; color: #4B5563; margin-top: 10px">Age and gender come from Meta, for the purchases it credits to the ads. Shopify holds no age or gender: it gives us the orders, the places and who came back.</div></section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 340px"><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">By nation</h3><div style="font-size: 12px; color: #475569; margin: 3px 0 8px">Ad views from Meta, {{dm.note}}. Online orders from Shopify, {{dm.onote}}.</div><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155; margin: 8px 0 6px"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #1E293B; border-radius: 2px"></span>Share of ad views</span><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #E94E1B; border-radius: 2px"></span>Share of orders</span></div><div style="height: 6px"></div><div style="display: flex; flex-direction: column; gap: 12px"><sc-for list="{{dm.nat}}" as="g"><div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center"><div style="font-size: 13px; font-weight: 600; color: #0F172A">{{g.name}}</div><div style="display: flex; flex-direction: column; gap: 3px"><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.sw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #1E293B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums">{{g.see}}</span></div><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; min-width: 0"><div style="width: {{g.bw}}; min-width: 2px; height: 12px; border-radius: 3px; background: #E94E1B"></div></div><span style="width: 92px; font-size: 12px; color: #334155; font-variant-numeric: tabular-nums"><b style="color: #0F172A">{{g.buy}}</b> ({{g.n}})</span></div></div></div></sc-for></div></section>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 380px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Where the orders go</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Online frozen orders by postcode area, {{shopNote}}. Bigger circle, more orders.</div>
+<div role="img" aria-label="Map of Great Britain with a circle on each postcode area that ordered frozen ramen" style="position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 575 / 910">
+<svg viewBox="0 0 575 910" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="M304 728L300 732L286 736L280 740L270 750L268 751L252 749L240 736L233 731L230 730L227 732L220 733L213 733L216 727L221 724L211 722L207 720L204 716L196 715L192 716L185 722L174 727L161 719L159 716L159 709L157 704L153 702L158 695L163 690L175 686L194 675L204 670L214 662L218 657L221 651L224 643L228 636L224 634L222 629L222 624L224 620L223 614L220 608L220 603L221 598L213 599L206 600L199 604L193 608L187 609L187 606L189 601L196 594L203 589L206 584L207 580L211 576L220 568L238 560L240 559L247 560L254 559L260 556L266 555L279 564L275 551L281 547L289 560L293 561L299 559L296 557L294 557L290 555L286 551L281 539L281 531L285 524L289 517L286 515L283 513L282 506L283 499L290 494L293 486L294 476L292 472L285 473L281 475L278 477L275 477L266 467L261 459L252 443L250 434L258 413L269 399L282 395L280 394L259 394L253 395L246 401L243 402L239 403L236 406L232 410L229 412L222 411L219 412L216 410L215 406L212 405L209 406L203 411L197 414L189 411L179 405L177 407L175 413L174 421L167 414L161 404L158 398L158 391L162 389L165 391L170 375L181 354L185 348L187 340L187 335L184 330L175 320L175 312L176 303L179 297L180 296L193 296L188 293L178 285L178 282L180 274L179 275L177 278L173 287L170 289L163 291L162 295L161 297L157 297L156 301L155 301L154 297L154 290L156 283L158 278L169 267L163 270L152 281L146 288L145 290L144 293L144 295L147 307L146 313L136 351L134 355L133 357L131 357L126 357L124 354L124 351L125 346L129 328L131 323L133 318L139 310L139 309L135 311L133 310L132 309L133 285L136 277L137 265L140 255L143 248L146 239L149 234L150 228L154 221L157 214L156 215L136 233L130 237L124 236L118 234L114 229L112 221L107 221L103 219L103 218L108 214L117 212L126 205L118 200L119 198L126 194L134 180L136 167L132 161L130 157L122 152L121 146L122 143L124 140L128 138L135 135L129 133L127 130L125 126L125 123L128 112L130 108L133 102L148 102L150 100L152 99L159 102L158 99L146 86L144 83L148 76L148 72L148 69L149 66L153 65L165 65L168 64L167 60L164 55L163 52L164 48L164 41L165 38L167 33L170 32L173 31L180 33L182 35L185 39L187 39L195 34L198 33L201 39L216 34L235 32L246 29L258 28L270 25L281 27L282 28L281 31L278 38L279 47L278 49L277 52L272 58L261 66L240 85L227 94L225 99L225 105L232 106L235 108L233 111L222 122L219 132L227 132L234 130L248 124L261 119L267 119L280 123L282 123L288 121L293 121L328 122L338 120L345 122L350 129L356 141L355 143L352 148L346 155L341 164L340 169L339 175L337 180L328 204L318 217L314 226L308 234L303 239L298 242L282 245L277 247L272 252L267 254L273 253L280 251L291 250L305 258L304 265L298 270L286 271L274 282L269 285L264 287L257 287L244 284L239 281L244 286L249 288L282 295L284 294L294 287L308 287L334 300L342 309L353 323L358 328L363 333L365 340L370 364L376 387L384 413L387 420L392 424L415 436L420 440L429 451L437 462L445 471L454 478L450 482L447 488L449 496L452 503L459 516L466 529L463 527L461 526L458 526L455 526L449 522L443 516L432 518L426 518L420 518L431 520L442 521L466 543L475 556L479 574L476 582L471 587L466 593L461 599L475 609L478 609L481 607L484 604L489 596L491 593L500 592L507 593L514 595L520 594L533 598L539 601L555 615L558 622L560 632L560 643L558 653L554 662L553 674L551 678L549 681L541 691L535 694L533 693L530 693L530 695L533 700L533 706L528 710L523 711L514 709L502 717L511 721L513 725L511 733L505 736L499 738L493 738L488 740L483 743L489 741L494 743L496 749L499 751L511 754L518 754L532 752L539 753L541 754L541 759L540 772L538 774L520 785L516 793L515 797L504 797L499 801L490 805L483 808L476 812L471 814L447 808L433 809L413 814L408 813L401 808L393 806L384 804L377 800L381 808L371 815L366 817L361 816L350 819L341 818L342 823L345 827L343 829L341 830L322 826L320 827L318 830L311 828L304 823L298 819L290 818L285 818L261 827L256 835L254 847L251 858L245 866L239 867L232 861L221 855L216 851L215 851L214 852L209 854L204 854L197 856L184 861L179 864L168 874L166 877L162 886L155 888L150 882L143 879L137 882L132 885L130 882L130 877L135 870L149 865L160 853L166 845L168 840L171 838L175 837L176 832L193 812L194 808L195 800L196 792L209 787L216 771L217 770L236 767L249 767L263 770L270 771L277 769L282 765L291 749L297 743L303 736L308 729L318 716L311 720L304 728ZM215 558L217 560L224 559L222 564L215 568L210 573L205 577L202 572L199 572L194 564L194 551L200 548L208 548L215 558ZM275 11L272 12L268 12L263 6L261 2L262 -1L264 -2L269 -0L271 4L272 7L272 9L275 10L275 11ZM289 16L288 16L286 14L282 8L288 6L291 7L290 10L289 16ZM281 -13L281 -11L285 -11L291 -8L295 -8L298 -6L297 -1L295 1L293 1L285 -4L275 -2L273 -3L272 -4L271 -6L271 -9L271 -10L267 -7L265 -7L264 -9L264 -12L264 -16L267 -23L270 -24L276 -24L282 -20L284 -18L284 -16L281 -13ZM300 -29L295 -26L293 -28L293 -35L287 -37L284 -39L282 -42L282 -43L286 -45L293 -39L295 -34L300 -33L301 -32L300 -29ZM75 231L72 232L71 231L77 224L81 223L82 223L80 227L75 231ZM162 345L155 345L152 344L149 342L146 328L147 323L148 321L150 319L154 318L158 321L159 323L162 333L163 341L162 345ZM123 256L100 261L92 261L91 258L93 256L100 254L102 241L92 235L92 233L93 230L94 229L100 226L102 225L104 225L109 229L114 236L120 238L124 241L123 256ZM103 297L105 310L107 318L107 320L105 324L96 329L93 329L93 328L95 323L93 317L94 313L93 312L91 313L84 320L82 320L82 319L83 313L83 309L84 307L86 305L89 303L90 303L92 304L98 299L103 297ZM112 309L111 310L108 309L107 308L106 305L106 301L108 297L115 293L112 291L112 290L114 285L122 279L124 278L126 278L122 289L112 309ZM99 54L91 71L89 72L86 76L78 81L85 81L87 82L87 86L86 88L77 96L71 99L64 107L61 107L57 113L55 115L53 115L51 114L47 109L55 103L56 101L61 98L60 97L52 93L49 90L49 88L53 85L51 85L50 83L48 82L47 80L47 76L47 72L50 70L51 68L52 67L55 68L59 72L63 70L68 71L68 70L65 62L65 60L67 58L79 52L93 41L97 40L98 41L99 47L99 54ZM94 194L92 195L90 195L88 193L85 188L92 185L94 187L95 189L95 192L94 194ZM102 139L102 144L101 149L102 155L102 159L105 160L106 162L117 164L128 163L129 165L130 167L128 170L122 175L115 184L113 185L111 186L110 185L108 170L101 172L95 172L92 170L89 166L85 157L71 154L67 149L66 146L67 144L69 140L73 142L75 141L77 139L77 138L75 135L75 134L88 130L89 123L93 123L96 125L101 131L102 139ZM40 122L47 127L42 137L34 137L22 130L22 128L23 126L25 125L27 124L29 126L33 124L37 124L40 122ZM38 178L35 179L32 178L30 177L28 171L28 167L29 160L28 152L35 152L37 153L38 177L38 178ZM28 193L23 195L21 194L21 193L22 189L26 188L29 190L29 192L28 193ZM98 481L93 481L89 482L87 484L85 484L79 484L73 484L72 482L73 474L71 472L66 470L64 469L60 463L60 461L59 457L56 453L52 449L49 449L45 455L41 460L42 462L43 466L41 469L34 474L33 477L32 478L28 476L21 477L17 476L13 471L3 468L1 462L-1 460L-13 449L-14 445L-13 442L-8 439L6 433L9 431L9 428L5 426L1 423L-0 422L-1 420L2 418L6 418L9 419L12 417L17 415L20 413L23 407L26 402L26 399L29 390L30 387L40 381L42 384L46 385L51 382L55 372L59 371L63 372L70 371L83 366L89 366L97 368L103 368L108 376L111 387L118 398L127 408L127 414L124 418L117 422L117 426L122 424L125 423L135 424L138 428L140 435L141 440L140 446L138 444L135 439L133 436L129 435L131 442L130 452L132 453L136 453L133 463L127 465L120 466L119 470L117 474L114 481L109 485L103 484L98 481ZM397 821L392 824L391 828L389 830L386 831L383 831L371 823L368 823L371 820L378 817L383 813L392 816L397 821Z" fill="#F1ECE6" stroke="#D6CEC4" stroke-width="1.5"></path></svg>
+<sc-for list="{{bub}}" as="b"><div aria-hidden="true" style="position: absolute; left: {{b.l}}; top: {{b.t}}; width: {{b.s}}; height: {{b.s}}; margin: -4px; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(233, 78, 27, .55); border: 1.5px solid #B8390F; box-sizing: border-box"></div></sc-for>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 14px; flex: 999 1 520px; min-width: 0">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{mapFacts}}" as="m"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 26px; font-weight: 700">{{m.n}}</div><div style="font-size: 12px; color: #4B5563; margin-top: 2px">{{m.t}}</div></div></sc-for>
+</div>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Top 10 postcode areas</h3>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 520px; font-size: 13px">
+<thead><tr>
+<th scope="col" style="width: 12%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Area</th>
+<th scope="col" style="width: 28%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Place</th>
+<th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Orders</th>
+<th scope="col" style="width: 34%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Share of orders</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{areas}}" as="a"><tr>
+<th scope="row" style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 700; color: #0F172A">{{a.code}}</th>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left">{{a.name}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{a.orders}}</td>
+<td style="padding: 8px; border-bottom: 1px solid #F3F4F6"><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; background: #F7F3EE; border-radius: 4px; height: 10px"><div style="width: {{a.w}}; height: 10px; border-radius: 4px; background: #E94E1B"></div></div><span style="width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: #334155">{{a.share}}</span></div></td>
+</tr></sc-for>
+</tbody>
+</table></div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 10px">Only the first half of each postcode is kept.</div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabStock}}">
+<sc-if value="{{st.noData}}"><div style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; font-size: 13px; color: #334155">No stock count has come through from Matt&#39;s sheet yet.</div></sc-if>
+<sc-if value="{{st.hasAlert}}"><div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: #7F1D1D; margin-bottom: 14px"><b>{{st.alert.b}}</b> {{st.alert.t}}</div></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px">
+<sc-for list="{{st.cards}}" as="c"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); border-top: 4px solid {{c.b.fg}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">{{c.label}}</div><span style="font-size: 10px; padding: 3px 10px; border-radius: 999px; font-weight: bold; background: {{c.b.bg}}; color: {{c.b.fg}}">{{c.b.t}}</span></div>
+<div style="font-size: 30px; font-weight: 700; margin-top: 6px">{{c.value}} <span style="font-size: 12px; font-weight: 500; color: #4B5563">{{c.unit}}</span></div>
+<div style="font-size: 12px; color: #334155; margin-top: 4px">{{c.l1}}</div>
+<div style="font-size: 12px; color: #334155; font-weight: 700; margin-top: 2px">{{c.l2}}</div>
+</div></sc-for>
+</div>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; margin-bottom: 14px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Stock by flavour and where it is</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">{{st.tableNote}}</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 640px; font-size: 13px">
+<thead><tr><th scope="col" style="width: 24%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Flavour</th><th scope="col" style="width: 13%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Warehouse</th><th scope="col" style="width: 13%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Factory</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Total</th><th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Sold a week</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Weeks left</th><th scope="col" style="width: 12%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{st.rows}}" as="r"><tr><th scope="row" style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 700; color: #0F172A">{{r.name}}</th><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.wh}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.fa}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700">{{r.tot}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.wk}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.left}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums"><span style="display: inline-block; font-size: 10px; padding: 3px 10px; border-radius: 999px; font-weight: bold; white-space: nowrap; background: {{r.st.bg}}; color: {{r.st.fg}}">{{r.st.t}}</span></td></tr></sc-for>
+</tbody>
+<tfoot><tr><th scope="row" style="padding: 9px 8px; text-align: left; font-weight: 700; border-top: 2px solid #E5E7EB">All flavours</th><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; border-top: 2px solid #E5E7EB">{{st.foot.wh}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; border-top: 2px solid #E5E7EB">{{st.foot.fa}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; border-top: 2px solid #E5E7EB">{{st.foot.tot}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; border-top: 2px solid #E5E7EB">{{st.foot.wk}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; border-top: 2px solid #E5E7EB">{{st.foot.left}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; border-top: 2px solid #E5E7EB"><br></td></tr></tfoot>
+</table></div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 10px; line-height: 1.5">{{st.foot2}}</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 560px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Factory stock by week</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">All flavours, stock level on Matt&#39;s weekly sheet. {{st.toMake}} Dashed line: Matt&#39;s target of {{st.target}} in stock.</div>
+{{{stockSvg}}}
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 420px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Warehouse count, last 6 counts</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">VDepot. Portions by flavour, and boxes.</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 420px; font-size: 13px">
+<thead><tr><th scope="col" style="width: 22%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Counted</th><th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Black Garlic</th><th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Hell</th><th scope="col" style="width: 16%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Tori Paitan</th><th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Laksa</th><th scope="col" style="width: 18%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Boxes</th></tr></thead>
+<tbody>
+<sc-for list="{{st.wh}}" as="r"><tr><th scope="row" style="padding: 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 700">{{r.k}}</th><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.bg}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.hell}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.tori}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.laksa}}</td><td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{r.box}}</td></tr></sc-for>
+</tbody>
+</table></div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 10px">{{st.ice}}</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{tabProfit}}">
+<div style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 2px 8px 2px"><h3 style="margin: 0; font-size: 17px; color: #1A1410">{{pn.title}}</h3><span style="font-size: 12px; color: #4B5563">{{pn.sub}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 10px">
+<div style="background: linear-gradient(135deg, #1A1410 0%, #B8390F 100%); color: #fff; border-radius: 14px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #FFC078">{{pn.hero.label}}</div></div>
+<div style="font-size: 32px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em">{{pn.profit}}</div>
+<div style="font-size: 11px; color: #FBE9DC; margin-top: 2px"><span style="color: {{pn.pdc}}; font-weight: 700">{{pn.pd}}</span> {{pn.pwas}}</div>
+</div>
+<sc-for list="{{pn.cards}}" as="c"><div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">{{c.label}}</div></div>
+<div style="font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em">{{c.value}}</div>
+<div style="font-size: 11px; color: #4B5563; margin-top: 2px"><span style="color: {{c.dc}}; font-weight: 700">{{c.d}}</span> {{c.sub}}</div>
+</div></sc-for>
+</div>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 14px 16px; min-width: 0; margin-bottom: 14px">
+<sc-if value="{{pn.hasBar}}">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Where each £1 of sales goes</h3>
+<div aria-hidden="true" style="display: flex; height: 24px; border-radius: 6px; overflow: hidden; background: #F7F3EE; margin: 10px 0"><sc-for list="{{pn.bar}}" as="b"><div style="width: {{b.w}}; background: {{b.c}}"></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; margin-bottom: 10px">
+<sc-for list="{{pn.bar}}" as="b"><span style="display: inline-flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 2px; background: {{b.c}}"></span>{{b.name}} <b>{{b.p}}</b> <span style="color: #4B5563">{{b.v}}</span></span></sc-for>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.45; color: #334155"><sc-for list="{{pn.facts}}" as="f"><div>{{f}}</div></sc-for>
+<sc-if value="{{pn.hasEvents}}"><div style="margin-top: 5px"><b>What happened:</b> {{pn.evText}}</div></sc-if></div>
+</section>
+
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; margin-bottom: 14px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">{{pv.title}}</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">{{pvHelp}} {{pv.note}}</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: {{pvMin}}; font-size: 13px">
+<thead><tr><th scope="col" style="position: sticky; left: 0; z-index: 1; background: #fff; width: 170px; padding: 6px 8px; text-align: left; color: #475569; border-bottom: 1px solid #EBE4DC; text-transform: uppercase; font-size: 10px; letter-spacing: .04em"><br></th>
+<sc-for list="{{pvHeads}}" as="h"><th scope="col" style="padding: 0; background: {{h.bg}}; border-bottom: 3px solid {{h.bd}}; border-radius: 10px 10px 0 0; text-align: right"><button type="button" class="fr-wk" aria-pressed="{{h.sel}}" data-fzc="{{h.pick}}" style="width: 100%; min-height: 44px; border: 0; background: transparent; padding: 6px 8px; text-align: right; font-size: 13px; font-weight: 700; color: {{h.fg}}; white-space: nowrap">{{h.label}}<span style="display: block; font-size: 11px; font-weight: 500; color: #4B5563">{{h.sub}}</span></button></th></sc-for>
+<th scope="col" style="padding: 6px 8px; border-left: 2px solid #E5E7EB; border-bottom: 3px solid #E5E7EB; text-align: right; font-size: 12px; font-weight: 700; color: #0F172A; white-space: nowrap">{{pv.total}}</th></tr></thead>
+<tbody>
+<tr><th scope="colgroup" colspan="{{pvSpan}}" style="position: sticky; left: 0; padding: 12px 8px 6px 8px; text-align: left; color: #475569; border-bottom: 1px solid #EBE4DC; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">In total, with Matt&#39;s raw costs</th></tr>
+<sc-for list="{{pvRaw}}" as="r"><tr>
+<th scope="row" style="position: sticky; left: 0; z-index: 1; background: {{r.bg}}; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: {{r.fw}}; color: #0F172A">{{r.name}}<div style="font-size: 11px; font-weight: 500; color: #4B5563">{{r.hint}}</div></th>
+<sc-for list="{{r.cells}}" as="c"><td style="background: {{c.bg}}; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: {{c.fs}}; font-weight: {{r.fw}}; color: {{c.c}}">{{c.v}}<div style="font-size: 11px; font-weight: 600; min-height: 14px; color: {{c.dc}}">{{c.d}}</div></td></sc-for>
+<td style="background: {{r.bg}}; border-left: 2px solid #E5E7EB; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: {{r.total.fs}}; font-weight: {{r.fw}}; color: {{r.total.c}}; vertical-align: top">{{r.total.v}}<div style="font-size: 11px; font-weight: 600; color: {{r.total.dc}}">{{r.total.d}}</div></td>
+</tr></sc-for>
+<sc-if value="{{pv.hasPer}}"><tr><th scope="colgroup" colspan="{{pvSpan}}" style="padding: 18px 8px 6px 8px; text-align: left; color: #475569; border-bottom: 1px solid #EBE4DC; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">{{pv.perH}}</th></tr></sc-if>
+<sc-for list="{{pvPer}}" as="r"><tr>
+<th scope="row" style="position: sticky; left: 0; z-index: 1; background: {{r.bg}}; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: {{r.fw}}; color: #0F172A">{{r.name}}<div style="font-size: 11px; font-weight: 500; color: #4B5563">{{r.hint}}</div></th>
+<sc-for list="{{r.cells}}" as="c"><td style="background: {{c.bg}}; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: {{c.fs}}; font-weight: {{r.fw}}; color: {{c.c}}">{{c.v}}<div style="font-size: 11px; font-weight: 600; min-height: 14px; color: {{c.dc}}">{{c.d}}</div></td></sc-for>
+<td style="background: {{r.bg}}; border-left: 2px solid #E5E7EB; padding: 7px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: {{r.total.fs}}; font-weight: {{r.fw}}; color: {{r.total.c}}; vertical-align: top">{{r.total.v}}<div style="font-size: 11px; font-weight: 600; color: {{r.total.dc}}">{{r.total.d}}</div></td>
+</tr></sc-for>
+</tbody>
+</table></div>
+<sc-if value="{{pv.hasPer}}"><div style="font-size: 12px; line-height: 1.45; color: #4B5563; margin-top: 10px">{{costLine}}, charged when it sells and not when it is made. Variables and ads are that week&#39;s spend shared across the ramens sold. One restaurant order is one ramen, at what the till took. B2B ramens are not counted on the sheet, so B2B sales are left out of this part.</div></sc-if>
+</section>
+
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Targets set in meetings</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">Each target is from the meeting notes. Where we are now is from this tab.</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px">
+<sc-for list="{{targets}}" as="t"><div style="border: 1px solid #EBE4DC; border-radius: 10px; padding: 10px 12px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><div style="font-size: 13px; font-weight: 700; color: #0F172A">{{t.name}}</div><span style="display: inline-block; font-size: 10px; padding: 3px 10px; border-radius: 999px; font-weight: bold; white-space: nowrap; background: {{t.b.bg}}; color: {{t.b.fg}}">{{t.b.t}}</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 4px"><div style="font-size: 20px; font-weight: 700">{{t.target}}</div><div style="font-size: 13px; color: #0F172A; text-align: right">{{t.now}}</div></div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">{{t.note}}</div></div></sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{tabTasks}}">
+<div role="group" aria-label="Asana project" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<sc-for list="{{projBtns}}" as="b"><button type="button" aria-pressed="{{b.sel}}" data-fzc="{{b.pick}}" style="border: 1px solid {{b.bd}}; border-radius: 999px; padding: 9px 16px; min-height: 40px; font-size: 14px; font-weight: 700; background: {{b.bg}}; color: {{b.fg}}">{{b.label}} <span style="font-size: 11px; font-weight: 500; color: {{b.subFg}}; margin-left: 4px">{{b.sub}}</span></button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px">
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Open tasks</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{ts.open}}</div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">of {{ts.total}} in the project</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Done</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{ts.done}} <span style="font-size: 13px; font-weight: 600; color: #4B5563">{{ts.donePct}}</span></div><div style="font-size: 11px; color: #4B5563; margin-top: 2px">of {{ts.total}}</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">Overdue</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{ts.overdue}}</div><div style="font-size: 11px; color: #B91C1C; margin-top: 2px">open and past the due date</div></div>
+<div style="background: #fff; border-radius: 14px; padding: 14px 16px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06)"><div style="font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #475569">No date</div><div style="font-size: 26px; font-weight: 700; margin-top: 4px">{{ts.nodate}}</div><div style="font-size: 11px; color: #B91C1C; margin-top: 2px">open with no due date</div></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 999 1 620px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">{{projName}}</h3><div style="font-size: 12px; color: #475569; margin-top: 3px">{{projWho}} in Asana. Click a task to open it in Asana. {{projNote}} {{tasksPulled}}</div></div>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<div role="group" aria-label="Show tasks" style="display: flex; background: #F1ECE6; border-radius: 10px; padding: 3px">
+<sc-for list="{{taskFilters}}" as="f"><button type="button" aria-pressed="{{f.sel}}" data-fzc="{{f.pick}}" style="border: 0; border-radius: 8px; padding: 9px 14px; min-height: 38px; font-size: 13px; font-weight: 600; background: {{f.bg}}; color: {{f.fg}}">{{f.label}}</button></sc-for>
+</div>
+<a href="{{projUrl}}" target="_blank" rel="noopener" style="display: inline-block; background: #C2410C; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 11px 14px; border-radius: 10px">Open project in Asana</a>
+</div>
+</div>
+<div style="overflow-x: auto"><table class="fr-t" style="width: 100%; min-width: 640px; font-size: 13px">
+<thead><tr><th scope="col" style="width: 44px; border-bottom: 2px solid #E5E7EB; padding: 6px 4px; text-align: center; color: #475569; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Done</th><th scope="col" style="width: 43%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Task</th><th scope="col" style="width: 13%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Owner</th><th scope="col" style="width: 16%; text-align: left; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Section</th><th scope="col" style="width: 11%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Due</th><th scope="col" style="width: 14%; text-align: right; color: #475569; border-bottom: 2px solid #E5E7EB; padding: 6px 8px; text-transform: uppercase; font-size: 10px; letter-spacing: .04em">Status</th></tr></thead>
+<tbody>
+<sc-for list="{{taskRows}}" as="t"><tr>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: center; font-size: 15px; font-weight: 700; color: #15803D">{{t.mark}}</td>
+<th scope="row" style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; font-weight: 600"><a href="{{t.url}}" target="_blank" rel="noopener" style="color: {{t.nameC}}; text-decoration: {{t.deco}}; text-decoration-color: {{t.decoC}}; text-underline-offset: 3px">{{t.name}}</a></th>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; color: {{t.ownerC}}">{{t.owner}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: left; color: #334155">{{t.section}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right; font-variant-numeric: tabular-nums">{{t.due}}</td>
+<td style="padding: 9px 8px; border-bottom: 1px solid #F3F4F6; text-align: right"><span style="display: inline-block; font-size: 10px; padding: 3px 10px; border-radius: 999px; font-weight: bold; white-space: nowrap; background: {{t.bg}}; color: {{t.fg}}">{{t.status}}</span></td>
+</tr></sc-for>
+</tbody>
+</table></div>
+</section>
+<section style="background: #fff; border-radius: 14px; border: 1px solid #EBE4DC; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 16px; min-width: 0; flex: 1 1 400px">
+<h3 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #334155">Decided in meetings</h3>
+<div style="font-size: 12px; color: #475569; margin: 3px 0 10px">{{meetNote}}</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{meetings}}" as="m"><div style="border-bottom: 1px solid #F3F4F6; padding-bottom: 10px"><div><a href="{{m.url}}" target="_blank" rel="noopener" style="font-size: 12px; font-weight: 700; color: #C2410C">{{m.when}}</a></div><div style="font-size: 13px; line-height: 1.45; color: #1F2937; margin-top: 3px">{{m.text}}</div></div></sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+</div>

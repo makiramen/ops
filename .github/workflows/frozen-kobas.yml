@@ -1,14 +1,16 @@
-name: Frozen ramen feeds (Kobas, Shopify, RTG sheet)
+name: Frozen ramen feeds and tab (Kobas, Shopify, RTG sheet, Meta, Asana)
 
-# 18 Dec 2026 (Michael): "time start getting the kobas sales auto pulled". Feeds the Restaurants channel of the
-# Frozen ramen tab on the Marketing Hub. Logs into Kobas as the keyline bot user (secrets only), reads the
-# "Frozen Ramen" category of All Item Sales for every venue, by week and by day, and commits
-# marketing/frozen/kobas.json. Replaces the weekly hand count in the RTG KPI sheet. Runs in the cloud, no Mac.
+# 18 Dec 2026 (Michael): the Frozen ramen tab of the Marketing Hub, built in the cloud twice a day, no Mac.
+# Pulls each feed (Kobas tills, Shopify orders and visits, Matt's RTG KPI sheet, Meta ads through Windsor, the two Asana
+# projects), then build_frozen.py writes marketing/frozen/data.enc.json, which only the tab password opens.
+# PRIVATE (Michael, 18 Dec): every feed is encrypted at rest (marketing/frozen/fz_crypt.py). The key comes from the
+# SHOPIFY_CLIENT_SECRET Actions secret, so no extra secret is needed. Nothing readable is committed.
+# Each feed is its own fault domain: a failed pull keeps its last good file and the tab still builds from the rest.
 # Dispatched on time by reliable-scheduler.yml (05:40 and 12:10 UK); the cron below is only the backup.
 on:
   push:
     branches: [main]
-    paths: ['marketing/frozen/pull_kobas_frozen.py', 'marketing/frozen/pull_shopify_frozen.py', 'marketing/frozen/pull_rtg_sheet.py', '.github/workflows/frozen-kobas.yml']
+    paths: ['marketing/frozen/*.py', 'marketing/frozen/config.json', 'marketing/frozen/history.json', 'marketing/frozen/meta.json', '.github/workflows/frozen-kobas.yml']
   schedule:
     - cron: '40 5 * * *'
     - cron: '10 12 * * *'
@@ -29,6 +31,8 @@ jobs:
   pull:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      FROZEN_STATE_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install --quiet requests google-auth google-api-python-client
+      - run: pip install --quiet requests google-auth google-api-python-client cryptography
       - name: Pull Kobas
         env:
           KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
@@ -61,15 +65,39 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
         run: python3 marketing/frozen/pull_rtg_sheet.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Pull Shopify visits
+        if: always()
+        env:
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+        run: python3 marketing/frozen/pull_shopify_visits.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      # Meta ads: needs the WINDSOR_API_KEY secret. Without it the step says so and the tab keeps the Meta days it has.
+      - name: Pull Meta ads (Windsor)
+        if: always()
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: python3 marketing/frozen/pull_meta_frozen.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Pull Asana
+        if: always()
+        env:
+          ASANA_TOKEN: ${{ secrets.ASANA_TOKEN }}
+        run: python3 marketing/frozen/pull_asana_frozen.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - name: Build the tab
+        if: always()
+        run: python3 marketing/frozen/build_frozen.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit and push if changed
         if: always()
         env:
           GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
         run: |
-          if [ -z "$(git status --porcelain -- marketing/frozen)" ]; then echo "frozen: nothing to ship"; exit 0; fi
+          # only encrypted files and the two status files are ever added; -u stages the removal of old plain copies
+          git add -u marketing/frozen
+          git add marketing/frozen/*.enc.json marketing/frozen/status.json marketing/frozen/shopify_status.json 2>/dev/null || true
+          for f in kobas shopify rtg meta visits asana history; do
+            if git ls-files --error-unmatch "marketing/frozen/$f.json" >/dev/null 2>&1 && [ -f "marketing/frozen/$f.json" ]; then echo "::warning::$f.json is still in the clear (the state secret is missing?)"; fi
+          done
+          if git diff --cached --quiet; then echo "frozen: nothing to ship"; exit 0; fi
           git config user.name "maki-nori"; git config user.email "michael@makiramen.com"
-          git add marketing/frozen/*.json
-          git commit -q -m "Frozen ramen: feeds pull $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
+          git commit -q -m "Frozen ramen: feeds and tab $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
           URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && git rebase FETCH_HEAD; done
           exit 1

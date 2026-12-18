@@ -29,8 +29,10 @@ from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'promotions'))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'keyline'))
+import fz_crypt  # noqa: E402
 from kobas_pull import Kobas, BASE  # noqa: E402
 from pull_promotions import venues  # noqa: E402  (every trading venue, franchise sites included)
 
@@ -122,9 +124,10 @@ def main():
 
     # what the file already holds: W[(week, vid)] = {item: [q, g, n]}, DY[(week, vid)] = {date: {item: [q, g, n]}}
     W, DY, names = {}, {}, {}
-    if os.path.exists(a.out):
+    if os.path.exists(a.out) or os.path.exists(fz_crypt._enc_path(a.out)):
         try:
-            d = json.load(open(a.out))
+            d = fz_crypt.load(a.out)
+            if d is None: raise FileNotFoundError(a.out)
             if d.get('schema') != SCHEMA: raise ValueError(f"schema {d.get('schema')} -> {SCHEMA}")
             code2vid = {c: int(v) for v, c in d['venue_codes'].items()}
             names = dict(d.get('sites', {}))
@@ -212,7 +215,7 @@ def main():
             'pulled': sorted([wk, vid] for (wk, vid) in W if vid in code), 'daily_pulled': sorted([wk, vid] for (wk, vid) in DY if vid in code),
             'errors': len(errs) + len(derrs)}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    json.dump(outd, open(a.out + '.tmp', 'w'), separators=(',', ':')); os.replace(a.out + '.tmp', a.out)
+    fz_crypt.save(a.out, outd)   # private: encrypted at rest (fz_crypt.py)
     # run summary (markdown, goes to the Actions step summary)
     print(f"### Frozen ramen, Kobas tills: to {yday}, {len(weekly)} weekly lines, {len(daily)} daily lines, {len(errs) + len(derrs)} errors\n")
     print('| week | units | paid units | gross | net |\n|---|---|---|---|---|')

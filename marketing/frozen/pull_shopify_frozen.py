@@ -11,7 +11,7 @@ Frozen = line items whose title contains "pack" (the 15 bundles). Cook book and 
 No names, emails or addresses are written (customer data access on the app: orders and address only, granted 18 Dec 2026). Postcodes are kept as outward code counts per week only.
 
 shopify.json:
-  orders  {order name: [date (UK), frozen_sales, shipping, refunded, new 1/0, cancelled 1/0, [[title, qty], ...]]}
+  orders  {order name: [date (UK), frozen_sales, shipping, refunded, new 1/0, cancelled 1/0, [[title, qty, line sales], ...], discount]}
           frozen_sales = frozen lines after discounts; shipping counted only when every line is frozen
   areas   {week (Monday): {outward code: orders}}
 """
@@ -19,6 +19,8 @@ import datetime, json, os, re, sys, time, urllib.request, urllib.parse, urllib.e
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import fz_crypt  # noqa: E402
 OUT = os.path.join(HERE, 'shopify.json')
 SHOP = 'makiramen.myshopify.com'
 CLIENT_ID = '1808d1e626cb7962b8062fb29987929c'
@@ -58,17 +60,14 @@ Q = '''query($q: String!, $after: String) { orders(first: 100, after: $after, qu
   nodes { name createdAt cancelledAt test
     totalShippingPriceSet { shopMoney { amount } } totalRefundedSet { shopMoney { amount } }
     customer { numberOfOrders } shippingAddress { zip countryCodeV2 }
-    lineItems(first: 50) { nodes { title quantity discountedTotalSet { shopMoney { amount } } } } } } }'''
+    lineItems(first: 50) { nodes { title quantity discountedTotalSet { shopMoney { amount } } originalTotalSet { shopMoney { amount } } } } } } }'''
 
 
 def main():
     tok = token()
     today = datetime.datetime.now(UK).date()
     since = (today - datetime.timedelta(days=59)).isoformat()
-    old = {'orders': {}, 'areas': {}}
-    if os.path.exists(OUT):
-        try: old = json.load(open(OUT))
-        except Exception as e: log('shopify.json unreadable, starting again:', e)
+    old = fz_crypt.load(OUT) or {'orders': {}, 'areas': {}}
     orders = dict(old.get('orders', {})); areas = {k: dict(v) for k, v in old.get('areas', {}).items()}
     seen_area = set(old.get('area_orders', []))
     after, n, kept = None, 0, 0
@@ -90,8 +89,9 @@ def main():
             ship = round(amt(x['totalShippingPriceSet']), 2) if len(fz) == len(lines) else 0.0
             cust = x.get('customer') or {}
             new = 1 if str(cust.get('numberOfOrders') or '1') in ('0', '1') else 0
+            disc = round(max(0.0, sum(amt(l.get('originalTotalSet')) for l in fz) - sales), 2)
             orders[x['name']] = [day, sales, ship, round(amt(x['totalRefundedSet']), 2), new, 1 if x.get('cancelledAt') else 0,
-                                 [[l['title'], l['quantity']] for l in fz]]
+                                 [[l['title'], l['quantity'], round(amt(l['discountedTotalSet']), 2)] for l in fz], disc]
             ad = x.get('shippingAddress') or {}
             if x['name'] not in seen_area and ad.get('zip') and (ad.get('countryCodeV2') or 'GB') == 'GB':
                 z = ad['zip'].strip().upper().replace(' ', '')
@@ -104,9 +104,9 @@ def main():
     outd = {'schema': 1, 'generated_at': datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M'), 'window_from': since,
             'first': days[0] if days else None, 'last': days[-1] if days else None,
             'source': 'Shopify Admin API, orders with a frozen pack line, UK dates', 'orders': orders, 'areas': areas, 'area_orders': sorted(seen_area)}
-    json.dump(outd, open(OUT + '.tmp', 'w'), separators=(',', ':')); os.replace(OUT + '.tmp', OUT)
+    fz_crypt.save(OUT, outd)   # private: encrypted at rest (fz_crypt.py)
     wk = {}
-    for name, (day, s, sh, rf, nw, cx, it) in orders.items():
+    for name, (day, s, sh, rf, nw, cx, it, *_) in orders.items():
         if cx: continue
         d = datetime.date.fromisoformat(day); k = (d - datetime.timedelta(days=d.weekday())).isoformat()
         t = wk.setdefault(k, [0, 0.0]); t[0] += 1; t[1] += s + sh - rf

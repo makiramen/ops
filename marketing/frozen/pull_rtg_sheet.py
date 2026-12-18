@@ -7,7 +7,7 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEET = '1VqzQFh0xrHMvguGV628lf4VTMCl4GX7OcMQ0_ennWmg'
-TABS = {'profitability': "'Profitability '!A1:AI120", 'vdepot': "'vdepot'!A1:Z400", 'output': "'Output '!A1:AD80", 'input': "'Input'!A1:AX260"}
+TABS = {'profitability': "'Profitability '!A1:AI160", 'vdepot': "'vdepot'!A1:Z400", 'output': "'Output '!A1:AD80", 'input': "'Input'!A1:AX260"}
 cred = service_account.Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),
                                                              scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
 svc = build('sheets', 'v4', credentials=cred, cache_discovery=False).spreadsheets()
@@ -19,4 +19,6 @@ for k, rng in TABS.items():
         print(f'rtg {k}: FAILED {str(e)[:300]}', file=sys.stderr); sys.exit(31)
     print(f'- RTG KPI {k}: {len(out["tabs"][k])} rows')
 if len(out['tabs']['profitability']) < 20: print('profitability tab too short, file left as it was', file=sys.stderr); sys.exit(32)
-p = os.path.join(HERE, 'rtg.json'); json.dump(out, open(p + '.tmp', 'w'), separators=(',', ':'), ensure_ascii=False); os.replace(p + '.tmp', p)
+sys.path.insert(0, HERE)
+import fz_crypt  # noqa: E402
+fz_crypt.save(os.path.join(HERE, 'rtg.json'), out)   # private: costs and profit, encrypted at rest
