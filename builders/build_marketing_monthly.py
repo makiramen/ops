@@ -68,7 +68,8 @@ def read_weekly(repo):
             cov = (k.get("covers") or {}).get("actual")
             sal = (k.get("sales") or {}).get("actual")
             if cov is None and sal is None: continue
-            row[code] = [cov or 0, (sal if sal else None)]   # weekly 0 sales = unknown, not zero
+            sph = (k.get("sph") or {}).get("actual")   # weekly SPH is sit in gross / covers
+            row[code] = [cov or 0, (sal if sal else None), (sph * cov if (sph and cov) else None)]   # weekly 0 sales = unknown, not zero
         if row: out[wc] = row
     return out
 
@@ -98,13 +99,13 @@ def main():
         for i in range(7):
             iso = (mon + datetime.timedelta(i)).isoformat()
             r = day_rows.setdefault(iso, {})
-            for code, (cov, sal) in row.items():
-                r[code] = {"c": cov / 7.0, "s": (sal / 7.0 if sal is not None else None), "basis": "prorata"}
+            for code, (cov, sal, wsit) in row.items():
+                r[code] = {"c": cov / 7.0, "s": (sal / 7.0 if sal is not None else None), "sphsit": (wsit / 7.0 if wsit is not None else None), "basis": "prorata"}
     for iso, row in daily.items():
         r = day_rows.setdefault(iso, {})
         r.clear()   # a daily file is the whole truth for that day
         for code, (cov, act, sit, dlv) in row.items():
-            r[code] = {"c": cov, "s": act, "sit": sit, "dlv": dlv, "basis": "daily"}
+            r[code] = {"c": cov, "s": act, "sit": sit, "dlv": dlv, "sphsit": sit, "basis": "daily"}
     if not day_rows: log("nothing to aggregate"); return 2
     all_days = sorted(day_rows)
     first, last = datetime.date.fromisoformat(all_days[0]), datetime.date.fromisoformat(all_days[-1])
@@ -117,7 +118,7 @@ def main():
     for y, m in month_iter(first, last):
         dim = calendar.monthrange(y, m)[1]
         sites = {}
-        tot_c = 0.0; tot_s = 0.0; any_sales = False; sit = 0.0; dlv = 0.0; any_split = False
+        tot_c = 0.0; tot_s = 0.0; any_sales = False; sit = 0.0; dlv = 0.0; any_split = False; sph_n = 0.0; sph_d = 0.0
         days_daily = 0; days_prorata = 0; days_data = 0
         for d in range(1, dim + 1):
             dt = datetime.date(y, m, d)
@@ -129,7 +130,9 @@ def main():
             if "daily" in bases: days_daily += 1
             else: days_prorata += 1
             for code, v in r.items():
-                s = sites.setdefault(code, {"covers": 0.0, "sales": 0.0, "sales_known": False, "days": 0})
+                s = sites.setdefault(code, {"covers": 0.0, "sales": 0.0, "sales_known": False, "days": 0, "_sn": 0.0, "_sd": 0.0})
+                if v.get("sphsit") is not None and v["c"]:   # SPH = sit in sales / covers, delivery excluded (18/12/2026)
+                    s["_sn"] += v["sphsit"]; s["_sd"] += v["c"]; sph_n += v["sphsit"]; sph_d += v["c"]
                 s["covers"] += v["c"]; s["days"] += 1
                 tot_c += v["c"]
                 if v["s"] is not None:
@@ -141,6 +144,8 @@ def main():
             s["covers"] = int(round(s["covers"]))
             s["sales"] = round(s["sales"], 2) if s["sales_known"] else None
             del s["sales_known"]
+            s["sph"] = round(s["_sn"] / s["_sd"], 2) if s["_sd"] else None
+            del s["_sn"]; del s["_sd"]
         basis = "daily" if days_prorata == 0 else ("weekly-prorata" if days_daily == 0 else "mixed")
         complete = (days_data == dim) and (datetime.date(y, m, dim) <= last)
         months.append({
@@ -152,6 +157,7 @@ def main():
             # the sit-in / delivery split exists only on daily rows; a mixed month would understate it
             "sit_in": (round(sit, 2) if any_split and days_prorata == 0 else None),
             "delivery": (round(dlv, 2) if any_split and days_prorata == 0 else None),
+            "sph": (round(sph_n / sph_d, 2) if sph_d else None),
             "sites_with_data": len(sites), "sites": sites,
         })
 
@@ -161,7 +167,8 @@ def main():
         if datetime.date.fromisoformat(iso) > last: continue
         row = daily[iso]
         c = sum(v[0] or 0 for v in row.values()); s = sum(v[1] or 0 for v in row.values())
-        daily_out.append({"d": iso, "covers": int(c), "sales": round(s, 2),
+        si = sum(v[2] or 0 for v in row.values() if v[0]); sc = sum(v[0] for v in row.values() if v[0] and v[2] is not None)
+        daily_out.append({"d": iso, "covers": int(c), "sales": round(s, 2), "sit": round(si, 2), "sitc": int(sc),
                           "sites": {k: [v[0] or 0, round(v[1] or 0, 2)] for k, v in row.items()}})
 
     # ---- weekly estate series for the footfall story (weekly files, then daily-built weeks) ----

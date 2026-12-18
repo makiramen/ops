@@ -3252,9 +3252,9 @@ async function loadMonthly() {
 function moSameDays(m, monthKey, nDays) {
   var rows = (m.daily || []).filter(function(r) { return r.d.slice(0, 7) === monthKey && Number(r.d.slice(8, 10)) <= nDays; });
   if (!rows.length) return null;
-  var out = {covers: 0, sales: 0, days: rows.length, sites: {}};
+  var out = {covers: 0, sales: 0, days: rows.length, sites: {}, sit: 0, sitc: 0};
   rows.forEach(function(r) {
-    out.covers += r.covers; out.sales += r.sales;
+    out.covers += r.covers; out.sales += r.sales; out.sit += r.sit || 0; out.sitc += r.sitc || 0;
     Object.keys(r.sites || {}).forEach(function(c) { var s = out.sites[c] = out.sites[c] || {covers: 0, sales: 0, days: 0}; s.covers += r.sites[c][0]; s.sales += r.sites[c][1]; s.days++; });
   });
   return out;
@@ -3262,12 +3262,12 @@ function moSameDays(m, monthKey, nDays) {
 function moSameWeekdays(m, monthKey, nDays) {
   // the nDays dates of this month, each matched to the same weekday 4 weeks earlier; null unless every day matches
   var byD = {}; (m.daily || []).forEach(function(r) { byD[r.d] = r; });
-  var out = {covers: 0, sales: 0, days: 0, sites: {}, aligned: true, from: null, to: null};
+  var out = {covers: 0, sales: 0, days: 0, sites: {}, aligned: true, from: null, to: null, sit: 0, sitc: 0};
   for (var dd = 1; dd <= nDays; dd++) {
     var iso = monthKey + '-' + (dd < 10 ? '0' : '') + dd, pr = byD[isoAdd(iso, -28)];
     if (!byD[iso] || !pr) return null;
     if (!out.from) out.from = isoAdd(iso, -28); out.to = isoAdd(iso, -28);
-    out.covers += pr.covers; out.sales += pr.sales; out.days++;
+    out.covers += pr.covers; out.sales += pr.sales; out.days++; out.sit += pr.sit || 0; out.sitc += pr.sitc || 0;
     Object.keys(pr.sites || {}).forEach(function(c) { var s = out.sites[c] = out.sites[c] || {covers: 0, sales: 0, days: 0}; s.covers += pr.sites[c][0]; s.sales += pr.sites[c][1]; s.days++; });
   }
   return out;
@@ -3311,9 +3311,9 @@ function renderMonthly() {
       if (cmp) cmpLabel = 'same weekdays 4 wks earlier (' + fmtDay(cmp.from) + ' to ' + fmtDay(cmp.to) + ')';
       cal = moSameDays(m, prev.m, nDays);
       if (cal) calLabel = 'first ' + nDays + ' days of ' + prev.label;
-      else { cal = {covers: prev.covers * nDays / prev.days_in_month, sales: prev.sales != null ? prev.sales * nDays / prev.days_in_month : null, sites: null, pro: true}; calLabel = prev.label + ' pro-rata to ' + nDays + ' days'; }
+      else { cal = {covers: prev.covers * nDays / prev.days_in_month, sales: prev.sales != null ? prev.sales * nDays / prev.days_in_month : null, sites: null, pro: true, sph: prev.sph}; calLabel = prev.label + ' pro-rata to ' + nDays + ' days'; }
       if (!cmp) { cmp = cal; cmpLabel = calLabel; cal = null; }
-    } else { cmp = {covers: prev.covers, sales: prev.sales, sites: prev.sites}; cmpLabel = prev.label + (prev.complete ? '' : ' (partial)'); }
+    } else { cmp = {covers: prev.covers, sales: prev.sales, sites: prev.sites, sph: prev.sph}; cmpLabel = prev.label + (prev.complete ? '' : ' (partial)'); }
   }
   var proj = moProject(m, cur);
   var wk4 = null;
@@ -3323,8 +3323,9 @@ function renderMonthly() {
     for (var dd = 1; dd <= nDays; dd++) { var iso = cur.m + '-' + (dd < 10 ? '0' : '') + dd, pr = byD[isoAdd(iso, -28)]; if (byD[iso] && pr) { c4 += pr.covers; s4 += pr.sales; hit++; } }
     if (hit === nDays) wk4 = {covers: c4, sales: s4};
   }
-  var sph = cur.sales != null && cur.covers ? cur.sales / cur.covers : null;
-  var sphPrev = cmp && cmp.sales != null && cmp.covers ? cmp.sales / cmp.covers : null;
+  /* 18/12/2026: SPH = sit in sales / covers, delivery excluded (was total sales / covers, overstated) */
+  var sph = cur.sph != null ? cur.sph : null;
+  var sphPrev = !cmp ? null : (cmp.sph != null ? cmp.sph : (cmp.sitc ? cmp.sit / cmp.sitc : null));
   var dlvShare = cur.delivery != null && cur.sales ? cur.delivery / cur.sales : null;
   sub.textContent = cur.label + (partial ? ' · month to date, through ' + fmtDay(cur.through) + ' (' + nDays + ' of ' + cur.days_in_month + ' days)' : ' · complete month') + (cmp ? ' · compared with ' + cmpLabel : '');
   function cmpLine(c, p, isMoney) {
@@ -3398,7 +3399,7 @@ function renderMonthly() {
         barCell(s.covers, maxCov, fmtN(s.covers), 'rgba(233,78,27,.16)') +
         '<td class="num subtle">' + (pc != null ? fmtN(pc) : '—') + '</td>' + deltaCell(s.covers, pc) +
         '<td class="num">' + (s.sales != null ? fmtGbp(s.sales) : '—') + '</td><td class="num subtle">' + (ps != null ? fmtGbp(ps) : '—') + '</td>' + deltaCell(s.sales, ps) +
-        '<td class="num">' + (s.sales != null && s.covers ? '£' + (s.sales / s.covers).toFixed(2) : '—') + '</td>' +
+        '<td class="num">' + (s.sph != null ? '£' + s.sph.toFixed(2) : '—') + '</td>' +
         '<td>' + sparkSvg(trend, 90, 22, '#E94E1B') + '</td></tr>';
     });
   });

@@ -6672,6 +6672,9 @@ const MEETING_RISK = {
   function render(p, rv) {
     var codes = Object.keys(p.sites);
     var t = p.totals || {};
+    /* 18/12/2026: fleet avg spend = sit in sales / covers, delivery excluded (totals.avg_spend carried delivery) */
+    var _si = 0, _cv = 0; codes.forEach(function (c) { var s = p.sites[c]; if (s && s.covers && s.sales && s.sales.sit_in != null) { _si += s.sales.sit_in; _cv += s.covers; } });
+    var avgSit = _cv ? _si / _cv : null;
 
     elTitle.textContent = 'Daily Cash-Up — ' + longDate(p.date);
     var gen = p._generated_at || '';
@@ -6707,7 +6710,7 @@ const MEETING_RISK = {
       ['tgt', 'Target', fmtG(t.target), codes.length + ' sites', '', ''],
       ['', 'Sales', fmtG(t.sales), 'vs target ' + fmtSigned(grpVs), '',
         grpVs == null ? '' : (grpVs >= 0 ? 'dly-g' : 'dly-r')],
-      ['', 'Covers', (t.covers || 0).toLocaleString('en-GB'), 'avg spend ' + fmtG2(t.avg_spend), '', ''],
+      ['', 'Covers', (t.covers || 0).toLocaleString('en-GB'), 'avg spend ' + fmtG2(avgSit != null ? avgSit : t.avg_spend), '', ''],
       rvChipTile(p, rv),
       ['', 'Labour cost', fmtG(t.labour), 'wage ' + fmtP(t.wage_pct), '', ragWage(t.wage_pct)],
       ['foh', 'FOH labour', fmtG(t.foh), fmtP(share(t.foh)) + denom, '', ''],

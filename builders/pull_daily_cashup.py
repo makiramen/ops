@@ -744,7 +744,8 @@ def main():
                               if totals["sales"] else None)
         # avg spend over the sites whose covers are known only (a site with covers nulled as
         # suspect must not inflate the fleet figure with its sales) — 04/09/2026
-        cov_sales = sum(s["sales"]["actual"] or 0 for s in sites.values() if s["covers"])
+        # 18/12/2026: sit in sales only, delivery carries no covers (Michael: SPH overstated)
+        cov_sales = sum((s["sales"]["sit_in"] if s["sales"].get("sit_in") is not None else (s["sales"]["actual"] or 0)) for s in sites.values() if s["covers"])
         totals["avg_spend"] = (round(cov_sales / totals["covers"], 2)
                                if totals["covers"] else None)
         totals["covers_missing"] = sorted(c for c, s in sites.items() if not s["covers"]) or None
