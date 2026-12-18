@@ -7,7 +7,7 @@
   'use strict';
   var BASE = 'frozen/';
   var D = null, ST = null, TPL = null, root = null, handlers = [];
-  var st = { tab: 'overview', period: 'lw', dd: false, openB: null, wk: null, dmF: 'all', tf: 'open', pj: 'rtg' };
+  var st = { tab: 'overview', period: 'lw', dd: false, openB: null, wk: null, dmF: 'all', tf: 'open', pj: 'rtg', adx: null };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   // ---------- unlock ----------
@@ -180,6 +180,22 @@
     return o + '</svg>';
   }
 
+  function adChart(c) {
+    var n = c.labels.length, slot = 840 / Math.max(n, 1), xs = c.labels.map(function (k, i) { return 46 + (i + 0.5) * slot; });
+    var sc = nice(Math.max.apply(null, c.spend.concat(c.on, c.meta, [1])) * 1.12), bw = Math.min(46, slot * 0.5), every = Math.ceil(n / 14);
+    var s = '<svg viewBox="0 0 900 284" role="img" aria-label="Ad spend against online sales" style="width: 100%; height: auto; display: block">' + grid(sc, true);
+    for (var i = 0; i < n; i++) {
+      var h = c.spend[i] / sc.top * 200;
+      if (h > 0.2) s += '<rect x="' + (xs[i] - bw / 2).toFixed(1) + '" y="' + (240 - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="#1E293B"></rect>';
+      if (i % every === 0) s += '<text x="' + xs[i].toFixed(1) + '" y="258" text-anchor="middle" font-weight="600" font-size="' + (n > 10 ? 11 : 12) + '" fill="#334155">' + c.labels[i] + '</text>';
+      if (n <= 14 && c.spend[i] > 0) s += '<text x="' + xs[i].toFixed(1) + '" y="276" text-anchor="middle" font-weight="700" font-size="11" fill="#1E293B">' + gbp(c.spend[i]) + '</text>';
+    }
+    s += line(xs, null, c.meta, sc, 'stroke="#0E7490" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 3"');
+    s += line(xs, null, c.on, sc, 'stroke="#E94E1B" stroke-width="2.5" stroke-linejoin="round"');
+    if (n <= 31) for (var j = 0; j < n; j++) s += '<circle cx="' + xs[j].toFixed(1) + '" cy="' + (240 - c.on[j] / sc.top * 200).toFixed(1) + '" r="' + (n <= 7 ? 4 : 2.5) + '" fill="#E94E1B"></circle>';
+    return { svg: s + '</svg>', xs: xs, slot: slot };
+  }
+
   // ---------- events on the chart ----------
   function dlabel(iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1]; }
   function allEvents() { return (D.events || []).concat(ST.events || []).slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); }
@@ -201,7 +217,7 @@
     var S = D.tasks, stock = D.stock || {};
     var overdue = S.has && S.proj.rtg ? S.proj.rtg.stats.overdue : '';
     var tabDefs = [['overview', 'Overview', ''], ['analysis', 'Analysis', ''], ['products', 'Products', ''], ['splits', 'Sales splits', ''], ['map', 'Demographics', ''], ['stock', 'Stock', stock.badge || ''], ['profit', 'Profitability', ''], ['tasks', 'Tasks', overdue]];
-    var tabs = tabDefs.map(function (t) { return { label: t[1], badge: t[2], hasBadge: t[2] !== '' && t[2] !== '0', sel: tab === t[0] ? 'true' : 'false', bg: tab === t[0] ? '#FFEDE3' : 'transparent', weight: 600, fg: tab === t[0] ? '#B8390F' : '#334155', pick: function () { set({ tab: t[0], dd: false }); } }; });
+    var tabs = tabDefs.map(function (t) { return { label: t[1], badge: t[2], hasBadge: t[2] !== '' && t[2] !== '0', sel: tab === t[0] ? 'true' : 'false', bg: tab === t[0] ? '#FFEDE3' : 'transparent', weight: 600, fg: tab === t[0] ? '#B8390F' : '#334155', pick: function () { set({ tab: t[0], dd: false, adx: null }); } }; });
     var pill = D.pills.filter(function (p) { return p.k === period; })[0];
     var periods = D.pills.map(function (p) { return { label: p.label, sub: p.sub, sel: period === p.k ? 'true' : 'false', weight: period === p.k ? 700 : 500, bg: period === p.k ? '#FFEDE3' : '#FFFFFF', fg: period === p.k ? '#B8390F' : '#1F2937', pick: function () { set({ period: p.k, openB: null, wk: null, dd: false }); } }; });
 
@@ -264,6 +280,25 @@
     if (T.conversion) tgt('conversion', 'Shop visits that buy', T.conversion.v + '%', now.conversion == null ? 'No visit data last week' : now.conversion.toFixed(1) + '% last week, whole shop', now.conversion);
     targets.push({ name: 'Profit after ads', b: { t: 'NO TARGET', bg: '#E5E7EB', fg: '#374151' }, target: 'No target', now: now.margin4 ? now.margin4 + ' over the last 4 weeks' : 'No sales', note: 'Not set in any meeting' });
 
+    // the Ad spend page: opened from the Ad spend card (and the Sales per £1 card, on its Return part)
+    var ax = d.adx || null, axOn = !!(ax && st.adx), axTab = st.adx || 'ad';
+    var cardsX = d.cards.map(function (cd) {
+      var k = ax && cd.open ? cd.open : null;
+      return Object.assign({}, cd, { click: !!k, plain: !k, cta: k === 'ret' ? 'See the return' : 'See everything on ad spend', go: function () { set({ adx: k, dd: false }); } });
+    });
+    var adxTabs = [['ad', 'By ad'], ['day', 'By day'], ['aud', 'By audience'], ['ret', 'Return']].map(function (t) { return { label: t[1], sel: axTab === t[0] ? 'true' : 'false', bg: axTab === t[0] ? '#1A1410' : 'transparent', fg: axTab === t[0] ? '#FFFFFF' : '#334155', pick: function () { set({ adx: t[0] }); } }; });
+    var axc = axOn && ax.dayChart && ax.dayChart.labels.length ? adChart(ax.dayChart) : null;
+    var adxCols = axc ? ax.dayChart.labels.map(function (k, i) { var c2 = ax.dayChart; return { tip: c2.long[i] + ': ' + gbp(c2.spend[i]) + ' of ads, ' + gbp(c2.on[i]) + ' online sales, ' + gbp(c2.meta[i]) + ' credited by Meta', l: ((axc.xs[i] - axc.slot / 2) / 9).toFixed(2) + '%', w: (axc.slot / 9).toFixed(2) + '%' }; }) : [];
+    var adxTarget = null;
+    if (axOn && ST.targets && ST.targets.ad_return) {
+      var tv = Number(ST.targets.ad_return.v), mv = parseFloat(String(ax.ret && ax.ret[0] ? ax.ret[0].value : ''));
+      adxTarget = isNaN(mv) ? { t: 'NO DATA', bg: '#E5E7EB', fg: '#374151', line: 'Target ' + tv + '× by Meta\'s count. No Meta data in this view.' }
+        : mv >= tv ? { t: 'HIT', bg: '#DCFCE7', fg: '#166534', line: 'Target ' + tv + '× by Meta\'s count. This view is at ' + mv.toFixed(2) + '×.' }
+        : { t: 'NOT YET', bg: '#FEF3C7', fg: '#92400E', line: 'Target ' + tv + '× by Meta\'s count. This view is at ' + mv.toFixed(2) + '×.' };
+    }
+    var tabName = tabDefs.filter(function (t) { return t[0] === st.tab; })[0][1];
+    if (axOn) tab = 'adx';
+
     // demographics, tasks, products
     var dmTog = [['all', 'Everyone'], ['f', 'Women'], ['m', 'Men']].map(function (v) { return { label: v[1], sel: st.dmF === v[0] ? 'true' : 'false', bg: st.dmF === v[0] ? '#1A1410' : 'transparent', fg: st.dmF === v[0] ? '#FFFFFF' : '#334155', pick: function () { set({ dmF: v[0] }); } }; });
     var keys = S.has ? Object.keys(S.proj) : [], pj = keys.indexOf(st.pj) >= 0 ? st.pj : keys[0];
@@ -285,6 +320,9 @@
     var meet = ST.meetings || [];
 
     var o = Object.assign({}, d, {
+      cardsX: cardsX, adx: ax || {}, adxOpen: axOn, adxTabs: adxTabs, adxAd: axOn && axTab === 'ad', adxDay: axOn && axTab === 'day', adxAud: axOn && axTab === 'aud', adxRet: axOn && axTab === 'ret',
+      adxNoMeta: axOn && !ax.meta, adxNoAud: axOn && !ax.hasAud, adxSvg: axc ? axc.svg : '', adxCols: adxCols, adxUnitCap: ax ? (ax.unit === 'week' ? 'Week' : 'Day') : '', adxBack: tabName, adWeeks: D.adWeeks || [],
+      adxTarget: adxTarget || {}, adxHasTarget: !!adxTarget, adxClose: function () { set({ adx: null }); },
       tabs: tabs, periods: periods, chan: chan, prodRows: prodRows, fresh: D.fresh, stamp: D.stamp, lock: function () { forgetPw(); lockScreen(''); },
       viewLabel: pill.label, viewSub: pill.sub, ddOpen: !!st.dd, ddExp: st.dd ? 'true' : 'false', ddTurn: st.dd ? 'rotate(180deg)' : 'none', ddToggle: function () { set({ dd: !st.dd }); },
       chartSvg: ch.svg, dayCols: dayCols, pinMarks: pinMarks, pinList: pinList, chartHint: 'Hover a ' + unit + ' for its figures.', isWeekly: !d.isDaily,
@@ -323,7 +361,7 @@
         var el = e.target.closest ? e.target.closest('[data-fzc]') : null;
         if (el && handlers[+el.getAttribute('data-fzc')]) { e.preventDefault(); handlers[+el.getAttribute('data-fzc')](e); }
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D && st.dd) set({ dd: false }); });
+      document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !D) return; if (st.dd) set({ dd: false }); else if (st.adx) set({ adx: null }); });
     }
     if (D) return render();
     var pw = savedPw();

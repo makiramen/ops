@@ -84,6 +84,14 @@ jobs:
       - name: Build the tab
         if: always()
         run: python3 marketing/frozen/build_frozen.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      # 18 Dec 2026 (Michael): the Frozen Ramen SoT, a Google Sheet he owns (config.json sot.id) holding a copy of everything the tab
+      # runs on. Rewritten in full on every run. A failure here never stops the tab from shipping; it shows in sot_status.json.
+      - name: Write the Frozen Ramen SoT (Google Sheet)
+        if: always()
+        continue-on-error: true
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
+        run: python3 marketing/frozen/push_sot.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: Commit and push if changed
         if: always()
         env:

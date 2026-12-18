@@ -37,6 +37,7 @@ WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 FLAVS = ['Black Garlic Tonkotsu', 'Hell Ramen', 'Tori Paitan', 'Chicken Laksa']
 KOBAS_FLAV = {'Hell': 'Hell Ramen'}
+FEEDS = ('kobas', 'shopify', 'rtg', 'meta', 'visits', 'asana', 'history')
 BADGE = {'green': ('#DCFCE7', '#166534'), 'red': ('#FEE2E2', '#B91C1C'), 'amber': ('#FEF3C7', '#92400E'), 'grey': ('#E5E7EB', '#374151')}
 
 
@@ -189,6 +190,11 @@ class Build:
         self.region = [[D(r[0])] + r[1:] for r in m.get('region') or [] if D(r[0]) <= self.asof]
         self.meta_first = min((r[0] for r in self.ads), default=None)
         self.meta_last = max((r[0] for r in self.ads), default=None)
+        self.adday = defaultdict(lambda: [0.0, 0, 0, 0, 0.0])     # day -> [spend, ad views, link clicks, purchases, sales credited]
+        self.adlast = {}                                           # ad -> last day it spent, over the whole feed
+        for r in self.ads:
+            e = self.adday[r[0]]; e[0] += r[4]; e[1] += r[5]; e[2] += r[6]; e[3] += r[7]; e[4] += r[8]
+            if r[4] > 0: self.adlast[r[3]] = max(self.adlast.get(r[3], r[0]), r[0])
         self.meta_start = None
         if self.meta_first: self.meta_start = self.meta_first if self.meta_first.weekday() == 0 else monday(self.meta_first) + 7 * DAY
         for r in self.ads:
@@ -260,14 +266,18 @@ class Build:
         return r
 
     def meta_detail(self, a, b):
-        r = dict(spend=0.0, purch=0, value=0.0, ads={}, demo={}, reg=Counter(), frm=None, to=None, impr=0)
+        r = dict(spend=0.0, purch=0, value=0.0, ads={}, demo={}, reg=Counter(), frm=None, to=None, impr=0, clicks=0, atc=0, lpv=0, camps={})
         if a is None or not self.ads: return r
         for x in self.ads:
             if not (a <= x[0] <= b): continue
-            r['spend'] += x[4]; r['purch'] += x[7]; r['value'] += x[8]; r['impr'] += x[5]
-            e = r['ads'].setdefault(x[3], dict(spend=0.0, purch=0, value=0.0, first=x[0], last=x[0]))
-            e['spend'] += x[4]; e['purch'] += x[7]; e['value'] += x[8]
+            x = list(x) + [0] * (11 - len(x))
+            r['spend'] += x[4]; r['purch'] += x[7]; r['value'] += x[8]; r['impr'] += x[5]; r['clicks'] += x[6]; r['atc'] += x[9]; r['lpv'] += x[10]
+            e = r['ads'].setdefault(x[3], dict(spend=0.0, purch=0, value=0.0, first=x[0], last=x[0], impr=0, clicks=0, atc=0, lpv=0, camp=x[1], adset=x[2]))
+            e['spend'] += x[4]; e['purch'] += x[7]; e['value'] += x[8]; e['impr'] += x[5]; e['clicks'] += x[6]; e['atc'] += x[9]; e['lpv'] += x[10]
             if x[4] > 0: e['last'] = max(e['last'], x[0])
+            c = r['camps'].setdefault(x[1] or 'No campaign name', dict(spend=0.0, purch=0, value=0.0, ads=set()))
+            c['spend'] += x[4]; c['purch'] += x[7]; c['value'] += x[8]
+            if x[4] > 0: c['ads'].add(x[3])
         for x in self.demo:
             if a <= x[0] <= b:
                 e = r['demo'].setdefault((x[1], x[2]), [0.0, 0, 0, 0.0])
@@ -326,8 +336,8 @@ class Build:
             {'label': 'Ramens sold online', 'value': n0(cur['onp']) if cur['onp'] else ('0' if not cur['ono'] else 'Not counted'), 'd': c2[0] if prev['onp'] else '', 'dc': c2[1],
              'sub': '. '.join(x for x in [(f'was {n0(prev["onp"])}{was_tail}' if has and prev['onp'] else ''), packs] if x)},
             {'label': 'Online orders', 'value': n0(cur['ono']), 'd': c3[0], 'dc': c3[1], 'sub': '. '.join(x for x in [was(prev['ono'], n0), (f'Average order {g2(aov)}' if aov else '')] if x)},
-            {'label': 'Ad spend', 'value': g0(cur['ad']) if not nometa else 'Not in yet', 'd': c4[0], 'dc': c4[1], 'sub': was(prev['ad']) if not nometa else 'Meta ads arrive with the Windsor key'},
-            {'label': 'Sales per £1 of ads', 'value': g2(spa) if spa else ('Not in yet' if nometa else 'No ads'), 'd': c5[0], 'dc': c5[1], 'sub': '. '.join(x for x in [(f'was {g2(spp)}' if has and spp else ''), 'Online sales ÷ ad spend'] if x)}]
+            {'label': 'Ad spend', 'open': 'ad', 'value': g0(cur['ad']) if not nometa else 'Not in yet', 'd': c4[0], 'dc': c4[1], 'sub': was(prev['ad']) if not nometa else 'Meta ads arrive with the Windsor key'},
+            {'label': 'Sales per £1 of ads', 'open': 'ret', 'value': g2(spa) if spa else ('Not in yet' if nometa else 'No ads'), 'd': c5[0], 'dc': c5[1], 'sub': '. '.join(x for x in [(f'was {g2(spp)}' if has and spp else ''), 'Online sales ÷ ad spend'] if x)}]
 
         # channels
         ch = []
@@ -393,6 +403,8 @@ class Build:
                        for i, lab in enumerate(['Visited the shop', 'Added to cart', 'Reached checkout', 'Bought'])]
         v['src'] = [{'name': k, 'sessions': n0(e[0]), 'orders': n0(e[1]), 'sales': g0(e[2]), 'conv': pc(e[1], e[0], 1) or '0.0%'} for k, e in sorted(vd['src'].items(), key=lambda kv: -kv[1][2])]
 
+        v['adx'] = self.adx(a, b, cur, prev, md, mp, vd, vp, has, was_tail)
+
         # restaurants by site
         smax = max((s['gross'] for s in kd['sites'].values()), default=0)
         paidu = kd['units'] - kd['zero']
@@ -429,6 +441,155 @@ class Build:
         v['auto'] = self.say(key, short, cur, prev, has, sd, sp, md, rows, vd, vp, kd, aov, spa, spp, partial)
         v['_n'] = dict(cur=cur, prev=prev, orders=sd['n'], ret=(md['value'] / md['spend'] if md['spend'] else 0), conv=(vd['f'][3] / vd['f'][0] * 100 if vd['f'][0] else 0), ram=sd['ram'])
         return v
+
+    def adx(self, a, b, cur, prev, md, mp, vd, vp, has, was_tail=''):
+        """Everything on ad spend for one view: the page opens it from the Ad spend card. By ad, by day, by audience, return."""
+        x2 = lambda v, s: f'{v / s:.2f}×' if s else ''
+        meta = bool(md['ads'])
+        spend = cur['ad']
+        o = {'has': spend > 0 or meta, 'meta': meta, 'range': rl(a, b), 'metaRange': rl(md['frm'], md['to']) if meta else ''}
+        sheet = spend - md['spend']          # the part of the card that is Matt's weekly figure (weeks before Meta starts) or days Meta holds outside the weeks counted
+        if not o['has']: o['note'] = 'No ad spend in this view.'
+        elif not meta: o['note'] = f"Meta holds nothing for this view. The {g0(spend)} is Matt's weekly Marketing figure (RTG KPI sheet, Profitability tab), so there is no split by ad or audience."
+        elif abs(sheet) >= 1: o['note'] = (f"The card shows {g2(spend)}: {g2(md['spend'])} from Meta ({o['metaRange']})" + (f" and {g2(sheet)} from Matt's weekly Marketing figure for the weeks before Meta starts." if sheet > 0 else
+                                           f", less {g2(-sheet)} that Meta spent before its first full week, which the card leaves to Matt's weekly figure."))
+        else: o['note'] = f"Meta ads account, {o['metaRange']}. Spend matches the Ad spend card."
+        spa = cur['on'] / cur['ad'] if cur['ad'] else 0
+        spp = prev['on'] / prev['ad'] if prev['ad'] else 0
+        mr, mrp = (md['value'] / md['spend'] if md['spend'] else 0), (mp['value'] / mp['spend'] if mp['spend'] else 0)
+        cpp, cppp = (md['spend'] / md['purch'] if md['purch'] else 0), (mp['spend'] / mp['purch'] if mp['purch'] else 0)
+        was = lambda t: f'was {t}{was_tail}' if has else ''
+        c0 = chg(cur['ad'], prev['ad'], good_up=None) if has else ('', GREY)
+        c1 = chg(md['value'], mp['value']) if has and mp['value'] else ('', GREY)
+        c2 = chg(mr, mrp) if has and mrp and mr else ('', GREY)
+        c3 = chg(spa, spp) if has and spp and spa else ('', GREY)
+        c4 = chg(cpp, cppp, good_up=False) if has and cppp and cpp else ('', GREY)
+        o['tiles'] = [
+            {'label': 'Ad spend', 'value': g2(spend), 'd': c0[0], 'dc': c0[1], 'sub': was(g2(prev['ad'])) if prev['ad'] else ''},
+            {'label': 'Sales Meta credits', 'value': g0(md['value']) if meta else 'No Meta data', 'd': c1[0], 'dc': c1[1], 'sub': '. '.join(t for t in [plural(md['purch'], 'purchase') if meta else '', was(g0(mp['value'])) if mp['value'] else ''] if t)},
+            {'label': "Return, Meta's count", 'value': x2(md['value'], md['spend']) or 'No Meta data', 'd': c2[0], 'dc': c2[1], 'sub': '. '.join(t for t in [was(f'{mrp:.2f}×') if mrp else '', 'Sales credited ÷ spend'] if t)},
+            {'label': 'Online sales per £1 of ads', 'value': g2(spa) if spa else 'No ads', 'd': c3[0], 'dc': c3[1], 'sub': '. '.join(t for t in [was(g2(spp)) if spp else '', 'All online sales ÷ spend'] if t)},
+            {'label': 'Cost per purchase', 'value': g2(cpp) if cpp else ('No purchases' if meta else 'No Meta data'), 'd': c4[0], 'dc': c4[1], 'sub': '. '.join(t for t in [was(g2(cppp)) if cppp else '', "Meta's count"] if t)},
+            {'label': 'Ad views and clicks', 'value': n0(md['impr']) if meta else 'No Meta data', 'd': '', 'dc': GREY, 'sub': (f'{plural(md["clicks"], "link click")}, {pc(md["clicks"], md["impr"], 2) or "0%"} of views') if meta else ''}]
+
+        # by ad
+        rows = []
+        mxs = max((e['spend'] for e in md['ads'].values()), default=0)
+        for raw, e in sorted(md['ads'].items(), key=lambda kv: -kv[1]['spend']):
+            if e['spend'] < 0.005 and not e['purch']: continue
+            pe = mp['ads'].get(raw)
+            live = self.meta_last is not None and raw in self.adlast and self.adlast[raw] >= self.meta_last - DAY
+            rows.append({'name': ad_name(raw, self.alias), 'raw': raw, 'camp': e['camp'] or '', 'spend': g2(e['spend']), 'share': pc(e['spend'], md['spend']) or '0%', 'w': pc(e['spend'], mxs, 1) or '0%',
+                         'impr': n0(e['impr']), 'clicks': n0(e['clicks']), 'ctr': pc(e['clicks'], e['impr'], 2) or '', 'cpc': g2(e['spend'] / e['clicks']) if e['clicks'] else '', 'atc': n0(e['atc']),
+                         'purch': n0(e['purch']), 'cpp': g2(e['spend'] / e['purch']) if e['purch'] else '', 'sales': g0(e['value']), 'ret': x2(e['value'], e['spend']),
+                         'ran': rl(e['first'], e['last']), 'days': plural((e['last'] - e['first']).days + 1, 'day'), 'st': badge('RUNNING', 'green') if live else badge('STOPPED ' + dl(self.adlast.get(raw, e['last'])).upper(), 'grey'),
+                         'was': (f'was {g2(pe["spend"])}, {pe["value"] / pe["spend"]:.2f}×' if has and pe and pe['spend'] >= 0.5 else ('new in this view' if has and mp['ads'] else ''))})
+        o['ads'] = rows
+        o['adTot'] = {'spend': g2(md['spend']), 'impr': n0(md['impr']), 'clicks': n0(md['clicks']), 'ctr': pc(md['clicks'], md['impr'], 2) or '', 'cpc': g2(md['spend'] / md['clicks']) if md['clicks'] else '', 'atc': n0(md['atc']),
+                      'purch': n0(md['purch']), 'cpp': g2(cpp) if cpp else '', 'sales': g0(md['value']), 'ret': x2(md['value'], md['spend']), 'n': plural(len(rows), 'ad')}
+        o['camps'] = [{'name': nm, 'ads': plural(len(c['ads']), 'ad'), 'spend': g2(c['spend']), 'share': pc(c['spend'], md['spend']) or '0%', 'purch': n0(c['purch']), 'sales': g0(c['value']), 'ret': x2(c['value'], c['spend']),
+                       'cpp': g2(c['spend'] / c['purch']) if c['purch'] else ''} for nm, c in sorted(md['camps'].items(), key=lambda kv: -kv[1]['spend']) if c['spend'] >= 0.005 or c['purch']]
+
+        # by day (by week when the view is longer than 5 weeks)
+        n = (b - a).days + 1
+        if n <= 35: bins = [(a + i * DAY, a + i * DAY) for i in range(n)]; unit = 'day'
+        else:
+            bins = []; w = a
+            while w <= b: e = min(monday(w) + 6 * DAY, b); bins.append((w, e)); w = e + DAY
+            unit = 'week'
+        drows, ch = [], {'labels': [], 'long': [], 'spend': [], 'meta': [], 'on': []}
+        T = [0.0, 0, 0, 0, 0.0, 0.0, 0, 0.0]
+        for x, y in bins:
+            sp = on = 0.0; orders = 0; m = [0.0, 0, 0, 0, 0.0]
+            d = x
+            while d <= y:
+                if d in self.S: sp += self.S[d]['ad']; on += self.S[d]['on']; orders += self.S[d]['ono']
+                if d in self.adday:
+                    for i in range(5): m[i] += self.adday[d][i]
+                d += DAY
+            if not drows and sp < 0.005 and not on and not m[0] and len(bins) > 7: continue      # a long view: start at the first week with anything in it
+            from_sheet = sp > 0.004 and m[0] < 0.005
+            if m[0] > 0.004: sp = m[0]            # a row shows what Meta spent that day; the note above the tiles explains any gap to the card
+            lab = f'{WD[x.weekday()]} {dl(x)}' if unit == 'day' else (f'Week of {dl(x)}' if x.weekday() == 0 else f'{dl(x)} to {dl(y)}')
+            drows.append({'k': lab, 'spend': g2(sp), 'impr': n0(m[1]) if m[1] else '', 'clicks': n0(m[2]) if m[2] else '', 'purch': n0(m[3]) if (m[0] or m[3]) else '', 'msales': g0(m[4]) if (m[0] or m[4]) else '',
+                          'mret': x2(m[4], m[0]), 'on': g0(on), 'orders': n0(orders), 'per': g2(on / sp) if sp > 0.004 else '', 'note': "Matt's sheet" if from_sheet else '', 'bg': '#FFFFFF'})
+            for i, val in enumerate((sp, m[1], m[2], m[3], m[4], on, orders, m[0])): T[i] += val
+            ch['labels'].append((f'{WD[x.weekday()]} {x.day}' if n <= 7 else dl(x))); ch['long'].append(lab); ch['spend'].append(round(sp, 2)); ch['meta'].append(round(m[4])); ch['on'].append(round(on))
+        o['days'] = drows; o['unit'] = unit; o['dayChart'] = ch
+        o['dayTot'] = {'spend': g2(T[0]), 'impr': n0(T[1]), 'clicks': n0(T[2]), 'purch': n0(T[3]), 'msales': g0(T[4]), 'mret': x2(T[4], T[7]), 'on': g0(T[5]), 'orders': n0(T[6]), 'per': g2(T[5] / T[0]) if T[0] > 0.004 else ''}
+        live = [r for r in drows if r['spend'] != '£0.00']
+        o['dayNote'] = (f'{len(live)} of {plural(len(drows), unit)} had ad spend. ' if drows else '') + 'Purchases and sales credited are Meta\'s count. Online sales and orders are every Shopify frozen order that ' + unit + ', whatever brought the buyer in.'
+
+        # by audience
+        ages = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
+        aname = lambda t: t.replace('-', ' to ').replace('65+', '65 and over')
+        gname = {'female': 'Women', 'male': 'Men', 'unknown': 'Gender not known'}
+        SP = sum(e[0] for e in md['demo'].values()); IM = sum(e[1] for e in md['demo'].values()); PU = sum(e[2] for e in md['demo'].values())
+        def arow(name, e, pe=None):
+            return {'name': name, 'spend': g2(e[0]), 'share': pc(e[0], SP) or '0%', 'w': pc(e[0], SP, 1) or '0%', 'see': pc(e[1], IM) or '0%', 'impr': n0(e[1]), 'purch': n0(e[2]), 'buyp': pc(e[2], PU) or '0%', 'bw': pc(e[2], PU, 1) or '0%',
+                    'sales': g0(e[3]), 'ret': x2(e[3], e[0]) if e[0] >= 1 else '', 'cpp': g2(e[0] / e[2]) if e[2] else '', 'was': (f'was {pe[3] / pe[0]:.2f}×' if has and pe and pe[0] >= 20 else '')}
+        def fold(dd, f):
+            out = {}
+            for (ag, ge), e in dd.items():
+                t = out.setdefault(f(ag, ge), [0.0, 0, 0, 0.0])
+                for i in range(4): t[i] += e[i]
+            return out
+        grp = sorted(md['demo'].items(), key=lambda kv: (-kv[1][0], -kv[1][1]))
+        o['aud'] = [arow(f'{gname.get(ge, ge.capitalize())}, {aname(ag)}' if ge != 'unknown' else f'{aname(ag)}, gender not known', e, mp['demo'].get((ag, ge))) for (ag, ge), e in grp if e[0] >= 0.005 or e[1] or e[2]]
+        fa, fpa = fold(md['demo'], lambda ag, ge: ag), fold(mp['demo'], lambda ag, ge: ag)
+        fg, fpg = fold(md['demo'], lambda ag, ge: ge), fold(mp['demo'], lambda ag, ge: ge)
+        o['audAge'] = [arow(aname(ag), fa[ag], fpa.get(ag)) for ag in ages + sorted(k for k in fa if k not in ages) if ag in fa and (fa[ag][0] >= 0.005 or fa[ag][1])]
+        o['audGen'] = [arow(gname.get(ge, ge.capitalize()), fg[ge], fpg.get(ge)) for ge in ('female', 'male', 'unknown') if ge in fg and (fg[ge][0] >= 0.005 or fg[ge][1])]
+        o['audTot'] = {'spend': g2(SP), 'impr': n0(IM), 'purch': n0(PU), 'sales': g0(sum(e[3] for e in md['demo'].values())), 'ret': x2(sum(e[3] for e in md['demo'].values()), SP), 'cpp': g2(SP / PU) if PU else ''}
+        o['hasAud'] = bool(md['demo'])
+        best = max((r for r in grp if r[1][0] >= 20), key=lambda kv: kv[1][3] / kv[1][0], default=None)
+        most = grp[0] if grp else None
+        nm = lambda kv: (f'{gname.get(kv[0][1], kv[0][1])} {aname(kv[0][0])}' if kv[0][1] != 'unknown' else f'{aname(kv[0][0])}, gender not known')
+        o['audSay'] = ' '.join(t for t in [
+            (f'Most of the money goes to {nm(most)}: {g0(most[1][0])}, {pc(most[1][0], SP)} of spend, for {plural(most[1][2], "purchase")}.' if most and SP else ''),
+            (f'Best return among groups with £20 or more spent: {nm(best)} at {best[1][3] / best[1][0]:.2f}×.' if best and best[1][3] else '')] if t)
+        rt = sum(md['reg'].values()); rmx = max(md['reg'].values(), default=0)
+        o['audNat'] = [{'name': k, 'see': pc(q, rt) or '0%', 'impr': n0(q), 'w': pc(q, rmx, 1) or '0%'} for k, q in md['reg'].most_common(8)]
+
+        # return, three ways
+        paid = vd['src'].get('Meta paid social', [0, 0, 0.0]); ppaid = vp['src'].get('Meta paid social', [0, 0, 0.0])
+        sr, srp = (paid[2] / md['spend'] if md['spend'] and vd['ok'] else 0), (ppaid[2] / mp['spend'] if mp['spend'] and vp['ok'] else 0)
+        o['ret'] = [
+            {'name': "Meta's own count", 'value': x2(md['value'], md['spend']) or 'No Meta data', 'was': was(f'{mrp:.2f}×') if mrp else '', 'fig': (f'{g0(md["value"])} credited on {g2(md["spend"])} of spend, {plural(md["purch"], "purchase")}' if meta else ''),
+             'how': 'Meta counts a sale when someone saw or clicked an ad in the days before buying. It reads high.'},
+            {'name': 'Shopify last click', 'value': (f'{sr:.2f}×' if vd['ok'] and md['spend'] else 'Not in for this view'), 'was': was(f'{srp:.2f}×') if srp else '', 'fig': (f'{g0(paid[2])} from {plural(paid[1], "order")} that arrived from a paid Meta link, whole shop, {rl(vd["frm"], vd["to"])}' if vd['ok'] else ''),
+             'how': 'Shopify only counts the order when the last click before buying was the ad. It reads low.'},
+            {'name': 'All online sales', 'value': (g2(spa) + ' per £1') if spa else 'No ads', 'was': was(g2(spp)) if spp else '', 'fig': f'{g0(cur["on"])} of online frozen sales on {g2(spend)} of ads' if spend else '',
+             'how': 'Every online frozen sale ÷ ad spend, whatever brought the buyer in. This is the Sales per £1 of ads card.'}]
+        o['retFacts'] = [t for t in [
+            f'Cost per purchase, Meta\'s count: {g2(cpp)}' + (f' (was {g2(cppp)})' if has and cppp else '') + '.' if cpp else '',
+            f'Ad spend per online order, all orders: {g2(spend / cur["ono"])}' + (f' (was {g2(prev["ad"] / prev["ono"])})' if has and prev['ono'] and prev['ad'] else '') + '.' if cur['ono'] and spend else '',
+            f'Ads were {pc(spend, cur["on"])} of online sales' + (f' (was {pc(prev["ad"], prev["on"])})' if has and prev['on'] and prev['ad'] else '') + '.' if cur['on'] and spend else '',
+            f'Meta credited {pc(md["value"], cur["on"])} of online sales to the ads.' if meta and cur['on'] and md['value'] else '',
+            f'Of {plural(md["clicks"], "link click")}, {n0(md["lpv"])} loaded the shop, {n0(md["atc"])} added to cart and {n0(md["purch"])} bought, by Meta\'s count.' if meta and md['clicks'] else ''] if t]
+        return o
+
+    def ad_weeks(self):
+        """Ad spend and return week by week (last 12 weeks and the week to date), the same for every view."""
+        cm = monday(self.today); out = []
+        for i in range(12, -1, -1):
+            w = cm - 7 * i * DAY
+            e = min(w + 6 * DAY, self.asof)
+            if w > self.asof or w + 6 * DAY < self.first: continue
+            t = self.agg(w, e); m = [0.0, 0, 0, 0, 0.0]
+            d = w
+            while d <= e:
+                if d in self.adday:
+                    for j in range(5): m[j] += self.adday[d][j]
+                d += DAY
+            if not t['ad'] and not t['on']: continue
+            if m[0] > 0.004: t['ad'] = m[0]
+            out.append({'k': dl(w) + (' (so far)' if w == cm else ''), 'spend': g2(t['ad']), 'on': g0(t['on']), 'orders': n0(t['ono']), 'per': g2(t['on'] / t['ad']) if t['ad'] > 0.004 else '',
+                        'msales': g0(m[4]) if m[0] else '', 'mret': f'{m[4] / m[0]:.2f}×' if m[0] else '', 'purch': n0(m[3]) if m[0] else '', 'cpp': g2(m[0] / m[3]) if m[3] else '',
+                        'src': '' if (m[0] or not t['ad']) else "Matt's sheet", '_per': (t['on'] / t['ad'] if t['ad'] > 0.004 else None)})
+        mx = max((r['_per'] or 0 for r in out), default=0)
+        for r in out: r['w'] = f'{(r["_per"] or 0) / mx * 100:.1f}%' if mx else '0%'; r.pop('_per')
+        return out
 
     def demographics(self, md, mp, sd, nat, tot, has, onote):
         ages = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+']
@@ -819,7 +980,7 @@ class Build:
         chip("B2B, costs, stock (Matt's sheet)", max(wk) if wk else None, auto=False, word='week of ')
         return {'schema': 1, 'generated_at': datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M'), 'stamp': datetime.datetime.now(UK).strftime('%-d %b %Y, %H:%M') + ' UK', 'asof': asof.isoformat(),
                 'pills': [{'k': v['k'], 'label': v['label'], 'sub': v['sub']} for v in V], 'views': [v['k'] for v in V], 'v': {v['k']: v for v in V},
-                'stock': stock, 'tasks': self.tasks(), 'now': targets, 'profit': prof, 'events': self.events(), 'fresh': fresh}
+                'stock': stock, 'tasks': self.tasks(), 'now': targets, 'profit': prof, 'events': self.events(), 'fresh': fresh, 'adWeeks': self.ad_weeks()}
 
 
 def main():
@@ -828,7 +989,7 @@ def main():
     a = ap.parse_args()
     today = D(a.today) if a.today else datetime.datetime.now(UK).date()
     feeds, status = {}, {}
-    for k in ('kobas', 'shopify', 'rtg', 'meta', 'visits', 'asana', 'history'):
+    for k in FEEDS:
         feeds[k] = fz_crypt.load(os.path.join(HERE, k + '.json'))
         status[k] = {'in': feeds[k] is not None, 'at': (feeds[k] or {}).get('generated_at') or (feeds[k] or {}).get('pulled')}
         plain = os.path.join(HERE, k + '.json')      # a plain copy left from before the tab went private: lock it away
