@@ -3,7 +3,7 @@ The Log is what makes the pattern rule work across days: one row per person per 
 import os, json, datetime
 LOG_HEAD = ['Date', 'Region', 'Site', 'Server', 'Key (site | server)', 'Tables served', 'Covers keyed', 'Wrong tables (mistakes)', 'Guests not counted (misses)',
             'Short by 1', 'Short by 2 or more', 'No covers keyed', 'No covers keyed, 2+ guests', 'On pattern', 'Why']
-BILL_HEAD = ['Date', 'Region', 'Site', 'Receipt #', 'Time', 'Table', 'Server', 'Covers keyed', 'Mains', 'Sushi sets', 'Missed', 'Strength', 'Bill (sub-total)', 'Mains and sets ordered']
+BILL_HEAD = ['Date', 'Region', 'Site', 'Receipt #', 'Time', 'Table', 'Server', 'Covers keyed', 'Mains', 'Sushi sets', 'Missed', 'Strength', 'Bill (sub-total)', 'Mains ordered']
 
 
 def _svc():
@@ -46,7 +46,7 @@ def append(sid, day, res, cfg):
         for b in p['bills']:
             agg = {}
             for q, n, _ in b['items']:
-                if rules.classify(n): agg[n] = agg.get(n, 0) + q
+                if rules.classify(n) in ('main', 'kids'): agg[n] = agg.get(n, 0) + q
             bills.append([d, reg(b['site']), b['site'], b['receipt'], b['time'], b['tab'] or '', b['server'], '' if b['covers'] is None else b['covers'], b['mains'], b['sets'],
                           b['short'], b['flag'], b['subtotal'] or 0, ', '.join(f'{q} {n}' for n, q in agg.items())])
     for tab, rows in (('Log', log), ('Bills', bills)):

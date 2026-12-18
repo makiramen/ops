@@ -1,7 +1,7 @@
 """Covers check rules (18/12/2026, Michael). Pure functions, no network.
 
-Minimum guests on a bill = mains + sushi sets. Short = that minimum less the covers keyed. Sides, rolls, nigiri, extras
-and drinks never count, so the figure is a floor. A kids meal is a main (a child is a cover).
+Minimum guests on a bill = mains. Short = that minimum less the covers keyed. Sides, sushi sets, rolls, nigiri, extras
+and drinks never count (18/12/2026 Michael: sets are supplementary to covers, a set to share is normal), so the figure is a floor. A kids meal is a main (a child is a cover).
 Rolls and nigiri are NOT used for anything (18/12/2026 Michael: "we can leave the sushi list alone").
 """
 import re
@@ -34,11 +34,10 @@ def count(items):
 
 
 def flag(covers, mains, sets, kids):
-    """covers None = left blank. -> (flag, covers_short). Flags: OK, Clear, Child not counted, Likely (set),
-    No covers keyed, No covers keyed, 2+ guests."""
-    need = mains + sets
+    """covers None = left blank. -> (flag, covers_short). Flags: OK, Clear, Child not counted, No covers keyed, No covers keyed, 2+ guests.
+    18/12/2026 Michael: a sushi set is supplementary (two covers and a set to share is normal), so sets NEVER count as a guest. Mains only."""
+    need = mains
     if covers is None: return ('No covers keyed, 2+ guests' if need >= 2 else 'No covers keyed'), 0
     if need <= covers: return 'OK', 0
     if mains - kids > covers: return 'Clear', need - covers
-    if mains > covers: return 'Child not counted', need - covers
-    return 'Likely (set)', need - covers
+    return 'Child not counted', need - covers

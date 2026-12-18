@@ -70,7 +70,7 @@ def summary_html(day, res, cfg, notes):
            f'<table style="border-collapse:collapse;width:100%"><tr><th style="{th}">Site, worst first</th><th style="{th}">Tables</th><th style="{th}">Tables short</th>'
            f'<th style="{th}">Covers short</th><th style="{th}">No covers keyed</th><th style="{th}">SPH as keyed</th><th style="{th}">SPH adjusted</th><th style="{th}">SPH lifted by</th><th style="{th}">People on pattern</th></tr>{rows}</table>']
     if notes: out.append('<p style="font-size:13px;color:#1A1A1A"><b>Check:</b></p><ul style="font-size:13px;padding-left:18px">' + ''.join(f'<li>{e(n)}</li>' for n in notes) + '</ul>')
-    out.append(f'<p style="font-size:12px;color:{GREY};line-height:1.45">Minimum guests on a bill = mains (ramen, yakisoba, katsu curry, rice bowls, kids meals) + sushi sets. Short = that minimum less the covers keyed, '
+    out.append(f'<p style="font-size:12px;color:{GREY};line-height:1.45">Minimum guests on a bill = mains only (ramen, yakisoba, katsu curry, rice bowls, kids meals). Sushi sets, rolls and sides never count, because they are shared. Short = that minimum less the covers keyed, '
                f'so it is a floor. Delivery, takeaway, staff tabs, QR pay with no tab and zero value bills are left out. Pattern rule: one single cover miss is not a problem. A person is named when they have '
                f'{cfg["repeat_in_day"]} or more wrong tables in a day, a table short by {cfg["big_miss_covers"]} or more, or wrong tables on {cfg["repeat_days"]} or more of the last {cfg["window_days"]} days. '
                f'The name is the server on the receipt: confirm who keyed the covers in the Kobas audit log before any conversation.</p></div>')
@@ -108,11 +108,11 @@ def site_pdf(day, site, res, cfg, shots=None):
         blk = [Paragraph(e(p['server']), NAME),
                Paragraph(f'<b>Mistakes: {p["events"]}</b> wrong tables out of {p["tables"] + p["blank"]} served. <b>Misses: {p["misses"]}</b> guests not counted.'
                          + (f' {p["blank2"]} with no covers keyed.' if p['blank2'] else '') + f' Why named: {e("; ".join(p["why"]))}.', BODY), Spacer(1, 1.5 * mm)]
-        rows = [['Time', 'Table', 'Receipt', 'Covers\nkeyed', 'Guests\non bill', 'Missed', 'Mains and sets on the bill', 'Bill']]
+        rows = [['Time', 'Table', 'Receipt', 'Covers\nkeyed', 'Guests\non bill', 'Missed', 'Mains on the bill', 'Bill']]
         for b in sorted(p['bills'], key=lambda b: b['time']):
             agg = {}
             for q, n, _ in b['items']:
-                if rules.classify(n): agg[n] = agg.get(n, 0) + q
+                if rules.classify(n) in ('main', 'kids'): agg[n] = agg.get(n, 0) + q
             rows.append([b['time'], Paragraph(e(str(b['tab'] or '')), CELL), str(b['receipt']), 'blank' if b['covers'] is None else str(b['covers']), str(b['need']),
                          str(b['short']) if b['covers'] is not None else 'not keyed', Paragraph(e(', '.join(f'{q} {n}' for n, q in agg.items())), CELL), gbp(b['subtotal'])])
         t = Table(rows, colWidths=[12 * mm, 20 * mm, 17 * mm, 16 * mm, 16 * mm, 15 * mm, 70 * mm, 16 * mm], repeatRows=1)
@@ -141,7 +141,7 @@ def site_pdf(day, site, res, cfg, shots=None):
                 blk.append(g); blk.append(Spacer(1, 2 * mm))
         blk.append(Spacer(1, 4 * mm))
         F.append(KeepTogether(blk[:3])); F.extend(blk[3:])
-    F.append(Paragraph('Guests on bill = mains + sushi sets, a floor. The name is the server on the Kobas receipt. Confirm who keyed the covers in the Kobas audit log (set covers) before any conversation.', SUB))
+    F.append(Paragraph('Guests on bill = mains only, a floor. Sushi sets and sides are not counted. The name is the server on the Kobas receipt. Confirm who keyed the covers in the Kobas audit log (set covers) before any conversation.', SUB))
 
     def foot(c, d):
         c.saveState(); c.setFont('Helvetica', 7.5); c.setFillColor(colors.HexColor(GREY))

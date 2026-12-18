@@ -20,7 +20,7 @@ def run(bills, cfg, history=None):
         pile = sort_bill(b, cfg)
         if pile != 'table': left[pile] += 1; continue
         c = rules.count(b['items']); f, short = rules.flag(b['covers'], c['mains'], c['sets'], c['kids'])
-        T.append(dict(b, **c, flag=f, short=short, need=c['mains'] + c['sets']))
+        T.append(dict(b, **c, flag=f, short=short, need=c['mains']))
     S = {}; P = {}
     for b in T:
         s = S.setdefault(b['site'], collections.Counter()); key = b['site'] + ' | ' + b['server']

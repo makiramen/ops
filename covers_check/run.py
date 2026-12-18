@@ -92,6 +92,9 @@ if MODE == 'test':
     to = [x.strip() for x in (os.environ.get('TEST_TO') or '').split(',') if x.strip()]
     if not to: sys.exit('TEST_TO not set')
     log('email', mail(to, [], '[TEST] ' + subject, body, files), 'attachments', len(files))
+elif MODE == 'record':      # rewrite the named record for a day, no email
+    import record
+    log('record rows', record.append(sid, day, res, cfg) if not logged else 'day already logged')
 elif MODE == 'send':
     log('email owner', mail(cfg['recipients'], [], subject, body, files), 'attachments', len(files))
     out = 0
