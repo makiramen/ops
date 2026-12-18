@@ -107,6 +107,9 @@ jobs:
           def sph_done():
               # 08/12/2026 Michael: AM CC SPH and Individuals feed current = yesterday's upsell day is in data/sph/sph.json
               j = jfile('data/sph/sph.json'); return bool(j) and str((j.get('ups') or {}).get('last', '')) >= D()
+          def frozen_done():
+              # 18/12/2026 Michael: frozen ramen restaurant sales (Kobas) current = yesterday is in marketing/frozen/kobas.json
+              j = jfile('marketing/frozen/kobas.json'); return bool(j) and str(j.get('to', '')) >= D()
           def keyline_done():
               try: return call(f'/contents/keyline/pull-{uk_today().isoformat()}.txt?ref=main', raw=True) is not None
               except Exception: return False
@@ -131,6 +134,8 @@ jobs:
               dict(wf='sph-tab.yml', slots=['06:45', '07:30', '09:00', '11:15'], done=sph_done, always=[]),
               # 10/12/2026 Michael: Promotions tab Kobas feed plus its Google Sheet mirror (KOBAS DATA (AUTO)), on time twice a day
               dict(wf='promotions-kobas.yml', slots=['09:05', '15:05'], done=None, always=['09:05', '15:05']),
+              # 18/12/2026 Michael: Frozen ramen tab, restaurant sales from the Kobas tills (marketing/frozen/kobas.json): yesterday final at 05:40 UK, catch up at 12:10
+              dict(wf='frozen-kobas.yml', slots=['05:40', '12:10'], done=frozen_done, always=['05:40']),
           ]
 
           def at(hhmm):

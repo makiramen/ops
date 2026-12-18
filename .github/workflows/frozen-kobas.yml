@@ -1,0 +1,62 @@
+name: Frozen ramen (Kobas restaurant sales)
+
+# 18 Dec 2026 (Michael): "time start getting the kobas sales auto pulled". Feeds the Restaurants channel of the
+# Frozen ramen tab on the Marketing Hub. Logs into Kobas as the keyline bot user (secrets only), reads the
+# "Frozen Ramen" category of All Item Sales for every venue, by week and by day, and commits
+# marketing/frozen/kobas.json. Replaces the weekly hand count in the RTG KPI sheet. Runs in the cloud, no Mac.
+# Dispatched on time by reliable-scheduler.yml (05:40 and 12:10 UK); the cron below is only the backup.
+on:
+  push:
+    branches: [main]
+    paths: ['marketing/frozen/pull_kobas_frozen.py', '.github/workflows/frozen-kobas.yml']
+  schedule:
+    - cron: '40 5 * * *'
+    - cron: '10 12 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'settled weeks to re-pull besides the week to date'
+        default: '2'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frozen-kobas
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests
+      - name: Pull Kobas
+        env:
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+        run: |
+          python3 marketing/frozen/pull_kobas_frozen.py --out marketing/frozen/kobas.json --refresh "${{ inputs.refresh || '2' }}" 2> /tmp/frozen.err | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          echo '### log tail' >> "$GITHUB_STEP_SUMMARY"; tail -n 40 /tmp/frozen.err >> "$GITHUB_STEP_SUMMARY"
+          tail -n 80 /tmp/frozen.err
+          exit $code
+      - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- marketing/frozen/kobas.json)" ]; then echo "frozen: nothing to ship"; exit 0; fi
+          git config user.name "maki-nori"; git config user.email "michael@makiramen.com"
+          git add marketing/frozen/kobas.json
+          git commit -q -m "Frozen ramen: Kobas pull $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          for i in 1 2 3; do git push "$URL" HEAD:main && exit 0; git fetch "$URL" main && git rebase FETCH_HEAD; done
+          exit 1
