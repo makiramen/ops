@@ -116,4 +116,10 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    ST = os.path.join(HERE, 'shopify_status.json')   # last run's outcome, so a failure can be read without the Actions log (never holds a secret)
+    try:
+        main(); json.dump({'ok': True, 'at': datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M')}, open(ST, 'w'))
+    except SystemExit as e:
+        json.dump({'ok': False, 'at': datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M'), 'error': f'exit {e.code}: secret missing' if e.code == 30 else f'exit {e.code}'}, open(ST, 'w')); raise
+    except Exception as e:
+        json.dump({'ok': False, 'at': datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M'), 'error': str(e)[:900]}, open(ST, 'w')); raise
