@@ -88,5 +88,8 @@ if __name__ == '__main__':
     at = datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M')
     try:
         main(); json.dump({'ok': True, 'at': at}, open(ST, 'w'))
-    except BaseException as e:
-        json.dump({'ok': False, 'at': at, 'error': f'{type(e).__name__}: {e}'[:900]}, open(ST, 'w')); raise
+    except Exception as e:
+        # soft fail: the tab still builds without visits, and a red run would email Michael twice a day for nothing
+        json.dump({'ok': False, 'at': at, 'error': f'{type(e).__name__}: {e}'[:900]}, open(ST, 'w'))
+        denied = 'ACCESS_DENIED' in str(e)
+        print('- Shopify visits: ' + ('the app needs Level 2 customer data access in the Shopify Dev Dashboard (name, email, phone) before Shopify lets it read analytics' if denied else f'failed, kept as they were ({str(e)[:160]})'))

@@ -742,6 +742,7 @@ class Build:
                 elif due: status, col, order = 'OPEN', 'grey', (1, t['d'])
                 else: status, col, order = 'NO DATE', 'grey', (2, t['n']); st['nodate'] += 1
                 o = (t.get('o') or '').split(' ')[0]
+                if '@' in o: o = o.split('@')[0].split('.')[0].capitalize()
                 rows.append({'name': t['n'], 'url': t.get('u') or p['url'], 'owner': o or 'Nobody', 'section': t.get('s') or '', 'due': dl(due) if due else 'No date', 'done': bool(t['c']), 'status': status,
                              'bg': BADGE[col][0], 'fg': BADGE[col][1], '_o': order})
             rows.sort(key=lambda r: (r['_o'][0], r['_o'][1] if r['_o'][0] != 3 else ''), reverse=False)
