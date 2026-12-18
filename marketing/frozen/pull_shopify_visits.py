@@ -84,4 +84,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    ST = os.path.join(HERE, 'visits_status.json')   # last run's outcome, readable without the Actions log (never holds a secret or a figure)
+    at = datetime.datetime.now(UK).strftime('%Y-%m-%d %H:%M')
+    try:
+        main(); json.dump({'ok': True, 'at': at}, open(ST, 'w'))
+    except BaseException as e:
+        json.dump({'ok': False, 'at': at, 'error': f'{type(e).__name__}: {e}'[:900]}, open(ST, 'w')); raise

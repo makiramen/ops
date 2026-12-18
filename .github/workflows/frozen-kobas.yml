@@ -91,7 +91,7 @@ jobs:
         run: |
           # only encrypted files and the two status files are ever added; -u stages the removal of old plain copies
           git add -u marketing/frozen
-          git add marketing/frozen/*.enc.json marketing/frozen/status.json marketing/frozen/shopify_status.json 2>/dev/null || true
+          git add marketing/frozen/*.enc.json marketing/frozen/*status.json 2>/dev/null || true
           for f in kobas shopify rtg meta visits asana history; do
             if git ls-files --error-unmatch "marketing/frozen/$f.json" >/dev/null 2>&1 && [ -f "marketing/frozen/$f.json" ]; then echo "::warning::$f.json is still in the clear (the state secret is missing?)"; fi
           done
