@@ -96,7 +96,7 @@ def pull_site(k, site, vid, day, threads=4):
                 g = k.s.get(BASE + '/epos/receipt.php', params={'v': vid, 'r': r}, timeout=60)
                 if g.status_code == 200 and 'user_sign_in' not in g.text:
                     p = parse_receipt(g.text)
-                    if p is not None: p.update(site=site, receipt=r); return p
+                    if p is not None: p.update(site=site, receipt=r, html=g.text); return p
             except Exception:
                 pass
             time.sleep(1 + attempt)

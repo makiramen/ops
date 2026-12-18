@@ -52,3 +52,21 @@ def append(sid, day, res, cfg):
     for tab, rows in (('Log', log), ('Bills', bills)):
         if rows: svc.values().append(spreadsheetId=sid, range=f"'{tab}'!A1", valueInputOption='RAW', insertDataOption='INSERT_ROWS', body={'values': rows}).execute()
     return len(log), len(bills)
+
+
+def sent(sid, day):
+    svc = _svc()
+    have = {s['properties']['title'] for s in svc.get(spreadsheetId=sid, fields='sheets.properties.title').execute()['sheets']}
+    if 'Runs' not in have: return False
+    rows = svc.values().get(spreadsheetId=sid, range="'Runs'!A2:B").execute().get('values', [])
+    return any(r and r[0] == day.isoformat() for r in rows)
+
+
+def mark_sent(sid, day, what):
+    svc = _svc()
+    have = {s['properties']['title'] for s in svc.get(spreadsheetId=sid, fields='sheets.properties.title').execute()['sheets']}
+    if 'Runs' not in have:
+        svc.batchUpdate(spreadsheetId=sid, body={'requests': [{'addSheet': {'properties': {'title': 'Runs'}}}]}).execute()
+        svc.values().update(spreadsheetId=sid, range="'Runs'!A1", valueInputOption='RAW', body={'values': [['Trading day', 'Emailed (UTC)', 'What went out']]}).execute()
+    svc.values().append(spreadsheetId=sid, range="'Runs'!A1", valueInputOption='RAW', insertDataOption='INSERT_ROWS',
+                        body={'values': [[day.isoformat(), datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', what]]}).execute()

@@ -2,18 +2,24 @@ name: Covers check (every corporate site, every sit in bill)
 
 # 18/12/2026 (Michael): run the covers check offline every day for all the Makis, email a summary, attach one document per
 # problem site with only the person, the mistakes and the misses. Kobas bot login, no Mac, no browser, no Claude session.
-# NOT ON A SCHEDULE YET: thresholds, recipients and the named record are waiting on Michael (covers_check/config.json).
+# Live from 18/12/2026: dispatched at 07:00 UK by reliable-scheduler.yml (cron below is only the backup). A day is emailed once:
+# the Runs tab of the private record sheet is the marker, so a second run the same morning sends nothing.
 # The repo is public: this job prints group totals only, uploads no artifact and commits nothing. Names leave only by
 # email (Gmail SMTP) and to the private record sheet.
 on:
+  schedule:
+    - cron: '20 7 * * *'
   workflow_dispatch:
     inputs:
       day:
         description: 'Trading day YYYY-MM-DD. Empty = yesterday (UK)'
         default: ''
       mode:
-        description: 'dry (send nothing) | test (email TEST_TO only) | send'
-        default: 'dry'
+        description: 'send | dry (send nothing) | test (email the ops mailbox only)'
+        default: 'send'
+      audience:
+        description: 'all (Michael + each Area Manager) | owner (Michael only, a preview)'
+        default: 'all'
 
 permissions:
   contents: read
@@ -31,7 +37,9 @@ jobs:
         with: { fetch-depth: 1, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install --quiet requests reportlab google-auth google-api-python-client
+      - run: |
+          pip install --quiet requests reportlab google-auth google-api-python-client playwright
+          python -m playwright install --with-deps chromium >/dev/null
       - name: Covers check
         env:
           TZ: Europe/London
@@ -43,5 +51,6 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
           TEST_TO: ${{ secrets.GMAIL_USER }}
           DAY: ${{ inputs.day }}
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'send' }}
+          AUDIENCE: ${{ inputs.audience || 'all' }}
         run: python3 covers_check/run.py

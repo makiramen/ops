@@ -35,6 +35,13 @@ def mail(to, cc, subject, body, files):
 
 
 if MODE == 'send' and not cfg['recipients']: sys.exit('recipients not set in covers_check/config.json: nothing sent')
+AUDIENCE = (os.environ.get('AUDIENCE') or 'all').strip().lower()      # all = Michael + each Area Manager. owner = Michael only (a preview)
+sid = cfg.get('record_sheet_id') or ''; HAVE_SA = bool(os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON'))
+if MODE == 'send' and AUDIENCE == 'all' and sid and HAVE_SA and not os.environ.get('FORCE'):
+    try:
+        import record
+        if record.sent(sid, day): log('already emailed for', day, ': nothing to do'); sys.exit(0)
+    except Exception as e: log('sent check failed', type(e).__name__)
 k = KR.Kobas()
 if not k.login():
     if MODE == 'send': mail(cfg['recipients'], [], f'Covers check {report.uk(day)}: could not run', '<p>The Kobas login failed, so the covers check did not run today. Nothing was checked.</p>', [])
@@ -50,8 +57,8 @@ for site in SITES:
         notes.append(f'{report.label(cfg, site)}: could not be read from Kobas ({type(e).__name__}). Not in the figures.'); C['sites_failed'] += 1
         log('site failed', site, type(e).__name__, str(e)[:120] if isinstance(e, RuntimeError) else '')
 
-hist, logged, sid = {}, False, cfg.get('record_sheet_id') or ''
-if sid and os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON'):
+hist, logged = {}, False
+if sid and HAVE_SA:
     try:
         import record
         hist, logged = record.history(sid, day, cfg['window_days'])
@@ -69,18 +76,37 @@ if MODE == 'dry':
     log('totals', {x: (round(v, 2) if isinstance(v, float) else v) for x, v in t.items() if x != 'sales'}, 'problem sites', len(prob), 'sites over limit', over,
         'new dishes', len(res['new_dishes']))
 body = report.summary_html(day, res, cfg, notes)
-files = [(f'Covers check {report.label(cfg, c)} {day.isoformat()}.pdf', report.site_pdf(day, c, res, cfg)) for c in prob]
+pics = {}
+if MODE != 'dry' or os.environ.get('SHOTS'):
+    try:
+        import shots
+        want = {(b['site'], str(b['receipt'])): b['html'] for p in res['people'] if p['listed'] and p['site'] in prob for b in p['bills'] if b.get('html')}
+        pics = shots.render(want); log('bill pictures', len(pics), 'of', len(want))
+        if len(pics) < len(want): notes.append(f'{len(want) - len(pics)} bill pictures could not be made. Those bills are still in the tables.')
+    except Exception as e:
+        notes.append('The bill pictures could not be made today. The bills are still listed in each document.'); log('shots failed', type(e).__name__)
+files = [(f'Covers check {report.label(cfg, c)} {day.isoformat()}.pdf', report.site_pdf(day, c, res, cfg, pics)) for c in prob]
+body = report.summary_html(day, res, cfg, notes)
 subject = f'Covers check {report.uk(day)}: ' + (f'{len(prob)} site{"s" if len(prob) != 1 else ""} with a problem' if prob else 'no problem sites')
 if MODE == 'test':
     to = [x.strip() for x in (os.environ.get('TEST_TO') or '').split(',') if x.strip()]
     if not to: sys.exit('TEST_TO not set')
     log('email', mail(to, [], '[TEST] ' + subject, body, files), 'attachments', len(files))
 elif MODE == 'send':
-    log('email', mail(cfg['recipients'], cfg.get('cc') or [], subject, body, files), 'attachments', len(files))
-    if sid and not logged:
+    log('email owner', mail(cfg['recipients'], [], subject, body, files), 'attachments', len(files))
+    out = 0
+    if AUDIENCE == 'all':
+        for region, to in (cfg.get('region_recipients') or {}).items():
+            mine = [(n, d) for (n, d), c in zip(files, prob) if c in cfg['regions'].get(region, [])]
+            intro = (f'<p style="font-family:Helvetica,Arial,sans-serif;font-size:14px">{region}: ' + (f'{len(mine)} of your sites have a document attached. Names are inside, so keep them confidential. '
+                     'Please go through each one with the GM, and check the Kobas audit log before speaking to anyone named.' if mine else 'none of your sites has a document today. The group picture is below.') + '</p>')
+            try: log('email region', mail(to, [], subject, intro + body, mine), 'attachments', len(mine)); out += 1
+            except Exception as e: log('region email failed', type(e).__name__)
+    if sid and HAVE_SA:
         try:
             import record
-            log('record rows', record.append(sid, day, res, cfg))
+            if not logged: log('record rows', record.append(sid, day, res, cfg))
+            else: log('record: day already logged, not written again')
+            if AUDIENCE == 'all': record.mark_sent(sid, day, f'owner + {out} regions, {len(files)} documents')
         except Exception as e: log('record write failed', type(e).__name__)
-    elif logged: log('record: day already logged, not written again')
 log('done')

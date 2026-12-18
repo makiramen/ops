@@ -5,7 +5,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 import rules
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether, Image
+from reportlab.lib.utils import ImageReader
 
 ORANGE = '#F26B21'      # Maki orange. Never pink or crimson.
 INK = '#1A1A1A'; GREY = '#6B6B6B'; LINE = '#E3E3E3'; TINT = '#FFF3EA'
@@ -45,13 +46,27 @@ def summary_html(day, res, cfg, notes):
     bullets = [f'<b>{t["short_tables"]} of {t["tables"]:,} tables ({pct:.1f}%)</b> were keyed with fewer covers than the food ordered. At least {t["covers_short"]} guests were not counted.',
                f'SPH for the day: <b>{gbp(t["sph"])} as keyed, {gbp(t["sph_adj"])}</b> once the missing guests are added back.',
                (f'SPH lifted by more than {gbp(lim)}: <b>' + ', '.join(f'{e(label(cfg, c))} ({gbp(S[c]["impact"])})' for c in over) + '</b>.') if over else f'No site had SPH lifted by more than {gbp(lim)}.',
-               (f'<b>{len(prob)} site{"s" if len(prob) != 1 else ""} with a problem</b>: ' + ', '.join(e(label(cfg, c)) for c in prob) + f'. One document each is attached, with the {sum(S[c]["listed"] for c in prob)} people on the pattern rule named inside.') if prob else 'No site has a problem today. No documents attached.',
+               (f'<b>{len(prob)} site{"s" if len(prob) != 1 else ""} with a problem</b>: ' + ', '.join(e(label(cfg, c)) for c in prob) + f'. Each Area Manager gets a document for their own sites, with the people on the pattern rule named inside ({sum(S[c]["listed"] for c in prob)} across the group).') if prob else 'No site has a problem today. No documents.',
                f'{t["one_off"]} people had a one off single cover miss. That is not treated as a problem and they are not named.',
                f'{t["blank"]} tables had no covers keyed at all ({t["blank2"]} of them with two or more guests on the bill).']
+    R = {}
+    for r, codes in cfg['regions'].items():
+        ss = {c: S[c] for c in codes if c in S}
+        if ss: R[r] = dict(totals(ss), sites=len(ss), sites_short=sum(1 for x in ss.values() if x['short_tables']))
+    n_sites = sum(1 for x in S.values() if x['short_tables']); n_reg = sum(1 for x in R.values() if x['short_tables'])
+    spread = (f'<div style="background:{TINT};border-left:5px solid {ORANGE};padding:10px 14px;font-size:14px;line-height:1.5;margin:10px 0">'
+              f'<b>This is not one site or one region.</b> Covers were keyed short at <b>{n_sites} of {len(S)} sites across {n_reg} of {len(R)} regions</b> on this day. '
+              f'It is a group wide habit that every region needs to work on: covers keyed when the table is opened, children counted, covers never left blank.</div>') if n_sites > 1 else ''
+    rrows = ''.join(f'<tr><td style="{td}"><b>{e(r)}</b></td><td style="{td}">{x["sites_short"]} of {x["sites"]}</td><td style="{td}">{x["tables"]:,}</td><td style="{td}">{x["short_tables"]}</td>'
+                    f'<td style="{td}">{x["covers_short"]}</td><td style="{td}">{gbp(x["sph"])}</td><td style="{td}">{gbp(x["sph_adj"])}</td></tr>' for r, x in R.items())
+    rtable = (f'<table style="border-collapse:collapse;width:100%;margin-bottom:14px"><tr><th style="{th}">Region</th><th style="{th}">Sites with short tables</th><th style="{th}">Tables</th>'
+              f'<th style="{th}">Tables short</th><th style="{th}">Covers short</th><th style="{th}">SPH as keyed</th><th style="{th}">SPH adjusted</th></tr>{rrows}</table>')
     out = [f'<div style="font-family:Helvetica,Arial,sans-serif;color:{INK};max-width:820px">',
            f'<div style="border-top:5px solid {ORANGE};padding-top:10px"><span style="font-size:20px;font-weight:bold">Covers check</span>'
            f'<span style="font-size:13px;color:{GREY}"> &nbsp;{uk(day)}, {len(S)} corporate sites, every sit in bill read from the Kobas receipt</span></div>',
+           spread,
            '<ul style="font-size:14px;line-height:1.5;padding-left:18px">' + ''.join(f'<li>{b}</li>' for b in bullets) + '</ul>',
+           rtable,
            f'<table style="border-collapse:collapse;width:100%"><tr><th style="{th}">Site, worst first</th><th style="{th}">Tables</th><th style="{th}">Tables short</th>'
            f'<th style="{th}">Covers short</th><th style="{th}">No covers keyed</th><th style="{th}">SPH as keyed</th><th style="{th}">SPH adjusted</th><th style="{th}">SPH lifted by</th><th style="{th}">People on pattern</th></tr>{rows}</table>']
     if notes: out.append('<p style="font-size:13px;color:#1A1A1A"><b>Check:</b></p><ul style="font-size:13px;padding-left:18px">' + ''.join(f'<li>{e(n)}</li>' for n in notes) + '</ul>')
@@ -62,7 +77,7 @@ def summary_html(day, res, cfg, notes):
     return '\n'.join(out)
 
 
-def site_pdf(day, site, res, cfg):
+def site_pdf(day, site, res, cfg, shots=None):
     """-> PDF bytes. Only the people on the pattern rule, their mistakes (wrong tables) and their misses (guests not counted)."""
     s = res['sites'][site]; ppl = sorted([p for p in res['people'] if p['site'] == site and p['listed']], key=lambda p: (-p['misses'], -p['events'], p['server']))
     buf = io.BytesIO()
@@ -95,7 +110,26 @@ def site_pdf(day, site, res, cfg):
                                ('LINEBELOW', (0, 0), (-1, 0), 1.1, colors.HexColor(ORANGE)), ('LINEBELOW', (0, 1), (-1, -1), 0.4, colors.HexColor(LINE)),
                                ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 2.5), ('BOTTOMPADDING', (0, 0), (-1, -1), 2.5),
                                ('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 3), ('FONT', (5, 1), (5, -1), 'Helvetica-Bold', 8.5)]))
-        blk.append(t); blk.append(Spacer(1, 5 * mm))
+        blk.append(t); blk.append(Spacer(1, 3 * mm))
+        cells = []
+        for b in sorted(p['bills'], key=lambda b: b['time']):
+            img = (shots or {}).get((site, str(b['receipt'])))
+            if not img: continue
+            try:
+                w0, h0 = ImageReader(io.BytesIO(img)).getSize(); w = 56 * mm; h = w * h0 / w0
+                if h > 205 * mm: w, h = w * 205 * mm / h, 205 * mm
+                cells.append([Image(io.BytesIO(img), width=w, height=h), Paragraph(f'Receipt {e(str(b["receipt"]))}, table {e(str(b["tab"] or ""))}, {b["time"]}', CELL)])
+            except Exception:
+                continue
+        if cells:
+            blk.append(Paragraph('<b>The bills</b>', BODY)); blk.append(Spacer(1, 1.5 * mm))
+            for i in range(0, len(cells), 3):
+                row = cells[i:i + 3] + [''] * (3 - len(cells[i:i + 3]))
+                g = Table([row], colWidths=[60.6 * mm] * 3)
+                g.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 2), ('RIGHTPADDING', (0, 0), (-1, -1), 2),
+                                       ('BOX', (0, 0), (-1, -1), 0.4, colors.HexColor(LINE)), ('INNERGRID', (0, 0), (-1, -1), 0.4, colors.HexColor(LINE))]))
+                blk.append(g); blk.append(Spacer(1, 2 * mm))
+        blk.append(Spacer(1, 4 * mm))
         F.append(KeepTogether(blk[:3])); F.extend(blk[3:])
     F.append(Paragraph('Guests on bill = mains + sushi sets, a floor. The name is the server on the Kobas receipt. Confirm who keyed the covers in the Kobas audit log (set covers) before any conversation.', SUB))
 
