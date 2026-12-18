@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """build_frozen.py: builds the Frozen ramen tab of the Marketing Hub from the feeds (18 Dec 2026, Michael).
 
-Reads the feeds beside it (kobas, shopify, rtg, meta, visits, asana: kept encrypted at rest, see fz_crypt.py) and writes
-data.json, which the tab reads. No password on the tab (Michael, 18 Dec 2026). Nothing is hand rolled and no date is fixed: every view is worked out from today's
+Reads the private feeds beside it (kobas, shopify, rtg, meta, visits, asana: see fz_crypt.py) and writes data.enc.json,
+which only the tab password opens. Nothing is hand rolled and no date is fixed: every view is worked out from today's
 date, so new weeks and new months appear by themselves.
 
 Views: Current week, Last week, Week before, Last 4 weeks, every calendar month, Year to date, All time.
@@ -836,8 +836,7 @@ def main():
     cfg = json.load(open(os.path.join(HERE, 'config.json'), encoding='utf-8'))
     B = Build(today, feeds, cfg)
     data = B.run()
-    # 18 Dec 2026, 18:26 Dubai (Michael): no password on the tab. The data is published in the clear.
-    out = os.path.join(HERE, 'data.json'); json.dump(data, open(out + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(out + '.tmp', out)
+    fz_crypt.seal_public(data, os.path.join(HERE, 'data.enc.json'))
     if a.plain: json.dump(data, open(a.plain, 'w'), ensure_ascii=False)
     # status.json is public on purpose: no figures, only whether each feed arrived, so a broken run can be seen from outside
     json.dump({'ok': True, 'built': data['generated_at'], 'asof': data['asof'], 'views': len(data['views']), 'feeds': status}, open(os.path.join(HERE, 'status.json'), 'w'), indent=1)
