@@ -8,7 +8,7 @@ orders already in the file and now outside the window are kept, so the history g
 Weeks before the file's first order come from Matt's RTG KPI sheet (rtg.json), Michael's ruling.
 
 Frozen = line items whose title contains "pack" (the 15 bundles). Cook book and gift cards are left out.
-No names, emails or addresses are written. Postcodes are kept as outward code counts per week only.
+No names, emails or addresses are written (customer data access on the app: orders and address only, granted 18 Dec 2026). Postcodes are kept as outward code counts per week only.
 
 shopify.json:
   orders  {order name: [date (UK), frozen_sales, shipping, refunded, new 1/0, cancelled 1/0, [[title, qty], ...]]}
