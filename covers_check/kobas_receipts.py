@@ -51,9 +51,11 @@ def parse_receipt(page):
     """-> dict server, covers (None when the line is absent), tab, time, items [(qty, name, unit price)], subtotal, discounts, staff.
     None when the page is not a receipt."""
     L = _text(page)
-    if not any(x.lower().startswith('server:') for x in L): return None
+    if not any(re.match(r'(server|time|tab|covers):|sub-?total|total\b', x, re.I) for x in L): return None
     o = {'server': '', 'covers': None, 'tab': None, 'time': '', 'items': [], 'subtotal': None, 'discounts': [], 'staff': False}
-    end = next((i for i, x in enumerate(L) if re.match(r'sub-?total', x, re.I)), len(L))
+    isub = next((i for i, x in enumerate(L) if re.match(r'sub-?total', x, re.I)), None)
+    itot = next((i for i, x in enumerate(L) if re.match(r'total\b', x, re.I)), None)      # a bill with no service charge prints TOTAL only
+    end = min([i for i in (isub, itot) if i is not None], default=len(L))
     for i, x in enumerate(L):
         low = x.lower()
         if low.startswith('server:'): o['server'] = x.split(':', 1)[1].strip()
@@ -73,9 +75,11 @@ def parse_receipt(page):
         elif i + 1 < end and (_gbp(L[i + 1]) or 0) < 0 and _gbp(x) is None and not re.match(r'(time|server|covers|tab):', x, re.I):
             o['discounts'].append(x)
         i += 1
-    for j in range(end, min(end + 3, len(L))):
-        v = _gbp(L[j])
-        if v is not None: o['subtotal'] = v; break
+    for start in (isub, itot):
+        if start is None or o['subtotal'] is not None: continue
+        for j in range(start, min(start + 4, len(L))):
+            v = _gbp(L[j])
+            if v is not None: o['subtotal'] = v; break
     o['staff'] = bool(re.search(r'staff', ' '.join(o['discounts']) + ' ' + (o['tab'] or ''), re.I))
     return o
 
