@@ -7,7 +7,8 @@ Rolls and nigiri are NOT used for anything (18/12/2026 Michael: "we can leave th
 import re
 
 MAIN_RX = re.compile(r'ramen|tonkotsu|tantan|paitan|\bhell\b|yaki ?soba|katsu curry|teriyaki rice|black pepper (beef|chicken)'
-                     r'|tom ?yum|halal steak tataki|kids bento', re.I)
+                     r'|tom ?yum|halal steak tataki|kids bento'
+                     r'|vegantan|^\s*vegan (chicken|tofu)\s*$|christmas set menu', re.I)      # 18/12/2026 Michael: count these as a main
 NOT_MAIN_RX = re.compile(r'^\s*(extra|frozen)\b|\broll\b|nigiri|sashimi|hosomaki|cook book|voucher', re.I)
 KIDS_RX = re.compile(r'kids bento', re.I)
 SET_RX = re.compile(r'\bset\s*$', re.I)

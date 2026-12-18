@@ -94,6 +94,16 @@ def site_pdf(day, site, res, cfg, shots=None):
     F.append(Paragraph(f'{uk(day)}. Confidential: MD, CEO and the Area Manager for {e(region_of(cfg, site))} only.', SUB)); F.append(Spacer(1, 3 * mm))
     lift = f'SPH {gbp(s["sph"])} as keyed, {gbp(s["sph_adj"])} with the missing guests added back: lifted by <b>{gbp(s["impact"])}</b>.'
     F.append(Paragraph(f'{lift} {s["short_tables"]} of {s["tables"]} tables keyed short, at least {s["covers_short"]} guests not counted.', BODY)); F.append(Spacer(1, 4 * mm))
+    if ppl:
+        top = [['People named', 'Mistakes\n(wrong tables)', 'Misses\n(guests not counted)', 'Tables\nserved', 'Why named']]
+        for p in ppl: top.append([Paragraph(f'<b>{e(p["server"])}</b>', BODY), str(p['events']), str(p['misses']), str(p['tables'] + p['blank']), Paragraph(e('; '.join(p['why'])), CELL)])
+        tt = Table(top, colWidths=[42 * mm, 24 * mm, 30 * mm, 18 * mm, 68 * mm], repeatRows=1)
+        tt.setStyle(TableStyle([('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 8), ('FONT', (0, 1), (-1, -1), 'Helvetica', 9.5), ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor(INK)),
+                                ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor(TINT)), ('LINEBELOW', (0, 0), (-1, 0), 1.1, colors.HexColor(ORANGE)),
+                                ('LINEBELOW', (0, 1), (-1, -1), 0.4, colors.white), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
+        F.append(tt); F.append(Spacer(1, 6 * mm))
+    else:
+        F.append(Paragraph('Nobody is on the pattern rule today. The site is here because of the SPH effect.', BODY)); F.append(Spacer(1, 4 * mm))
     for p in ppl:
         blk = [Paragraph(e(p['server']), NAME),
                Paragraph(f'<b>Mistakes: {p["events"]}</b> wrong tables out of {p["tables"] + p["blank"]} served. <b>Misses: {p["misses"]}</b> guests not counted.'
