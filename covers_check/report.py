@@ -71,7 +71,7 @@ def summary_html(day, res, cfg, notes):
            f'<th style="{th}">Covers short</th><th style="{th}">No covers keyed</th><th style="{th}">SPH as keyed</th><th style="{th}">SPH adjusted</th><th style="{th}">SPH lifted by</th><th style="{th}">People on pattern</th></tr>{rows}</table>']
     if notes: out.append('<p style="font-size:13px;color:#1A1A1A"><b>Check:</b></p><ul style="font-size:13px;padding-left:18px">' + ''.join(f'<li>{e(n)}</li>' for n in notes) + '</ul>')
     out.append(f'<p style="font-size:12px;color:{GREY};line-height:1.45">Minimum guests on a bill = mains only (ramen, yakisoba, katsu curry, rice bowls, kids meals). Sushi sets, rolls and sides never count, because they are shared. Short = that minimum less the covers keyed, '
-               f'so it is a floor. Delivery, takeaway, staff tabs, QR pay with no tab and zero value bills are left out. Pattern rule: one single cover miss is not a problem. A person is named when they have '
+               f'so it is a floor. Delivery, takeaway, staff tabs, QR pay with no tab, zero value bills and split bills (table 4a and 4b at the same time) are left out. Pattern rule: one single cover miss is not a problem. A person is named when they have '
                f'{cfg["repeat_in_day"]} or more wrong tables in a day, a table short by {cfg["big_miss_covers"]} or more, or wrong tables on {cfg["repeat_days"]} or more of the last {cfg["window_days"]} days. '
                f'The name is the server on the receipt: confirm who keyed the covers in the Kobas audit log before any conversation.</p></div>')
     return '\n'.join(out)

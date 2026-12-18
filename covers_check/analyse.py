@@ -1,5 +1,5 @@
 """Covers check: turn the day's bills into site figures, per person figures and the pattern verdict. No network."""
-import collections
+import re, collections
 import rules
 
 
@@ -11,13 +11,37 @@ def sort_bill(b, cfg):
     return 'table'
 
 
+SPLIT_RX = re.compile(r'^(.*?\d)\s*([a-z])$', re.I)
+
+
+def _mins(t):
+    try: h, m = t.split(':'); return int(h) * 60 + int(m)
+    except Exception: return None
+
+
+def split_bills(bills, window=120):
+    """18/12/2026 Michael: a split bill (table 4a and 4b at the same time) is left out, because the covers are shared between the parts.
+    -> set of ids of bills whose table has a sibling (same table, another letter) within `window` minutes."""
+    G = {}
+    for b in bills:
+        m = SPLIT_RX.match(re.sub(r'\s*\(.*?\)\s*$', '', (b.get('tab') or '').strip()))
+        if m: G.setdefault((b['site'], m.group(1).lower().replace(' ', '')), []).append((m.group(2).lower(), _mins(b.get('time') or ''), id(b)))
+    out = set()
+    for parts in G.values():
+        for s1, t1, i1 in parts:
+            if any(s2 != s1 and (t1 is None or t2 is None or abs(t1 - t2) <= window) for s2, t2, _ in parts): out.add(i1)
+    return out
+
+
 def run(bills, cfg, history=None):
     """bills: parsed eat in receipts. history: {key: [{'date','events','misses'}]} for the days BEFORE this one inside the window.
     -> dict with left_out, sites, people, new_dishes."""
     history = history or {}
     left = collections.Counter(); T = []
+    splits = split_bills(bills)
     for b in bills:
         pile = sort_bill(b, cfg)
+        if pile == 'table' and id(b) in splits: pile = 'split_bill'
         if pile != 'table': left[pile] += 1; continue
         c = rules.count(b['items']); f, short = rules.flag(b['covers'], c['mains'], c['sets'], c['kids'])
         T.append(dict(b, **c, flag=f, short=short, need=c['mains']))
