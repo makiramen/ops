@@ -14,7 +14,8 @@ KIDS_RX = re.compile(r'kids bento', re.I)
 SET_RX = re.compile(r'\bset\s*$', re.I)
 # A per person set menu (Christmas Set Menu). Its main is rung as its own line too, so the menu line must not be added on top
 # (18/12/2026: M3 preorder of 10 was read as 20 guests). Guests = whichever is higher, the mains or the set menus.
-MENU_RX = re.compile(r'set menu', re.I)
+# 19/12/2026 (Michael): '£18 Lunch' is a lunch deal, one per guest, treated the same way.
+MENU_RX = re.compile(r'set menu|£\s*\d+\s+lunch\b', re.I)
 
 
 def classify(name):
