@@ -151,6 +151,11 @@ def main():
     # so not a doubled-sales day). Keyed dd/mm/yyyy -> reason. Lifts the ceiling for that day only, and backfills the day if
     # it has aged out of the D-2..D window. First case: Fri 06/11/2026 at £26.23, held since 07/11.
     FLEET_OK = ACCEPTED_COVERS.pop("fleet_spend_accepted", None) or {}
+    # 19/12/2026 (Michael: "push the control centre even if Maki 8 is missing and haven't closed yet"). Sites he has said
+    # to ship a day WITHOUT, keyed dd/mm/yyyy -> [codes]. Lifts the gate for that site on that day only, and only while its
+    # Actual is still zero/blank: the day ships with the site named under gaps.no_sales (never a zero), and the next runs
+    # (the day stays in the D-2..D rebuild window) fill it in once the site has cashed up.
+    LATE_OK = ACCEPTED_COVERS.pop("ship_without", None) or {}
     def ramen_lo(dt):
         try:
             iso = datetime.datetime.strptime(dt, "%d/%m/%Y").date().isoformat()
@@ -161,6 +166,11 @@ def main():
     def buildable(dt):
         """Return (ok, why, fleet_avg_spend, per_site_flags) for a dd/mm/yyyy date."""
         vr = by_date.get(dt, {}); live_venues = live_on(dt)
+        late = {v for v in live_venues if PC.VENUE_TO_CODE[v] in LATE_OK.get(dt, []) and (v not in vr or (money(vr[v][iact]) or 0) <= 0)}
+        if late:
+            live_venues = live_venues - late
+            msg = f"{iso_of(dt)} SHIPPED WITHOUT {', '.join(sorted(PC.VENUE_TO_CODE[v] for v in late))}: no sales filed yet, accepted by Michael for this day only. Fills in on the next run once cashed up."
+            if msg not in R["warnings"]: R["warnings"].append(msg)
         missing = sorted(live_venues - set(vr))
         if missing: return False, f"venues missing on {dt}: {missing}", None, []
         blank = [v for v in live_venues if (money(vr[v][iact]) or 0) <= 0]
