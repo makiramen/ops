@@ -3,8 +3,9 @@ Reads only files already in this repo (site_cc/data/<site>/*.json and data/all_s
 Writes data/okr_feed/restaurant_<YYYY-MM>.json: one figure per Auto KR per region for the month (month to date for the current month).
 It does NOT write to any Google Sheet. The sheet writer is a separate step that runs only after Michael's yes.
 
-Rulings (Michael, 21/12/2026): Mapal = compliance %; variance = share of sites inside 5%; Google = the month's reviews;
-Ikigai 2 judged alone on SPH; Maki Nori out; franchise separate; returning = members with 2+ visits in the month;
+Rulings (Michael, 21/12/2026): Mapal = compliance %; variance = pooled (each site week's absolute % weighted by its sales, KR stays within 5%);
+Google = the month's reviews; a shut day carries no target; H&S and fire = site_cc ppm.json items in date (not the AMs' manual trackers);
+Ikigai 2 judged alone on SPH; Maki Nori out; franchise separate; returning = members with 2+ visits in the month (data/okr_feed/trifft_<month>.json, built by pull_trifft.py);
 daily data wherever it exists, weekly data counts in the month of the week's Monday; regional figures are pooled, not averaged.
 Usage: python3 okr_feed/restaurant.py 2026-11 [--sites]"""
 import json,os,sys,glob,datetime,collections
@@ -51,6 +52,10 @@ def site_month(code,ym):
     fv=[abs(g(r,'fv')) for r in wk if g(r,'fv') is not None];dv=[abs(g(r,'dv')) for r in wk if g(r,'dv') is not None]
     o['fv']=sum(fv)/len(fv) if fv else None;o['dv']=sum(dv)/len(dv) if dv else None
     o['fv_in']=None if not fv else all(x<=5 for x in fv);o['dv_in']=None if not dv else all(x<=5 for x in dv)
+    # pooled variance: each stocktake week's absolute % weighted by that week's sales
+    for n in('fv','dv'):
+        ww=[(abs(g(r,n)),g(r,'sales')) for r in wk if g(r,n) is not None and g(r,'sales')]
+        o[n+'_num']=sum(a*b for a,b in ww);o[n+'_den']=sum(b for _,b in ww)
     wl=jtry(*D,'labour.json') or {}
     o['ml_labour']=sum(v[1] or 0 for d,v in wl.get('d',{}).items() if inm(d) and v[1]);
     o['ml_sales']=sum(g(r,'sales') or 0 for r in wk if (wl.get('d',{}).get(r[0]) or [0,0])[1])
@@ -76,18 +81,15 @@ def site_month(code,ym):
     for r in (jtry(*D,'mapal.json') or {}).get('f',[]):
         if inm(r[0]) and r[2] is not None:F[r[1]].append(r[2])
     o['forms']={k:[round(sum(v)/len(v),1),len(v)] for k,v in F.items()}
-    # H&S and fire compliance tracker: [item, owner, last done, months, note]; in date at month end
-    end=(datetime.date.fromisoformat(ym+'-01')+datetime.timedelta(32)).replace(day=1)
-    it=(jtry(*D,'compliance.json') or {}).get('items',[]);ok=tot=0
-    for x in it:
-        try:
-            last=datetime.date.fromisoformat(x[2]);due=last+datetime.timedelta(days=round(30.44*float(x[3])))
-            tot+=1;ok+=due>=min(end,datetime.date.today())
-        except Exception:
-            if x[2] in(None,''):tot+=1
-    o['comp_ok']=ok;o['comp_total']=tot
+    # H&S and fire compliance: site_cc ppm.json (Mapal certs plus Facilities app). item = [name, contractor, NEXT DUE, months, note, last done, link]
+    # in date = next due on or after the month end (today for the running month). No next due date = not in date.
+    end=(datetime.date.fromisoformat(ym+'-01')+datetime.timedelta(32)).replace(day=1)-datetime.timedelta(1)
+    ref=min(end,datetime.date.today()).isoformat()
+    it=(jtry(*D,'ppm.json') or {}).get('items',[])
+    o['comp_total']=len(it);o['comp_ok']=sum(1 for x in it if x[2] and str(x[2])[:10]>=ref)
+    o['comp_late']=[x[0] for x in it if not(x[2] and str(x[2])[:10]>=ref)]
     return o
-def region(rows,ym):
+def region(rows,ym,reg_name=None):
     s=lambda k,f=None:sum((r[k] or 0) for r in rows if (f is None or f(r)))
     pct=lambda a,b:round(a/b*100,2) if b else None
     core=[r for r in rows if r['code'] not in SPH_ALONE]
@@ -97,11 +99,11 @@ def region(rows,ym):
     o['RO1 KR 3 Delivery growth vs last year % (cash up, all platforms)']=round((s('delivery_like')/s('ly_delivery')-1)*100,1) if s('ly_delivery') else None
     o['RO2 KR 1 Operational wage %']=pct(s('labour'),s('labour_sales'))
     f=[r for r in rows if r['fv_in'] is not None];d=[r for r in rows if r['dv_in'] is not None]
-    o['RO2 KR 5 Food variance, sites inside 5%']=pct(sum(r['fv_in'] for r in f),len(f))
-    o['RO2 KR 5 Food variance, average size']=round(sum(r['fv'] for r in f)/len(f),2) if f else None
+    o['RO2 KR 5 Food variance, pooled %']=round(s('fv_num')/s('fv_den'),2) if s('fv_den') else None
+    o['(food variance: sites inside 5%)']=f"{sum(r['fv_in'] for r in f)} of {len(f)}"
     o['RO2 KR 6 Wastage % of sales']=pct(s('waste'),s('waste_sales'))
-    o['RO2 KR 7 Drinks variance, sites inside 5%']=pct(sum(r['dv_in'] for r in d),len(d))
-    o['RO2 KR 7 Drinks variance, average size']=round(sum(r['dv'] for r in d)/len(d),2) if d else None
+    o['RO2 KR 7 Drinks variance, pooled %']=round(s('dv_num')/s('dv_den'),2) if s('dv_den') else None
+    o['(drinks variance: sites inside 5%)']=f"{sum(r['dv_in'] for r in d)} of {len(d)}"
     o['RO3 KR 1 Google rating (month reviews)']=round(s('rev_sum')/s('rev_n'),2) if s('rev_n') else None
     o['RO3 KR 1 reviews counted']=s('rev_n')
     o['RO3 KR 3 Service share of negatives %']=pct(s('neg_service'),s('neg_n'))
@@ -118,13 +120,17 @@ def region(rows,ym):
             v=pool((r['forms'][form][0],r['forms'][form][1]) for r in have);o[lab]=round(v,1) if v is not None else None
             o[lab+' sites with a form']=f'{len(have)} of {len(rows)}'
     o['RO6 KR 2 H&S and fire items in date %']=pct(s('comp_ok'),s('comp_total'))
+    o['(H&S items in date)']=f"{s('comp_ok')} of {s('comp_total')}"
+    T=((jtry('data','okr_feed',f'trifft_{ym}.json') or {}).get('regions') or {}).get(reg_name) or {}
+    o['RO3 KR 6 Returning customers in app %']=T.get('pct')
+    o['(returning: members 2+ visits of members)']=f"{T.get('returning')} of {T.get('members')}" if T else None
     o['_sites']=[r['code'] for r in rows];o['_sales']=round(s('sales'),2);o['_covers']=s('covers')
     return o
 def run(ym):
     S=sites();rows={c:site_month(c,ym) for c in S}
-    out={'month':ym,'built':datetime.datetime.utcnow().isoformat(timespec='seconds')+'Z','regions':{},'sites':rows,'ikigai2_sph':None}
+    out={'month':ym,'built':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'regions':{},'sites':rows,'ikigai2_sph':None}
     for reg in ('Scotland','North','South'):
-        out['regions'][reg]=region([rows[c] for c in S if S[c]==reg],ym)
+        out['regions'][reg]=region([rows[c] for c in S if S[c]==reg],ym,reg)
     i=rows.get('IKI2')
     if i and i['sph_den']:out['ikigai2_sph']=round(i['sph_num']/i['sph_den'],2)
     return out
