@@ -1,5 +1,5 @@
-/* Frozen ramen tab of the Marketing Hub (18 Dec 2026, Michael). Private: the data is encrypted in data.enc.json and
-   static.enc.json and only opens with the tab password (key.enc.json holds the key, locked by that password).
+/* Frozen ramen tab of the Marketing Hub (18 Dec 2026, Michael). No password since 21 Dec 2026 (Michael): reads data.json
+   and static.json from the same folder.
    The layout is tab.html, the design approved on the canvas, filled by a small template engine below. Everything on the
    page comes from build_frozen.py, which the "Frozen ramen feeds" workflow runs at 05:40 and 12:10 UK each day.
    Rendered inside a shadow root, so none of the Hub's CSS reaches it and none of its CSS leaks out. */
@@ -10,54 +10,13 @@
   var st = { tab: 'overview', period: 'lw', dd: false, openB: null, wk: null, dmF: 'all', tf: 'open', pj: 'rtg', adx: null };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  // ---------- unlock ----------
-  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  // ---------- load (no password: Michael, 21 Dec 2026, so Matt can open it from the Hub link) ----------
   async function getJson(f) { var r = await fetch(BASE + f + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }
-  async function openSealed(priv, e) {
-    var dk = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, b64(e.k));
-    var key = await crypto.subtle.importKey('raw', dk, { name: 'AES-GCM' }, false, ['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct))));
-  }
-  async function unlock(pw) {
-    var k = await getJson('key.enc.json');
-    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-    var wrap = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(k.salt), iterations: k.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    var pk8;
-    try { pk8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(k.iv) }, wrap, b64(k.ct)); } catch (e) { throw new Error('wrong'); }
-    var priv = await crypto.subtle.importKey('pkcs8', pk8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
-    var res = await Promise.all([getJson('data.enc.json').then(function (e) { return openSealed(priv, e); }),
-      getJson('static.enc.json').then(function (e) { return openSealed(priv, e); }).catch(function () { return {}; }),
+  async function load() {
+    var res = await Promise.all([getJson('data.json'), getJson('static.json').catch(function () { return {}; }),
       TPL ? TPL : fetch(BASE + 'tab.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); })]);
     D = res[0]; ST = res[1] || {};
     if (typeof res[2] === 'string') TPL = compile(res[2]);
-  }
-  function savedPw() { try { return sessionStorage.getItem('fz-pw') || localStorage.getItem('fz-pw'); } catch (e) { return null; } }
-  function forgetPw() { try { sessionStorage.removeItem('fz-pw'); localStorage.removeItem('fz-pw'); } catch (e) {} }
-  function lockScreen(msg) {
-    D = null;
-    root.innerHTML = '<style>.fz-l{max-width:440px;margin:40px auto;background:#fff;border:1px solid #EBE4DC;border-radius:14px;padding:22px 22px 18px;box-shadow:0 1px 3px rgba(16,24,40,.06);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:#0F172A}' +
-      '.fz-l h2{margin:0 0 4px;font-family:"Zilla Slab",Georgia,serif;font-size:24px;color:#1A1410}.fz-l p{margin:0 0 14px;font-size:13px;color:#475569;line-height:1.45}' +
-      '.fz-l input[type=password]{width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #D6CEC4;border-radius:10px;font-size:15px;font-family:inherit}.fz-l input[type=password]:focus{outline:none;border-color:#E94E1B}' +
-      '.fz-l button{margin-top:12px;width:100%;padding:11px;border:0;border-radius:10px;background:#E94E1B;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}.fz-l button:disabled{opacity:.6}' +
-      '.fz-l label{display:flex;gap:8px;align-items:center;font-size:12px;color:#334155;margin-top:10px}.fz-m{font-size:12px;color:#B91C1C;margin-top:10px;min-height:16px}</style>' +
-      '<form class="fz-l" autocomplete="off"><h2>Frozen ramen</h2><p>This tab is private. Sales, costs, profit and stock for Maki at Home open with the tab password.</p>' +
-      '<input type="password" placeholder="Password" aria-label="Frozen ramen tab password"><label><input type="checkbox"> Keep this device unlocked</label>' +
-      '<button type="submit">Unlock</button><div class="fz-m">' + (msg || '') + '</div></form>';
-    var f = root.querySelector('form');
-    f.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var pw = f.querySelector('input[type=password]').value, keep = f.querySelector('input[type=checkbox]').checked, m = f.querySelector('.fz-m'), bt = f.querySelector('button');
-      if (!pw) return;
-      bt.disabled = true; m.style.color = '#475569'; m.textContent = 'Opening…';
-      try {
-        await unlock(pw);
-        try { sessionStorage.setItem('fz-pw', pw); if (keep) localStorage.setItem('fz-pw', pw); } catch (x) {}
-        render();
-      } catch (err) {
-        bt.disabled = false; m.style.color = '#B91C1C';
-        m.textContent = err.message === 'wrong' ? 'Wrong password.' : 'Could not load the tab (' + err.message + '). Try again.';
-      }
-    });
   }
 
   // ---------- template engine: {{path}}, {{{raw}}}, <sc-for list as>, <sc-if value> ----------
@@ -281,12 +240,12 @@
     targets.push({ name: 'Profit after ads', b: { t: 'NO TARGET', bg: '#E5E7EB', fg: '#374151' }, target: 'No target', now: now.margin4 ? now.margin4 + ' over the last 4 weeks' : 'No sales', note: 'Not set in any meeting' });
 
     // the Ad spend page: opened from the Ad spend card (and the Sales per £1 card, on its Return part)
-    var ax = d.adx || null, axOn = !!(ax && st.adx), axTab = st.adx || 'ad';
+    var ax = d.adx || null, axOn = !!(ax && st.adx), axTab = st.adx || 'paid';
     var cardsX = d.cards.map(function (cd) {
       var k = ax && cd.open ? cd.open : null;
       return Object.assign({}, cd, { click: !!k, plain: !k, cta: k === 'ret' ? 'See the return' : 'See everything on ad spend', go: function () { set({ adx: k, dd: false }); } });
     });
-    var adxTabs = [['ad', 'By ad'], ['day', 'By day'], ['aud', 'By audience'], ['ret', 'Return']].map(function (t) { return { label: t[1], sel: axTab === t[0] ? 'true' : 'false', bg: axTab === t[0] ? '#1A1410' : 'transparent', fg: axTab === t[0] ? '#FFFFFF' : '#334155', pick: function () { set({ adx: t[0] }); } }; });
+    var adxTabs = [['paid', 'Paid ads'], ['ad', 'By ad'], ['day', 'By day'], ['aud', 'By audience'], ['ret', 'Return']].map(function (t) { return { label: t[1], sel: axTab === t[0] ? 'true' : 'false', bg: axTab === t[0] ? '#1A1410' : 'transparent', fg: axTab === t[0] ? '#FFFFFF' : '#334155', pick: function () { set({ adx: t[0] }); } }; });
     var axc = axOn && ax.dayChart && ax.dayChart.labels.length ? adChart(ax.dayChart) : null;
     var adxCols = axc ? ax.dayChart.labels.map(function (k, i) { var c2 = ax.dayChart; return { tip: c2.long[i] + ': ' + gbp(c2.spend[i]) + ' of ads, ' + gbp(c2.on[i]) + ' online sales, ' + gbp(c2.meta[i]) + ' credited by Meta', l: ((axc.xs[i] - axc.slot / 2) / 9).toFixed(2) + '%', w: (axc.slot / 9).toFixed(2) + '%' }; }) : [];
     var adxTarget = null;
@@ -320,10 +279,10 @@
     var meet = ST.meetings || [];
 
     var o = Object.assign({}, d, {
-      cardsX: cardsX, adx: ax || {}, adxOpen: axOn, adxTabs: adxTabs, adxAd: axOn && axTab === 'ad', adxDay: axOn && axTab === 'day', adxAud: axOn && axTab === 'aud', adxRet: axOn && axTab === 'ret',
+      cardsX: cardsX, adx: ax || {}, adxOpen: axOn, adxTabs: adxTabs, adxPaid: axOn && axTab === 'paid', adxAd: axOn && axTab === 'ad', adxDay: axOn && axTab === 'day', adxAud: axOn && axTab === 'aud', adxRet: axOn && axTab === 'ret',
       adxNoMeta: axOn && !ax.meta, adxNoAud: axOn && !ax.hasAud, adxSvg: axc ? axc.svg : '', adxCols: adxCols, adxUnitCap: ax ? (ax.unit === 'week' ? 'Week' : 'Day') : '', adxBack: tabName, adWeeks: D.adWeeks || [],
       adxTarget: adxTarget || {}, adxHasTarget: !!adxTarget, adxClose: function () { set({ adx: null }); },
-      tabs: tabs, periods: periods, chan: chan, prodRows: prodRows, fresh: D.fresh, stamp: D.stamp, lock: function () { forgetPw(); lockScreen(''); },
+      tabs: tabs, periods: periods, chan: chan, prodRows: prodRows, fresh: D.fresh, stamp: D.stamp,
       viewLabel: pill.label, viewSub: pill.sub, ddOpen: !!st.dd, ddExp: st.dd ? 'true' : 'false', ddTurn: st.dd ? 'rotate(180deg)' : 'none', ddToggle: function () { set({ dd: !st.dd }); },
       chartSvg: ch.svg, dayCols: dayCols, pinMarks: pinMarks, pinList: pinList, chartHint: 'Hover a ' + unit + ' for its figures.', isWeekly: !d.isDaily,
       barTitle: 'Sales by ' + (c.unit || 'week') + ' and channel', prevLabel: c.prevLabel || 'The period before',
@@ -364,10 +323,8 @@
       document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !D) return; if (st.dd) set({ dd: false }); else if (st.adx) set({ adx: null }); });
     }
     if (D) return render();
-    var pw = savedPw();
-    if (!pw) return lockScreen('');
     root.innerHTML = '<div style="padding:30px;font:13px -apple-system,sans-serif;color:#475569">Opening the Frozen ramen tab…</div>';
-    try { await unlock(pw); render(); }
-    catch (e) { if (e.message === 'wrong') forgetPw(); lockScreen(e.message === 'wrong' ? 'The saved password no longer opens this tab.' : 'Could not load the tab (' + e.message + ').'); }
+    try { await load(); render(); }
+    catch (e) { root.innerHTML = '<div style="padding:30px;font:13px -apple-system,sans-serif;color:#B91C1C">Could not load the Frozen ramen tab (' + esc(e.message) + '). Refresh the page.</div>'; }
   };
 })();

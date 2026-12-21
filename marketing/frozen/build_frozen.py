@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """build_frozen.py: builds the Frozen ramen tab of the Marketing Hub from the feeds (18 Dec 2026, Michael).
 
-Reads the private feeds beside it (kobas, shopify, rtg, meta, visits, asana: see fz_crypt.py) and writes data.enc.json,
-which only the tab password opens. Nothing is hand rolled and no date is fixed: every view is worked out from today's
+Reads the feeds beside it (kobas, shopify, rtg, meta, visits, asana: encrypted at rest, see fz_crypt.py) and writes data.json,
+which the tab reads (no password since 21 Dec 2026, Michael). Nothing is hand rolled and no date is fixed: every view is worked out from today's
 date, so new weeks and new months appear by themselves.
 
 Views: Current week, Last week, Week before, Last 4 weeks, every calendar month, Year to date, All time.
@@ -266,14 +266,16 @@ class Build:
         return r
 
     def meta_detail(self, a, b):
-        r = dict(spend=0.0, purch=0, value=0.0, ads={}, demo={}, reg=Counter(), frm=None, to=None, impr=0, clicks=0, atc=0, lpv=0, camps={})
+        r = dict(spend=0.0, purch=0, value=0.0, ads={}, demo={}, reg=Counter(), frm=None, to=None, impr=0, clicks=0, atc=0, lpv=0, camps={}, plays=0, thru=0, allclicks=0)
         if a is None or not self.ads: return r
         for x in self.ads:
             if not (a <= x[0] <= b): continue
-            x = list(x) + [0] * (11 - len(x))
+            x = list(x) + [0] * (14 - len(x)) + ([''] if len(x) < 15 else [])
             r['spend'] += x[4]; r['purch'] += x[7]; r['value'] += x[8]; r['impr'] += x[5]; r['clicks'] += x[6]; r['atc'] += x[9]; r['lpv'] += x[10]
-            e = r['ads'].setdefault(x[3], dict(spend=0.0, purch=0, value=0.0, first=x[0], last=x[0], impr=0, clicks=0, atc=0, lpv=0, camp=x[1], adset=x[2]))
+            r['plays'] += x[11]; r['thru'] += x[12]; r['allclicks'] += x[13]
+            e = r['ads'].setdefault(x[3], dict(spend=0.0, purch=0, value=0.0, first=x[0], last=x[0], impr=0, clicks=0, atc=0, lpv=0, camp=x[1], adset=x[2], plays=0, thru=0, allclicks=0, obj=''))
             e['spend'] += x[4]; e['purch'] += x[7]; e['value'] += x[8]; e['impr'] += x[5]; e['clicks'] += x[6]; e['atc'] += x[9]; e['lpv'] += x[10]
+            e['plays'] += x[11]; e['thru'] += x[12]; e['allclicks'] += x[13]; e['obj'] = x[14] or e['obj']
             if x[4] > 0: e['last'] = max(e['last'], x[0])
             c = r['camps'].setdefault(x[1] or 'No campaign name', dict(spend=0.0, purch=0, value=0.0, ads=set()))
             c['spend'] += x[4]; c['purch'] += x[7]; c['value'] += x[8]
@@ -336,7 +338,7 @@ class Build:
             {'label': 'Ramens sold online', 'value': n0(cur['onp']) if cur['onp'] else ('0' if not cur['ono'] else 'Not counted'), 'd': c2[0] if prev['onp'] else '', 'dc': c2[1],
              'sub': '. '.join(x for x in [(f'was {n0(prev["onp"])}{was_tail}' if has and prev['onp'] else ''), packs] if x)},
             {'label': 'Online orders', 'value': n0(cur['ono']), 'd': c3[0], 'dc': c3[1], 'sub': '. '.join(x for x in [was(prev['ono'], n0), (f'Average order {g2(aov)}' if aov else '')] if x)},
-            {'label': 'Ad spend', 'open': 'ad', 'value': g0(cur['ad']) if not nometa else 'Not in yet', 'd': c4[0], 'dc': c4[1], 'sub': was(prev['ad']) if not nometa else 'Meta ads arrive with the Windsor key'},
+            {'label': 'Ad spend', 'open': 'paid', 'value': g0(cur['ad']) if not nometa else 'Not in yet', 'd': c4[0], 'dc': c4[1], 'sub': was(prev['ad']) if not nometa else 'Meta ads arrive with the Windsor key'},
             {'label': 'Sales per £1 of ads', 'open': 'ret', 'value': g2(spa) if spa else ('Not in yet' if nometa else 'No ads'), 'd': c5[0], 'dc': c5[1], 'sub': '. '.join(x for x in [(f'was {g2(spp)}' if has and spp else ''), 'Online sales ÷ ad spend'] if x)}]
 
         # channels
@@ -485,6 +487,27 @@ class Build:
                          'ran': rl(e['first'], e['last']), 'days': plural((e['last'] - e['first']).days + 1, 'day'), 'st': badge('RUNNING', 'green') if live else badge('STOPPED ' + dl(self.adlast.get(raw, e['last'])).upper(), 'grey'),
                          'was': (f'was {g2(pe["spend"])}, {pe["value"] / pe["spend"]:.2f}×' if has and pe and pe['spend'] >= 0.5 else ('new in this view' if has and mp['ads'] else ''))})
         o['ads'] = rows
+        # Paid ads: the marketing dashboard layout (Matt x Mike weekly, 18 Dec 2026): name as set up in Meta (the naming
+        # convention), purpose (the campaign objective), CPC, CTR, ThruPlay, results and ROAS. Results follow the purpose.
+        OBJ = {'OUTCOME_SALES': ('Sales', 'purchases'), 'OUTCOME_ENGAGEMENT': ('Engagement', 'ThruPlays'), 'OUTCOME_AWARENESS': ('Awareness', 'ThruPlays'),
+               'OUTCOME_TRAFFIC': ('Traffic', 'link clicks'), 'OUTCOME_LEADS': ('Leads', 'purchases'), 'OUTCOME_APP_PROMOTION': ('App', 'link clicks')}
+        paid = []
+        for raw, e in sorted(md['ads'].items(), key=lambda kv: -kv[1]['spend']):
+            if e['spend'] < 0.005 and not e['purch']: continue
+            pur, unit = OBJ.get(e['obj'], (e['obj'].replace('OUTCOME_', '').capitalize() if e['obj'] else 'Not known', 'purchases'))
+            res = e['purch'] if unit == 'purchases' else e['thru'] if unit == 'ThruPlays' else e['clicks']
+            live = self.meta_last is not None and raw in self.adlast and self.adlast[raw] >= self.meta_last - DAY
+            paid.append({'name': ad_name(raw, self.alias), 'raw': raw, 'adset': e['adset'] or '', 'camp': e['camp'] or '', 'purpose': pur,
+                         'st': badge('RUNNING', 'green') if live else badge('STOPPED', 'grey'), 'spend': g2(e['spend']), 'impr': n0(e['impr']),
+                         'cpc': g2(e['spend'] / e['clicks']) if e['clicks'] else '', 'ctr': pc(e['clicks'], e['impr'], 2) or '',
+                         'thru': n0(e['thru']) if e['thru'] else '', 'thrupc': pc(e['thru'], e['plays'], 0) if e['plays'] else '',
+                         'res': f'{n0(res)} {unit if res != 1 else unit[:-1]}', 'cpr': g2(e['spend'] / res) if res else '', 'roas': x2(e['value'], e['spend']) if e['value'] else ''})
+        o['paid'] = paid
+        o['paidTot'] = {'n': plural(len(paid), 'ad'), 'spend': g2(md['spend']), 'impr': n0(md['impr']), 'cpc': g2(md['spend'] / md['clicks']) if md['clicks'] else '',
+                        'ctr': pc(md['clicks'], md['impr'], 2) or '', 'thru': n0(md['thru']) if md['thru'] else '', 'thrupc': pc(md['thru'], md['plays'], 0) if md['plays'] else '',
+                        'purch': plural(md['purch'], 'purchase'), 'roas': x2(md['value'], md['spend']) if md['value'] else ''}
+        o['paidNote'] = ('CPC and CTR use link clicks. ThruPlay % is ThruPlays out of 3 second video plays. Results follow the purpose: purchases for sales ads, '
+                         'ThruPlays for engagement ads. ROAS is the sales Meta credits to the ad, divided by spend.')
         o['adTot'] = {'spend': g2(md['spend']), 'impr': n0(md['impr']), 'clicks': n0(md['clicks']), 'ctr': pc(md['clicks'], md['impr'], 2) or '', 'cpc': g2(md['spend'] / md['clicks']) if md['clicks'] else '', 'atc': n0(md['atc']),
                       'purch': n0(md['purch']), 'cpp': g2(cpp) if cpp else '', 'sales': g0(md['value']), 'ret': x2(md['value'], md['spend']), 'n': plural(len(rows), 'ad')}
         o['camps'] = [{'name': nm, 'ads': plural(len(c['ads']), 'ad'), 'spend': g2(c['spend']), 'share': pc(c['spend'], md['spend']) or '0%', 'purch': n0(c['purch']), 'sales': g0(c['value']), 'ret': x2(c['value'], c['spend']),
@@ -729,61 +752,87 @@ class Build:
         return {'findings': F[:4], 'working': W[:5], 'notWorking': N[:6]}
 
     # ----- stock -----
+    def factory_counts(self):
+        """The "Frozen ramen factory count" form (21 Dec 2026, Michael): one row per count, newest last.
+        Columns: timestamp, date counted, counted by, Hell, Black Garlic, Tori Paitan, Laksa, Vegan (portions)."""
+        rows = ((self.rtg or {}).get('tabs') or {}).get('factory') or []
+        out = []
+        for i, r in enumerate(rows[1:]):
+            r = list(r) + [''] * 8
+            d = uk(r[1]) or uk(r[0])
+            if not d or d > self.today or all(blank(x) for x in r[3:8]): continue
+            out.append({'d': d, 'i': i, 'by': str(r[2] or '').strip(), 'Hell Ramen': num(r[3]), 'Black Garlic Tonkotsu': num(r[4]), 'Tori Paitan': num(r[5]),
+                        'Chicken Laksa': num(r[6]), 'Vegan Ramen': num(r[7])})
+        return sorted(out, key=lambda x: (x['d'], x['i']))
+
     def stock(self):
+        """Warehouse: VDepot weekly count on Matt's RTG KPI sheet (tab vdepot). Factory: the factory count form (21 Dec 2026).
+        Matt's Input tab "Stock Level" is no longer read as factory stock: it is not a factory count (Michael, 21 Dec)."""
         tabs = (self.rtg or {}).get('tabs') or {}
         vd = [r for r in (tabs.get('vdepot') or [])[1:] if r and uk(r[0])]
-        inp = [r for r in (tabs.get('input') or [])[3:] if r and uk(r[0]) and uk(r[0]) <= self.today and any(not blank(x) for x in r[1:5])]
         out = {uk(r[0]): r for r in (tabs.get('output') or [])[1:] if r and uk(r[0])}
+        fc = self.factory_counts()
+        form = (self.cfg.get('stock') or {}).get('factory_form', '')
         l4a, l4b = monday(self.today) - 28 * DAY, monday(self.today) - DAY
         sd = self.shop_detail(l4a, l4b)
         lw = self.agg(monday(self.today) - 7 * DAY, monday(self.today) - DAY)
-        wk = {f: sd['flav'].get(f, 0) / 4 for f in FLAVS}
-        wh = {f: 0 for f in FLAVS}; fa = {f: 0 for f in FLAVS}; wdate = fdate = None; boxes = None
+        last = fc[-1] if fc else None
+        flavs = FLAVS + (['Vegan Ramen'] if last and last['Vegan Ramen'] > 0 else [])
+        wk = {f: sd['flav'].get(f, 0) / 4 for f in flavs}
+        wh = {f: 0 for f in flavs}; fa = {f: 0 for f in flavs}; wdate = fdate = None; boxes = None
         if vd:
             r = list(vd[-1]) + [''] * 8; wdate = uk(r[0])
-            wh = {'Hell Ramen': num(r[1]), 'Black Garlic Tonkotsu': num(r[2]), 'Tori Paitan': num(r[3]), 'Chicken Laksa': num(r[7])}; boxes = num(r[4])
-        if inp:
-            r = list(inp[-1]) + [''] * 11; fdate = uk(r[0])
-            fa = {'Black Garlic Tonkotsu': num(r[1]), 'Hell Ramen': num(r[2]), 'Tori Paitan': num(r[3]), 'Chicken Laksa': num(r[4])}
+            wh.update({'Hell Ramen': num(r[1]), 'Black Garlic Tonkotsu': num(r[2]), 'Tori Paitan': num(r[3]), 'Chicken Laksa': num(r[7])}); boxes = num(r[4])
+        if last:
+            fdate = last['d']; fa = {f: last[f] for f in flavs}
+        fold = bool(fdate and (self.today - fdate).days > 14)
         W, Fc = sum(wh.values()), sum(fa.values()); use = sum(wk.values())
-        self._stock = dict(wh=wh, fa=fa, wk=wk, wdate=wdate, fdate=fdate)
+        self._stock = dict(wh=wh, fa=fa, wk=wk, wdate=wdate, fdate=fdate, flavs=flavs, fold=fold)
         rows = []
-        for f in FLAVS:
+        for f in flavs:
             t = wh[f] + fa[f]; wl = t / wk[f] if wk[f] else None
-            st = badge('OUT', 'red') if t == 0 else badge('LOW', 'red') if (wl is not None and wl < 2) else badge('MOVE STOCK', 'amber') if (wk[f] and wh[f] < wk[f] and fa[f] > 0) else badge('OK', 'green')
-            rows.append({'name': f, 'wh': n0(wh[f]), 'fa': n0(fa[f]), 'tot': n0(t), 'wk': n0(wk[f]), 'left': f'{wl:.1f}' if wl is not None else '', 'st': st})
+            if not fdate: st = badge('NO FACTORY COUNT', 'grey')
+            else: st = badge('OUT', 'red') if t == 0 else badge('LOW', 'red') if (wl is not None and wl < 2) else badge('MOVE STOCK', 'amber') if (wk[f] and wh[f] < wk[f] and fa[f] > 0) else badge('OK', 'green')
+            rows.append({'name': f, 'wh': n0(wh[f]), 'fa': n0(fa[f]) if fdate else 'Not counted', 'tot': n0(t), 'wk': n0(wk[f]), 'left': f'{wl:.1f}' if (wl is not None and fdate) else '', 'st': st})
         tgt = (self.cfg.get('stock') or {}).get('target', 400)
-        cover = (W + Fc) / use if use else None
-        s = {'has': bool(vd or inp),
+        cover = (W + Fc) / use if (use and fdate) else None
+        if fdate: fcard = {'label': 'In the factory', 'b': badge('OLD COUNT', 'amber') if fold else badge('UNDER TARGET', 'amber') if Fc < tgt else badge('OK', 'green'), 'value': n0(Fc), 'unit': 'portions',
+                           'l1': f'Factory count of {dl(fdate)}' + (f' by {last["by"]}' if last['by'] else ''), 'l2': f'Target {n0(tgt)} in stock'}
+        else: fcard = {'label': 'In the factory', 'b': badge('NOT COUNTED', 'grey'), 'value': 'Not counted', 'unit': '', 'l1': 'No factory count yet', 'l2': 'Fill in the factory count form every Monday'}
+        s = {'has': bool(vd or fc),
              'cards': [
                  {'label': 'In the warehouse', 'b': badge('LOW', 'red') if (use and W < 2 * use) else badge('OK', 'green'), 'value': n0(W), 'unit': 'portions', 'l1': f'VDepot, counted {dl(wdate)}' if wdate else 'No count yet',
                   'l2': ', '.join(f'{f.replace(" Tonkotsu", "").replace(" Ramen", "").replace("Chicken ", "")} {n0(wh[f])}' for f in sorted(FLAVS, key=lambda x: wh[x])[:2])},
-                 {'label': 'In the factory', 'b': badge('UNDER TARGET', 'amber') if Fc < tgt else badge('OK', 'green'), 'value': n0(Fc), 'unit': 'portions', 'l1': f"Matt's weekly sheet, week of {dl(fdate)}" if fdate else 'Not filled in',
-                  'l2': f'Target {n0(tgt)} in stock'},
-                 {'label': 'Total in hand', 'b': badge('TIGHT', 'amber') if (cover is not None and cover < 4) else badge('OK', 'green'), 'value': n0(W + Fc), 'unit': 'portions', 'l1': f'Online is using about {n0(use)} a week',
-                  'l2': f'About {cover:.0f} weeks of cover' if cover is not None else ''},
+                 fcard,
+                 {'label': 'Total in hand', 'b': (badge('TIGHT', 'amber') if (cover is not None and cover < 4) else badge('OK', 'green')) if fdate else badge('WAREHOUSE ONLY', 'grey'), 'value': n0(W + Fc), 'unit': 'portions',
+                  'l1': f'Online is using about {n0(use)} a week', 'l2': f'About {cover:.0f} weeks of cover' if cover is not None else ('Factory not counted, so cover is not worked out' if not fdate else '')},
                  {'label': 'Delivery boxes', 'b': badge('LOW', 'red') if (boxes is not None and lw['ono'] and boxes < 2 * lw['ono']) else badge('OK', 'green'), 'value': n0(boxes or 0), 'unit': 'boxes',
                   'l1': f'{n0(lw["ono"])} online orders last week', 'l2': (f'About {boxes / lw["ono"]:.1f} weeks of boxes' if (boxes is not None and lw['ono']) else '')}],
-             'rows': rows, 'foot': {'wh': n0(W), 'fa': n0(Fc), 'tot': n0(W + Fc), 'wk': n0(use), 'left': f'{cover:.1f}' if cover is not None else ''},
+             'rows': rows, 'foot': {'wh': n0(W), 'fa': n0(Fc) if fdate else 'Not counted', 'tot': n0(W + Fc), 'wk': n0(use), 'left': f'{cover:.1f}' if cover is not None else ''},
              'tableNote': f'Portions. Weekly sales are the online average of the last 4 full weeks ({rl(l4a, l4b)}). Weeks left use warehouse plus factory.',
-             'foot2': (f'Warehouse is the VDepot count of {dl(wdate)}. ' if wdate else '') + (f"Factory is the stock level on Matt's weekly sheet for the week of {dl(fdate)}, the latest filled in. " if fdate else '') +
-                      'The sheet does not name the location of that stock level. Restaurant and B2B demand is on top of the online figure. Stock is a count on a day, so the view picked above does not change this page.',
-             'factory': [{'k': dl(uk(r[0])), 'v': round(sum(num(x) for x in r[1:5]))} for r in inp[-13:]], 'target': tgt,
-             'toMake': (lambda r: f'The sheet asks for {n0(num(r[7]))} to be made in the week of {dl(fdate)}.' if r and len(r) > 7 and num(r[7]) > 0 else '')(out.get(fdate)) if fdate else '',
+             'foot2': (f'Warehouse is the VDepot count of {dl(wdate)}. ' if wdate else '') +
+                      (f'Factory is the factory count form of {dl(fdate)}' + (', more than two weeks old' if fold else '') + '. ' if fdate else 'Factory: no count on the factory count form yet. ') +
+                      'Restaurant and B2B demand is on top of the online figure. Stock is a count on a day, so the view picked above does not change this page.',
+             'form': form, 'fold': fold, 'fdate': fdate.isoformat() if fdate else None, 'wdate': wdate.isoformat() if wdate else None,
+             'factory': [{'k': dl(x['d']), 'v': round(sum(x[f] for f in FLAVS + ['Vegan Ramen']))} for x in fc[-13:]], 'target': tgt,
+             'toMake': (lambda r: f'The sheet asks for {n0(num(r[7]))} to be made in the week of {dl(monday(fdate))}.' if r and len(r) > 7 and num(r[7]) > 0 else '')(out.get(monday(fdate))) if fdate else '',
              'wh': [{'k': dl(uk(r[0])), 'bg': n0(num((list(r) + [''] * 8)[2])), 'hell': n0(num(r[1])), 'tori': n0(num((list(r) + [''] * 8)[3])), 'laksa': n0(num((list(r) + [''] * 8)[7])), 'box': n0(num((list(r) + [''] * 8)[4]))} for r in reversed(vd[-6:])],
              'ice': (lambda r: f'Ice packs are not being counted: the sheet shows {n0(num(r[5]))}.' if len(r) > 5 and num(r[5]) < 0 else '')(vd[-1]) if vd else ''}
         fl = self.stock_flags()
         s['alert'] = {'b': ' and '.join(f for f, w, d in fl) + (' is ' if len(fl) == 1 else ' are ') + ('out of stock.' if all(w == 'is out of stock' for f, w, d in fl) else 'running low.'), 't': ' '.join(d for f, w, d in fl)} if fl else None
-        s['badge'] = str(sum(1 for r in rows if r['st']['t'] != 'OK')) if rows else ''
+        s['badge'] = str(sum(1 for r in rows if r['st']['t'] not in ('OK', 'NO FACTORY COUNT'))) if rows else ''
+        s['flags'] = [{'flavour': f, 'what': w, 'detail': d} for f, w, d in fl]
         return s
 
     def stock_flags(self):
+        """Low stock: under 2 weeks of cover, warehouse plus factory, at the online rate of the last 4 full weeks (Michael, 21 Dec:
+        same rule as the LOW badge). Only when both counts exist, so a missing factory count never reads as out of stock."""
         st = getattr(self, '_stock', None)
-        if not st or not (st['wdate'] or st['fdate']): return []
+        if not st or not (st['wdate'] and st['fdate']): return []
         o = []
-        for f in FLAVS:
+        for f in st['flavs']:
             t = st['wh'][f] + st['fa'][f]; wk = st['wk'][f]
-            where = f'{n0(st["wh"][f])} at the warehouse' + (f' on {dl(st["wdate"])}' if st['wdate'] else '') + f', {n0(st["fa"][f])} at the factory' + (f' (week of {dl(st["fdate"])})' if st['fdate'] else '') + '.'
+            where = f'{n0(st["wh"][f])} at the warehouse on {dl(st["wdate"])}, {n0(st["fa"][f])} at the factory on {dl(st["fdate"])}.'
             if t == 0: o.append((f, 'is out of stock', f'{f}: {where} Online sold about {n0(wk)} a week over the last 4 weeks.'))
             elif wk and t / wk < 2: o.append((f, 'is running low', f'{f}: {where} About {t / wk:.1f} weeks left at {n0(wk)} a week.'))
         return o
@@ -826,7 +875,7 @@ class Build:
                row('Ads', lambda c: c['ad'], g0, good_up=None, tot=S('ad')), row('Profit after ads', lambda c: c['profit'], g0, bold=True, tot=S('profit'), star=True),
                row('Margin', lambda c: c['margin'], lambda x: f'{x:.0f}%', tot=lambda cs: (sum(c['profit'] for c in cs) / sum(c['tot'] for c in cs) * 100 if sum(c['tot'] for c in cs) else None), star=True, delta=False)]
         pr = lambda k: (lambda c: c['per'][k] if c['per'] else None)
-        # Food cost, Labour and Profit per ramen are added on the page: Matt's costing per ramen is in the sealed static file
+        # Food cost, Labour and Profit per ramen are added on the page: Matt's costing per ramen is in static.json
         per = [row('Sales', pr('s'), g2), row('Variables', pr('v'), g2, good_up=None, nin=lambda c: not c['var_in']), row('Ads', pr('a'), g2, good_up=None)]
         pern = [([round(c['per']['s'], 4), round(c['per']['v'], 4), round(c['per']['a'], 4)] if c['per'] else None) for c in C]
         panels = {}
@@ -917,7 +966,7 @@ class Build:
         return {'has': bool(out), 'proj': out, 'pulled': (self.asana or {}).get('pulled', '')}
 
     def targets(self, lw, l4w, lastmonth):
-        """Where we are now, as numbers. The targets themselves are private (sealed static file) and are set against these on the page."""
+        """Where we are now, as numbers. The targets themselves are private (static.json) and are set against these on the page."""
         n = lw['_n']
         c = self.profit_col(monday(self.today) - 28 * DAY, monday(self.today) - DAY)
         u = (lastmonth['_n']['cur']['onp'] + lastmonth['_n']['cur']['reu']) if lastmonth else None
@@ -925,7 +974,7 @@ class Build:
                 'conversion': round(n['conv'], 2) if n['conv'] else None, 'margin4': (f'{c["margin"]:.0f}%' + ('*' if c['star'] else '')) if c['margin'] is not None else None}
 
     def events(self):
-        """Ads going live and stopping, read off the Meta feed. Hand kept events are added on the page from the sealed static file."""
+        """Ads going live and stopping, read off the Meta feed. Hand kept events are added on the page from static.json."""
         ev = []
         per = {}
         for x in self.ads:
@@ -997,7 +1046,8 @@ def main():
     cfg = json.load(open(os.path.join(HERE, 'config.json'), encoding='utf-8'))
     B = Build(today, feeds, cfg)
     data = B.run()
-    fz_crypt.seal_public(data, os.path.join(HERE, 'data.enc.json'))
+    # 21 Dec 2026 (Michael): no password on the tab, so Matt can open it from the Hub link. The data is published in the clear.
+    out = os.path.join(HERE, 'data.json'); json.dump(data, open(out + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(out + '.tmp', out)
     if a.plain: json.dump(data, open(a.plain, 'w'), ensure_ascii=False)
     # status.json is public on purpose: no figures, only whether each feed arrived, so a broken run can be seen from outside
     json.dump({'ok': True, 'built': data['generated_at'], 'asof': data['asof'], 'views': len(data['views']), 'feeds': status}, open(os.path.join(HERE, 'status.json'), 'w'), indent=1)
