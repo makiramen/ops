@@ -1,0 +1,57 @@
+name: OKR feeder (2027 Input sheets)
+
+# Build 1, Restaurant. Runs after the Site Control Centre nightly has refreshed site_cc/data.
+# Before January 2027 the month has no feed column, so the writer fills the hidden FEED TEST tab on each regional sheet instead.
+on:
+  schedule:
+    # GitHub often drops scheduled runs, so four slots a day; each run is idempotent.
+    - cron: '40 8,10,12,14 * * *'
+  workflow_dispatch:
+  push:
+    branches: [okr-feeder-test]
+    paths: ['okr_feed/**', '.github/workflows/okr-feeder.yml']
+
+concurrency:
+  group: okr-feeder
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event_name == 'push' && github.ref_name || 'main' }}", fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install 'google-auth>=2.29' 'google-api-python-client>=2.120'
+      - name: Pull, build and write
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -eo pipefail
+          # the running month, plus last month until the 8th (OKRs are finalised by the 8th)
+          MONTHS=$(python3 -c "import datetime as d;from zoneinfo import ZoneInfo;t=d.datetime.now(ZoneInfo('Europe/London')).date();p=(t.replace(day=1)-d.timedelta(1));print(' '.join(([p.strftime('%Y-%m')] if t.day<=8 else [])+[t.strftime('%Y-%m')]))")
+          for M in $MONTHS; do
+            echo "== $M" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 okr_feed/pull_trifft.py $M || echo "Trifft pull failed, last good file kept" | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 okr_feed/restaurant.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 okr_feed/write_sheets.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "${{ github.event_name }}" = "push" ] && [ "${M:0:4}" != "2027" ]; then python3 okr_feed/write_sheets.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - name: Commit and push
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
+          REF: "${{ github.event_name == 'push' && github.ref_name || 'main' }}"
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/okr_feed
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -m "OKR feeder: $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK [skip ci]"
+          for i in 1 2 3; do git push origin HEAD:$REF && break; git fetch origin $REF && git rebase FETCH_HEAD; done
