@@ -941,7 +941,7 @@ td.sitecell { white-space: nowrap; }
   </div>
 
   <div class="section">
-    <h2 title="Covers and targets are the AM Control Centre figures · target = AM weekly sales target, less the site's delivery share (delivery brings no covers), ÷ AM SPH target (£22; Ikigai £21; Maki Nori £35) · green ≥100% · amber ≥85%">Green Light: covers vs target <span class="subtle" style="cursor:help">ⓘ</span></h2>
+    <h2 title="Covers and targets are the Group Control Centre figures · target = AM weekly sales target, less the site's delivery share (delivery brings no covers), ÷ AM SPH target (£22; Ikigai £21; Maki Nori £35) · green ≥100% · amber ≥85%">Green Light: covers vs target <span class="subtle" style="cursor:help">ⓘ</span></h2>
     <div class="controls" style="justify-content:space-between">
       <div><div class="sub" id="glweek"></div><div class="subtle" id="glsrc" style="font-size:12px;margin-top:2px"></div></div>
       <div class="rangebtns" id="glrange">
@@ -1452,7 +1452,7 @@ td.sitecell { white-space: nowrap; }
 <!-- v6.8.1 (13 Oct 2026): hero covers from the weekly cash-up feed; Monthly compares the same weekdays 4 weeks earlier -->
 <!-- v6.13 (18 Nov 2026): M21 Birmingham added to the Green Light board from the AM dash files -->
 <!-- v6.12 (18 Nov 2026): covers target takes delivery out of the AM sales target (site's own trailing 4 week delivery share) -->
-<!-- v6.11 (18 Nov 2026): Green Light covers and covers targets read from the AM Control Centre files (AM supersedes the marketing sheet) -->
+<!-- v6.11 (18 Nov 2026): Green Light covers and covers targets read from the Group Control Centre files (AM supersedes the marketing sheet) -->
 <!-- v6.9.2 (19 Oct 2026): Slerp tab fetches the published data.json itself so a stale browser cache can't pin it to the 5 Oct snapshot -->
 <!-- v6.10 (20 Oct 2026): Slerp Daily / Weekly / Monthly show which sites had orders (click a day, week or month); needs HubPublish v5 dayStores -->
 <!-- v6.9 (19 Oct 2026): Slerp tab rebuilt as Summary / Daily / Weekly / Monthly views in the Loyalty design; feed-stale banner -->
@@ -2484,7 +2484,7 @@ td.sitecell { white-space: nowrap; }
           var t = leiWkT(wc), w = byW[wc], full = w && w.days === 7, ds = full ? w.sales - t.sales : 0, dc = full ? w.cov - t.covers : 0, sp = w && w.spc ? w.sp / w.spc : null;
           return '<tr class="' + (wc === nowW ? 'now' : '') + '"><td>w/c ' + dmy(wc, wc.slice(0, 4) !== T.slice(0, 4)) + (w && !full ? ' (to date)' : '') + '</td><td>' + gbp(t.sales) + '</td><td class="' + (w ? '' : 'z') + '">' + (w ? gbp(w.sales) : '') + '</td><td class="' + (full ? (ds >= 0 ? 'hit' : 'miss') : 'z') + '">' + (full ? (ds >= 0 ? '+' : '-') + gbp(Math.abs(ds)) : '') + '</td><td>' + (t.del != null ? gbp(t.del) : '') + '</td><td class="' + (w && dlW[wc] != null ? (full ? (dlW[wc] >= t.del ? 'hit' : 'miss') : '') : 'z') + '">' + (w && dlW[wc] != null ? gbp(dlW[wc]) : '') + '</td><td>' + num(t.covers) + '</td><td class="' + (w ? '' : 'z') + '">' + (w ? num(w.cov) : '') + '</td><td class="' + (full ? (dc >= 0 ? 'hit' : 'miss') : 'z') + '">' + (full ? (dc >= 0 ? '+' : '-') + num(Math.abs(dc)) : '') + '</td><td>£' + t.sph.toFixed(2) + '</td><td class="' + (sp == null ? 'z' : full ? (sp >= t.sph ? 'hit' : 'miss') : '') + '">' + (sp == null ? '' : '£' + sp.toFixed(2)) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
-        '<p class="pm-note">Shows every plan week so far and the next six. Delivery is Deliveroo and Slerp sales from the cash up and sits inside the sales number. The SPH target is set for this plan (see Who owns what); Google is the 2027 OKR line, 4.7. The SPH column here is sit-in spend per cover from the cash up; the Google rating is tracked on the AM Control Centre.</p>';
+        '<p class="pm-note">Shows every plan week so far and the next six. Delivery is Deliveroo and Slerp sales from the cash up and sits inside the sales number. The SPH target is set for this plan (see Who owns what); Google is the 2027 OKR line, 4.7. The SPH column here is sit-in spend per cover from the cash up; the Google rating is tracked on the Group Control Centre.</p>';
       if (P.acc) h += hd('Who owns what', 'each line maps to an existing 2027 OKR line, none added') + '<div class="card scroll"><table class="lei-act"><thead><tr><th>Measure</th><th>Accountable</th><th>2027 OKR line</th><th>Target</th></tr></thead><tbody>' +
         P.acc.map(function (x) { return '<tr><td><b>' + esc(x.k) + '</b></td><td>' + esc(x.o) + '</td><td class="nw">' + (x.okr ? '<span class="lei-okr" style="margin:0">' + esc(x.okr) + '</span>' : '') + '</td><td>' + esc(x.t) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         (P.rules ? '<p class="pm-note"><b>Rules:</b> ' + P.rules.map(esc).join(' ') + '</p>' : '');
@@ -2750,7 +2750,7 @@ function hubOfferFresh(d) {
   bar.textContent = 'Newer data ready (as of ' + String(d.generated_at).replace('T', ' ') + ' UK) · click to refresh';
   bar.onclick = function() { location.reload(); };
 }
-// v6.11 (18 Nov 2026, Michael): the AM Control Centre supersedes the marketing sheet on covers.
+// v6.11 (18 Nov 2026, Michael): the Group Control Centre supersedes the marketing sheet on covers.
 // Every Green Light row is rewritten on load from the AM dash's own files:
 //   covers target = AM weekly sales target, less the site's delivery share, / AM SPH target (GBP 22; Ikigai 21; Maki Nori 35)
 //   v6.12: delivery brings no covers, so it comes out of the target. Delivery share = the site's own delivery / sales
@@ -3817,8 +3817,8 @@ function renderGreenLight(csv) {
   glCsvCache = csv;
   var srcEl = document.getElementById('glsrc');
   if (srcEl) srcEl.textContent = AM_ALIGN.ok
-    ? 'Covers and targets match the AM Control Centre (sales target less delivery, ÷ SPH target)' + (AM_ALIGN.kept.length ? ' · ' + AM_ALIGN.kept.length + ' row' + (AM_ALIGN.kept.length > 1 ? 's' : '') + ' on the marketing sheet figure (no AM figure)' : '')
-    : 'AM Control Centre feed not reached: showing the marketing sheet figures (sales ÷ £22)';
+    ? 'Covers and targets match the Group Control Centre (sales target less delivery, ÷ SPH target)' + (AM_ALIGN.kept.length ? ' · ' + AM_ALIGN.kept.length + ' row' + (AM_ALIGN.kept.length > 1 ? 's' : '') + ' on the marketing sheet figure (no AM figure)' : '')
+    : 'Group Control Centre feed not reached: showing the marketing sheet figures (sales ÷ £22)';
   var g = glParse(csv);
   var tbody = document.getElementById('gltable');
   var summary = document.getElementById('glsummary');

@@ -605,7 +605,7 @@ function renderDeliv(){
   var codes=sitesIn(REGION,true),cur=curPeriod(),Q=D.droo_daily||{};
   var withD=D.sites.weeks_available.filter(function(wk){var W=D.sites.by_week[wk]||{};return codes.some(function(c){return drooRoll(W[c])})}).sort().reverse();
   if(!DWEEK||withD.indexOf(DWEEK)<0)DWEEK=withD[0];
-  var h='<div class="mini-hero"><h2>Deliveroo · '+REGION+'</h2><p>Weekly RAG from the Deliveroo ops report, and daily ops from Deliveroo\'s morning drops'+(Q.to?' (latest day '+dd(Q.to)+')':'')+'. Same bands and colours as the AM Control Centre.</p></div>';
+  var h='<div class="mini-hero"><h2>Deliveroo · '+REGION+'</h2><p>Weekly RAG from the Deliveroo ops report, and daily ops from Deliveroo\'s morning drops'+(Q.to?' (latest day '+dd(Q.to)+')':'')+'. Same bands and colours as the Group Control Centre.</p></div>';
   /* weekly RAG matrix */
   if(DWEEK){
     var W=D.sites.by_week[DWEEK]||{},QW=(Q.w||{})[DWEEK]||{},rows='',all=[];
@@ -626,7 +626,7 @@ function renderDeliv(){
   }
   /* weekly trend across the plan */
   var ncol=2+D.periods.length+(SHOW_RUNIN?runinWeeks().length:0);
-  h+='<div class="card"><h2>Weekly trend · baseline to week 4</h2><div class="sub">Each cell is coloured on the AM CC bands. The arrow compares with the column before.</div><div class="tblwrap"><table class="t">'+
+  h+='<div class="card"><h2>Weekly trend · baseline to week 4</h2><div class="sub">Each cell is coloured on the Group Control Centre bands. The arrow compares with the column before.</div><div class="tblwrap"><table class="t">'+
     headCols("Metric").replace('<th class="c">Target</th>','');
   DM.forEach(function(d){
     h+='<tr class="grp"><td colspan="'+ncol+'">'+d[1]+' <span style="text-transform:none;letter-spacing:0;color:var(--ink-3);font-weight:600">· green '+(d[4]?'at or above ':'at or under ')+d[2]+d[6]+'</span></td></tr>';
@@ -726,7 +726,7 @@ function drooDaily(codes,showCard){
   }
   var body=codes.map(panel).join('');
   if(!showCard)return body;
-  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the AM Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0, rating blank means no ratings left: both green. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
+  return '<div class="card"><h2>Daily Deliveroo ops · last 7 days to '+sd(last)+'</h2><div class="sub">Same layout, bands and colours as the Group Control Centre Deliveroo panel. Weekly rows from Deliveroo\'s weekly summary, daily rows from Deliveroo\'s morning drops. Overall: RED if any metric is red, GREEN if all green, otherwise AMBER (rating is weekly only). Rider wait blank means 0, rating blank means no ratings left: both green. Busy mode is shown, not scored. Revenue is delivery £ from the cash up (all platforms).</div>'+body+'<div class="legend"><span>Bands: rating 4.5+ green, 4.4 amber · open 98.5%+ green, 95%+ amber · prep to 16.5 green, to 18.5 amber · inaccurate below 3% green, to 4% amber · rider wait below 5% green, otherwise red · busy mode 0 green, up to 10% amber</span><span>Source: Deliveroo Daily Master (morning drops, ingested hourly)</span></div></div>';
 }
 
 function renderClean(){
