@@ -44,8 +44,13 @@ def plan(auto,reg,pre,figs,m):
         n,mode=rows[key]
         out.append((key,label,v,f'AUTO!{COL(9+m-1)}{n}' if mode=='Auto' else None,'' if mode=='Auto' else f'row is {mode}, not written'))
     return out
-def run(ym,dry=False):
-    y,m=int(ym[:4]),int(ym[5:]);live=y==2027;S=None if dry and not os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON') else svc()
+def run(ym,dry=False,rehearse=False):
+    # rehearse: the full live path on the January cells (write, read back), then the cells are cleared and BS2 restored. For testing before 2027 only.
+    y,m=int(ym[:4]),int(ym[5:]);live=y==2027 or rehearse
+    if rehearse:
+        if y==2027:raise SystemExit('rehearse is for months before 2027 only')
+        m=1
+    S=None if dry and not os.environ.get('GOOGLE_SERVICE_ACCOUNT_JSON') else svc()
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC');log={'month':ym,'run':stamp,'mode':'live' if live else 'test tab','regions':{}}
     for reg,(sid,pre) in SHEETS.items():
         figs=figures(reg,ym)
@@ -54,9 +59,16 @@ def run(ym,dry=False):
         if live:
             data=[{'range':c,'values':[['' if v is None else v]]} for k,l,v,c,why in P if c]+[{'range':'AUTO!BS2','values':[[stamp]]}]
             if not dry:
+                old=(S.values().get(spreadsheetId=sid,range='AUTO!BS2').execute().get('values') or [['']])[0][0]
+                if rehearse and any((b.get('values') or [['']])[0][0]!='' for b in S.values().batchGet(spreadsheetId=sid,ranges=[d['range'] for d in data[:-1]]).execute()['valueRanges']):raise SystemExit(f'{reg}: January cells are not empty, rehearsal refused')
                 S.values().batchUpdate(spreadsheetId=sid,body={'valueInputOption':'RAW','data':data}).execute()
                 back=S.values().batchGet(spreadsheetId=sid,ranges=[d['range'] for d in data[:-1]],valueRenderOption='UNFORMATTED_VALUE').execute()['valueRanges']
                 bad=[(d['range'],d['values'][0][0],(b.get('values') or [['']])[0][0]) for d,b in zip(data,back) if not same(d['values'][0][0],(b.get('values') or [['']])[0][0])]
+                if rehearse:
+                    S.values().batchClear(spreadsheetId=sid,body={'ranges':[d['range'] for d in data[:-1]]}).execute()
+                    S.values().update(spreadsheetId=sid,range='AUTO!BS2',valueInputOption='RAW',body={'values':[[old]]}).execute()
+                    left=[b for b in S.values().batchGet(spreadsheetId=sid,ranges=[d['range'] for d in data[:-1]]).execute()['valueRanges'] if b.get('values')]
+                    if left:raise SystemExit(f'{reg}: rehearsal cells not cleared {left}')
                 if bad:raise SystemExit(f'{reg}: read back differs {bad}')
         else:
             rows=[['key','feeder line','month','value','written (UTC)','cell this lands in from January (feed_01)','note']]+[[k,l,ym,'' if v is None else v,stamp,c or '',why] for k,l,v,c,why in P]
@@ -69,7 +81,7 @@ def run(ym,dry=False):
                 back=S.values().get(spreadsheetId=sid,range="'FEED TEST'!A1:D60",valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])
                 if len(back)!=len(rows) or any(not same(a[3] if len(a)>3 else '',b[3]) for a,b in zip(back[1:],rows[1:])):raise SystemExit(f'{reg}: FEED TEST read back differs')
         log['regions'][reg]=[{'key':k,'value':v,'cell':c,'note':why} for k,l,v,c,why in P]
-        print(reg,'live' if live else 'test tab',sum(1 for x in P if x[3]),'cells,',sum(1 for x in P if not x[3]),'held');[print('  held',x[0],x[4]) for x in P if not x[3]]
-    if not dry:json.dump(log,open(os.path.join(ROOT,'data','okr_feed',f'write_log_{ym}.json'),'w'),indent=1)
+        print(reg,'REHEARSAL (written, read back, cleared)' if rehearse else 'live' if live else 'test tab',sum(1 for x in P if x[3]),'cells,',sum(1 for x in P if not x[3]),'held');[print('  held',x[0],x[4]) for x in P if not x[3]]
+    if not dry and not rehearse:json.dump(log,open(os.path.join(ROOT,'data','okr_feed',f'write_log_{ym}.json'),'w'),indent=1)
     return log
-if __name__=='__main__':run(sys.argv[1],'--dry' in sys.argv)
+if __name__=='__main__':run(sys.argv[1],'--dry' in sys.argv,'--rehearse' in sys.argv)

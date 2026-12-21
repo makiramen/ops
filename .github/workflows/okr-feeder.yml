@@ -39,6 +39,7 @@ jobs:
             python3 okr_feed/pull_trifft.py $M || echo "Trifft pull failed, last good file kept" | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/restaurant.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/write_sheets.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "${{ github.event_name }}" = "push" ] && [ "${M:0:4}" != "2027" ]; then python3 okr_feed/write_sheets.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; fi
           done
       - name: Commit and push
         if: ${{ !cancelled() }}
