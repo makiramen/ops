@@ -1,6 +1,6 @@
 name: OKR feeder (2027 Input sheets)
 
-# Build 1, Restaurant. Runs after the Site Control Centre nightly has refreshed site_cc/data.
+# Build 1, Restaurant, delivery and Operations. Runs after the Site Control Centre nightly has refreshed site_cc/data.
 # Before January 2027 the month has no feed column, so the writer fills the hidden FEED TEST tab on each regional sheet instead.
 on:
   schedule:
@@ -41,7 +41,10 @@ jobs:
             python3 okr_feed/restaurant.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/delivery.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/write_sheets.py $M | tee -a "$GITHUB_STEP_SUMMARY"
-            if [ "${{ github.event_name }}" = "push" ] && [ "${M:0:4}" != "2027" ]; then python3 okr_feed/write_sheets.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; fi
+            # Operations: Ross's Ops Command snapshot scorecard (MakiManc/ops, public) mapped to the 2027 Operations Input
+            python3 okr_feed/operations.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            python3 okr_feed/write_operations.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "${{ github.event_name }}" = "push" ] && [ "${M:0:4}" != "2027" ]; then python3 okr_feed/write_sheets.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; python3 okr_feed/write_operations.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; fi
           done
           python3 okr_feed/write_delivery_sot.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit and push
