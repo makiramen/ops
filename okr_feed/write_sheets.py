@@ -10,9 +10,10 @@ Usage: write_sheets.py 2026-12 [--dry]     env GOOGLE_SERVICE_ACCOUNT_JSON (site
 import json,os,sys,datetime
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEETS={'Scotland':('1SM-SLAO6Af2b6KdtuGB0R-pP_CaVniN5UbTVBWFNF3I','RSCTO'),'North':('1GQC_IaCPoVdyPqr8pXGVKfYK88Jw-n6IA9UmXKIn_Tk','RNRTO'),'South':('12mXb5euvRcTaI1L9u3XU3kkU1vUPVq4iu-eWSbVNdPc','RSTHO')}
-# feeder label prefix -> KR code suffix. Not fed on purpose: RO1 KR 3 (waits for the delivery SOT), RO2 KR 3 and KR 4 (food and drinks split, tabled),
+# feeder label prefix -> KR code suffix. RO1 KR 3 = delivery growth on the KPI sheet (cash up) figure both years (Michael 21/12: go backwards with the KPI sheets).
+# Not fed on purpose: RO2 KR 3 and KR 4 (food and drinks split, tabled),
 # RO4 KR 7 (Level 2, tabled), RO3 KR 5 and RO4 KR 6 (cross audits, blank until the forms arrive).
-FED=['RO1 KR 1','RO1 KR 2','RO2 KR 1','RO2 KR 5','RO2 KR 6','RO2 KR 7','RO3 KR 1 Google','RO3 KR 3','RO3 KR 6','RO4 KR 1','RO4 KR 2','RO4 KR 5',
+FED=['RO1 KR 1','RO1 KR 2','RO1 KR 3','RO2 KR 1','RO2 KR 5','RO2 KR 6','RO2 KR 7','RO3 KR 1 Google','RO3 KR 3','RO3 KR 6','RO4 KR 1','RO4 KR 2','RO4 KR 5',
      'RO5 KR 1','RO5 KR 3','RO5 KR 4','RO5 KR 5','RO5 KR 6','RO6 KR 1','RO6 KR 2']
 def same(a,b):
     try:return abs(float(a)-float(b))<1e-9
