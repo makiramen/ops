@@ -31,7 +31,7 @@ jobs:
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.SITE_CC_SERVICE_ACCOUNT_JSON }}
         run: |
-          set -e
+          set -eo pipefail
           # the running month, plus last month until the 8th (OKRs are finalised by the 8th)
           MONTHS=$(python3 -c "import datetime as d;from zoneinfo import ZoneInfo;t=d.datetime.now(ZoneInfo('Europe/London')).date();p=(t.replace(day=1)-d.timedelta(1));print(' '.join(([p.strftime('%Y-%m')] if t.day<=8 else [])+[t.strftime('%Y-%m')]))")
           for M in $MONTHS; do

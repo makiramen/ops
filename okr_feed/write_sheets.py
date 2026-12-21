@@ -14,6 +14,9 @@ SHEETS={'Scotland':('1SM-SLAO6Af2b6KdtuGB0R-pP_CaVniN5UbTVBWFNF3I','RSCTO'),'Nor
 # RO4 KR 7 (Level 2, tabled), RO3 KR 5 and RO4 KR 6 (cross audits, blank until the forms arrive).
 FED=['RO1 KR 1','RO1 KR 2','RO2 KR 1','RO2 KR 5','RO2 KR 6','RO2 KR 7','RO3 KR 1 Google','RO3 KR 3','RO3 KR 6','RO4 KR 1','RO4 KR 2','RO4 KR 5',
      'RO5 KR 1','RO5 KR 3','RO5 KR 4','RO5 KR 5','RO5 KR 6','RO6 KR 1','RO6 KR 2']
+def same(a,b):
+    try:return abs(float(a)-float(b))<1e-9
+    except (TypeError,ValueError):return str(a)==str(b)
 COL=lambda i:(chr(64+i//26) if i>=26 else '')+chr(65+i%26)   # 0 based column index -> letter
 def figures(reg,ym):
     R=json.load(open(os.path.join(ROOT,'data','okr_feed',f'restaurant_{ym}.json')))['regions'][reg];out={}
@@ -53,7 +56,7 @@ def run(ym,dry=False):
             if not dry:
                 S.values().batchUpdate(spreadsheetId=sid,body={'valueInputOption':'RAW','data':data}).execute()
                 back=S.values().batchGet(spreadsheetId=sid,ranges=[d['range'] for d in data[:-1]],valueRenderOption='UNFORMATTED_VALUE').execute()['valueRanges']
-                bad=[(d['range'],d['values'][0][0],(b.get('values') or [['']])[0][0]) for d,b in zip(data,back) if str(d['values'][0][0])!=str((b.get('values') or [['']])[0][0])]
+                bad=[(d['range'],d['values'][0][0],(b.get('values') or [['']])[0][0]) for d,b in zip(data,back) if not same(d['values'][0][0],(b.get('values') or [['']])[0][0])]
                 if bad:raise SystemExit(f'{reg}: read back differs {bad}')
         else:
             rows=[['key','feeder line','month','value','written (UTC)','cell this lands in from January (feed_01)','note']]+[[k,l,ym,'' if v is None else v,stamp,c or '',why] for k,l,v,c,why in P]
@@ -64,7 +67,7 @@ def run(ym,dry=False):
                 S.values().clear(spreadsheetId=sid,range="'FEED TEST'!A1:H60").execute()
                 S.values().update(spreadsheetId=sid,range="'FEED TEST'!A1",valueInputOption='RAW',body={'values':rows}).execute()
                 back=S.values().get(spreadsheetId=sid,range="'FEED TEST'!A1:D60",valueRenderOption='UNFORMATTED_VALUE').execute().get('values',[])
-                if len(back)!=len(rows) or any(str(a[3] if len(a)>3 else '')!=str(b[3]) for a,b in zip(back[1:],rows[1:])):raise SystemExit(f'{reg}: FEED TEST read back differs')
+                if len(back)!=len(rows) or any(not same(a[3] if len(a)>3 else '',b[3]) for a,b in zip(back[1:],rows[1:])):raise SystemExit(f'{reg}: FEED TEST read back differs')
         log['regions'][reg]=[{'key':k,'value':v,'cell':c,'note':why} for k,l,v,c,why in P]
         print(reg,'live' if live else 'test tab',sum(1 for x in P if x[3]),'cells,',sum(1 for x in P if not x[3]),'held');[print('  held',x[0],x[4]) for x in P if not x[3]]
     if not dry:json.dump(log,open(os.path.join(ROOT,'data','okr_feed',f'write_log_{ym}.json'),'w'),indent=1)
