@@ -4,7 +4,8 @@ name: OKR feeder (2027 Input sheets)
 # Before January 2027 the month has no feed column, so the writer fills the hidden FEED TEST tab on each regional sheet instead.
 on:
   schedule:
-    - cron: '40 8,12 * * *'
+    # GitHub often drops scheduled runs, so four slots a day; each run is idempotent.
+    - cron: '40 8,10,12,14 * * *'
   workflow_dispatch:
   push:
     branches: [okr-feeder-test]
