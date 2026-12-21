@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-21",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-14 \u2013 2026-12-20",
+    "commencing": "2026-12-14",
+    "ending": "2026-12-20"
+  },
+  "sites": {
+    "MAF3": {
+      "code": "MAF3",
+      "name": "Maki O2 Arena",
+      "gm": "(confirm)",
+      "gm_confirm": false,
+      "am": "",
+      "cluster": "Franchise",
+      "franchise": true,
+      "kpis": {
+        "sales": {
+          "actual": 29813.99,
+          "target": 23500.0,
+          "var_pct": 26.87,
+          "prev": 24408.56,
+          "wow_abs": 5405.43,
+          "wow_pct": 22.15,
+          "source": "Franchise KPI sheet (Matt), Analysis tab"
+        },
+        "covers": {
+          "actual": 1208,
+          "prev": 963,
+          "wow_abs": 245,
+          "wow_pct": 25.44
+        },
+        "sph": {
+          "actual": 23.18,
+          "prev": 23.68,
+          "wow_abs": -0.5,
+          "wow_pct": -2.11,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 22.06,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 456.67
+        },
+        "waste": {
+          "actual": 422.14
+        },
+        "delivery_total": {
+          "sales": null,
+          "days": 0,
+          "target": null,
+          "target_days": 0,
+          "var_pct": null,
+          "orders": 47,
+          "order_days": 6,
+          "prev": null,
+          "wow_abs": null,
+          "wow_pct": null,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 7,
+        "days_present": 7,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 4.86,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 5.05,
+          "target": "\u00b15%",
+          "within_band": false
+        },
+        "week_commencing": "2026-12-14"
+      },
+      "efficiency_score": null,
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull; FRANCHISE site: shown on its own card only, excluded from the fleet red-light count"
+      },
+      "reviews": {
+        "week_avg_rating": 4.5882,
+        "new_reviews": 17,
+        "star_breakdown": {
+          "1": 1,
+          "2": 0,
+          "3": 1,
+          "4": 1,
+          "5": 14
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Keith Harman",
+            "text": "Received the wrong meal but it tasted delicious and charged the cheaper price but took nearly 40 minutes to come so overall only a 3 star rating I am afraid.",
+            "date": "2026-12-17",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "H Lau",
+            "text": "We ordered 2 ramen, the texture of the noodle was not good, the taste of the soup was a bit artificial, and the most serious problem was that it\u2019s not hot (I would say it\u2019s a bit cold).  Frankly, I thought no one would expect a ramen which was not hot enough, especially in winter.  We talked to the staff and he said he would handle it.\n\nWithin a minute, the 2 ramen came back and this time, it\u2019s hot.  Obviously, they used microwave to reheat it.\n\nWe don\u2019t think we will go to this restaurant again as there are so many choices in the area.",
+            "date": "2026-12-16",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-14..2026-12-20 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-21."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-14.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": null,
+      "gaps": [
+        "Food % \u2014 franchise site, not in the Mona Lisa Food Cost % table (declared, not a chase)",
+        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
+      ]
+    }
+  }
+}
