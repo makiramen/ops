@@ -1,6 +1,6 @@
 """2027 OKR feeder, Operations: reads Ross's Ops Command snapshot scorecard (MakiManc/ops, data/ops_command/snapshot_<date>.json,
 scorecard.rows keyed objective + kr) and maps it to the 2027 Operations Input rows. Writes data/okr_feed/operations_<YYYY-MM>.json.
-No sheet write here (write_operations.py does that).
+No sheet write here (write_operations.py does that). Sheet shared with the service account 21/12/2026.
 The snapshot still uses the 2026 Operations KR numbering, so every line is mapped by snapshot code AND checked against a word
 in the snapshot row's own text. If Ross renumbers a row, that line is held, never fed from the wrong row.
 Usage: operations.py 2026-12 [--snapshot path/to/snapshot.json]"""
