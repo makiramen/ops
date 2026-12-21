@@ -43,7 +43,10 @@ def site_month(code,ym):
     o['ly_days']=sum(1 for x in lyd if x);o['ly_sales']=sum(x[0] for x in lyd if x);o['ly_covers']=sum(x[1] for x in lyd if x);o['ly_delivery']=sum((x[2] or 0) for x in lyd if x)
     dl=(jtry(*D,'delivery.json') or {}).get('d',{})
     o['delivery']=sum((dl[d][1] or 0) for d in days if d in dl)
-    o['delivery_like']=sum((dl[d][1] or 0) for d in days if d in dl and ly.get((datetime.date.fromisoformat(d)-datetime.timedelta(364)).isoformat()))
+    # like for like (Michael 21/12): a day counts only if the site had delivery sales on the same weekday last year; a site with no base stays out
+    lyv=lambda d:((ly.get((datetime.date.fromisoformat(d)-datetime.timedelta(364)).isoformat()) or [0,0,0])[2] or 0)
+    o['delivery_like']=sum((dl[d][1] or 0) for d in days if d in dl and lyv(d)>0);o['ly_delivery_like']=sum(lyv(d) for d in days if d in dl and lyv(d)>0)
+    o['delivery_like_days']=sum(1 for d in days if d in dl and lyv(d)>0)
     # weekly figures (week counts in the month of its Monday)
     W=jtry(*D,'weekly.json') or {};k=W.get('k',[]);ix={n:i for i,n in enumerate(k)}
     wk=[r for r in W.get('main',[]) if inm(r[0])]
@@ -96,7 +99,8 @@ def region(rows,ym,reg_name=None):
     o={}
     o['RO1 KR 1 Sales vs target %']=pct(s('sales',lambda r:r['target']),s('target'))
     o['RO1 KR 2 SPH']=round(s('sph_num',lambda r:r in core)/s('sph_den',lambda r:r in core),2) if s('sph_den',lambda r:r in core) else None
-    o['RO1 KR 3 Delivery growth vs last year % (cash up, all platforms)']=round((s('delivery_like')/s('ly_delivery')-1)*100,1) if s('ly_delivery') else None
+    o['RO1 KR 3 Delivery growth vs last year % (KPI sheets / cash up, all platforms, like for like)']=round((s('delivery_like')/s('ly_delivery_like')-1)*100,1) if s('ly_delivery_like') else None
+    o['(delivery: sites with a base last year)']=f"{sum(1 for r in rows if r['delivery_like_days'])} of {len(rows)}"
     o['RO2 KR 1 Operational wage %']=pct(s('labour'),s('labour_sales'))
     f=[r for r in rows if r['fv_in'] is not None];d=[r for r in rows if r['dv_in'] is not None]
     o['RO2 KR 5 Food variance, pooled %']=round(s('fv_num')/s('fv_den'),2) if s('fv_den') else None
