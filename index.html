@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AM Weekly Control Centre · 8–14 June 2026</title>
+<title>Group Control Centre</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
@@ -1155,7 +1155,7 @@
   <span class="maki-logo-fallback" aria-hidden="true">MAKI <span class="accent">&amp; RAMEN</span></span>
   <div class="maki-brand-title">
     <div class="maki-brand-name">Maki <span class="dot">&bull;</span> Ramen</div>
-    <div class="maki-brand-sub">Area Management Control Centre</div>
+    <div class="maki-brand-sub">Group Control Centre</div>
   </div>
   <span class="maki-brand-kanji" aria-hidden="true">寿司とラーメン</span>
   <span class="maki-brand-chip" id="maki-brand-chip">v1.0 &middot; AM</span>
@@ -1334,7 +1334,7 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-inner">
-      <div class="eyebrow">AM Weekly Control Centre</div>
+      <div class="eyebrow">Group Control Centre</div>
       <h1 id="hero-week-h1">Week of 8–14 June 2026</h1>
       <div class="hero-sub"><span id="header-refresh-caption">17 site KPI Report docs + England & EDI/NEW KPI meetings (16 Jun) · 3 clusters · Sourced from the weekly KPI Report folder · refreshed 17 Jun 2026</span></div>
     </div>
@@ -1850,7 +1850,7 @@
     <div class="ecb-hero-sub">Opens on the current live week — pick another week or scrub the day slider to look back. Bars: week-to-date vs HC weekly budget · month-to-date vs the month cap. Delta compares the same point last week.</div>
     <div class="ecb-hero-stats" id="budgetHeroStats"></div>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;margin:-2px 0 12px;font-size:11.5px;color:var(--maki-muted)"><span id="ecbLiveDot" style="width:9px;height:9px;border-radius:50%;background:#9CA3AF;flex:none"></span><span id="ecbLiveText">Loading…</span><span style="margin-left:auto">From the EC control centre · same ledger sheet, read live</span></div>
+  <div style="display:flex;align-items:center;gap:8px;margin:-2px 0 12px;font-size:11.5px;color:var(--maki-muted)"><span id="ecbLiveDot" style="width:9px;height:9px;border-radius:50%;background:#9CA3AF;flex:none"></span><span id="ecbLiveText">Loading…</span><span style="margin-left:auto">EC Daily Spend Ledger · same ledger sheet, read live</span></div>
   <div id="budgetMissed" style="margin-bottom:12px"></div>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--maki-line);border-radius:var(--radius);padding:12px 18px;box-shadow:var(--shadow);margin-bottom:12px">
     <span style="font-size:11px;color:var(--maki-muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600">Week</span>
@@ -6015,7 +6015,7 @@ function loadLiveWeek(manifestFile, isNewest){
     // Update header / title from the weeks_index label.
     const h1 = document.getElementById('hero-week-h1');
     if (h1) h1.textContent = meta.label;
-    document.title = 'AM Weekly Control Centre · ' + meta.label;
+    document.title = 'Group Control Centre · ' + meta.label;
 
     // Past-week badge
     const badge = document.getElementById('week-past-badge');
@@ -7950,6 +7950,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) look(); });
 })();
 </script>
+<script>/* 21/12/2026: open a tab from the address, e.g. #ecbudget (old EC Control Centre link lands on Budget Burn) */
+(function(){function go(){var t=(location.hash||"").replace("#","");if(!t)return;var b=document.querySelector('.tabbtn[data-tab="'+t+'"]');if(b&&!b.classList.contains("active"))b.click();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();window.addEventListener("hashchange",go);})();</script>
 <!-- maki usage beacon --><script>(function(){var P="AM Control Centre",U="https://script.google.com/macros/s/AKfycbyVrmiIOv3loHNtR-s6c_d5tfJKe8HXWfy29XdvKt3iz_uWJzK2Ul_89q9BMFYbWu2B/exec";try{if(location.protocol==="file:"||/[?&]embed=1/.test(location.search))return;var k="maki_seen_"+P,n=Date.now();if(+(localStorage.getItem(k)||0)>n-30*60e3)return;localStorage.setItem(k,n);fetch(U,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify({name:P,kind:"viewed",at:new Date(n).toISOString(),w:screen.width,ua:navigator.userAgent.slice(0,160)})}).catch(function(){})}catch(e){}})();</script>
 </body>
 </html>
