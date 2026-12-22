@@ -77,19 +77,19 @@
       },
       "stock_take": {
         "drinks": {
-          "variance_pct": null,
+          "variance_pct": 40.3,
           "target": "\u00b15%",
-          "within_band": null
+          "within_band": false
         },
         "food": {
-          "variance_pct": null,
+          "variance_pct": -2.39,
           "target": "\u00b15%",
-          "within_band": null
+          "within_band": true
         },
         "week_commencing": "2026-12-14"
       },
       "efficiency_score": {
-        "score": 49,
+        "score": 52,
         "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -120,11 +120,15 @@
             "weight": 10,
             "value": 100.0,
             "basis": "4.75\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-2.39% inside \u00b15% band"
           }
         },
         "components_dropped": [
-          "food",
-          "food_var"
+          "food"
         ],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
@@ -215,7 +219,6 @@
       "deliveroo": null,
       "gaps": [
         "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Stock-take \u2014 no variance entered this week",
         "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
       ]
     }
