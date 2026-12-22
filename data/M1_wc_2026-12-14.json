@@ -43,7 +43,7 @@
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 25.35,
           "target": 23.0,
           "gated": false
         },
@@ -89,8 +89,8 @@
         "week_commencing": "2026-12-14"
       },
       "efficiency_score": {
-        "score": 79,
-        "rag": "red",
+        "score": 84,
+        "rag": "amber",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
           "wage": 30,
@@ -111,6 +111,11 @@
             "value": 62.88,
             "basis": "\u00a320.23 vs \u00a322 tgt \u2014 level 70, WoW -0.49% \u2192 mom 45"
           },
+          "food": {
+            "weight": 30,
+            "value": 97.2,
+            "basis": "25.35% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
             "value": 100.0,
@@ -127,15 +132,14 @@
             "basis": "-26.41% outside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
         "status": "red",
         "triggers": [
-          "sales -15.6% vs target"
+          "sales -15.6% vs target",
+          "food 25.4%"
         ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
@@ -188,11 +192,36 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
-      "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
-      ]
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-20",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 6256.0,
+        "orders": 202,
+        "aov": 30.97,
+        "new_customers": 43,
+        "rating": 4.75,
+        "open_hours_pct": 99.8,
+        "avg_prep_min": 15.6,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.5,
+        "rider_wait_5min_pct": 0.5,
+        "conversion_pct": 11.3,
+        "wow": {
+          "gmv_pct": -22.7,
+          "orders_abs": -89,
+          "prev_gmv": 8096.0,
+          "prev_orders": 291
+        },
+        "gmv_vs_4wk_pct": -5.5,
+        "gmv_vs_ly_pct": -1.3,
+        "source": "sales: Deliveroo Weekly Brand Report 21/12/2026 (GBP 1 rounding); orders and AOV: Deliveroo Daily Master delivered, Mon-Sun (7 of 7 days); new customers and conversion: Deliveroo weekly CSVs 21/12/2026; ops: Deliveroo RAG Ops CSV w/c 2026-12-14 (rider wait column renamed at source this week)",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": []
     }
   }
 }
