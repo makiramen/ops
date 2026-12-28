@@ -5,7 +5,8 @@ with a figure, or held with the reason, so nothing is silently missing.
 
 Sources: site_cc/data/<site>/*.json (cash up, last year, loyalty, reviews, Mapal), data/upsell/days (eat in bills per site per
 day), data/okr_feed/restaurant_/delivery_/trifft_/franchise_ files, marketing/data.json (hub), data/marketing_extra.json
-(weekly follower totals and email rates), marketing/frozen/data.json (frozen ramen page), data/okr_feed/cash_ files (cash.py).
+(weekly follower totals and email rates), marketing/frozen/data.json (frozen ramen page), data/okr_feed/cash_ files (cash.py), data/marketing_extra_monthly.json
+(month totals from Windsor and Klaviyo: email subscribers, city emails, Google Business Profile, TikTok, Instagram, GA4).
 Rulings carried over from the Restaurant feeder (Michael 21/12/2026): pooled not averaged, Maki Nori out, franchise apart,
 Ikigai 2 out of SPH, like for like = only days a site also traded last year, delivery like for like on the KPI sheet figure.
 Usage: functions.py 2026-12"""
@@ -128,6 +129,58 @@ def frozen(ym,FZ):
         o['RTGO1 KR 2']=L(round(on,2) if w else None,f'Online sales so far (Shopify), the {len(w)} whole week(s) starting in the month. Replaced by the whole month figure on the 1st')
         o['RTGO1 KR 4']=L(round(on/sp,2) if sp else None,f'Online sales per £1 of ads so far ({len(w)} whole week(s), spend £{sp:,.0f})')
     return o
+def mm_block(MM,ym,src):
+    return ((MM.get(ym) or {}).get(src) or {})
+def mm_days(b,ym):
+    """(days counted, days in the month) of a monthly block, from its 'to' date"""
+    n=month_end(ym).day
+    try:return min(D(b['to']).day,n),n
+    except Exception:return n,n
+def three_months(MM,ym,src,val,floor=0):
+    """Growth of the 3 months ending in ym against the same 3 months a year before, in %. A part month is compared with the
+    same share of that month last year. Returns (pct, this, base) or (None, why)."""
+    ms=[ym];[ms.insert(0,prev(ms[0])) for _ in range(2)];ly=lambda m:f"{int(m[:4])-1}{m[4:]}"
+    cur=[mm_block(MM,m,src) for m in ms];base=[mm_block(MM,ly(m),src) for m in ms]
+    if any(val(b) is None for b in cur):return None,'this year: '+', '.join(m for m,b in zip(ms,cur) if val(b) is None)+' not on file'
+    miss=[ly(m) for m,b in zip(ms,base) if val(b) is None or val(b)<=floor]
+    if miss:return None,'no usable last year figure for '+', '.join(miss)
+    d,n=mm_days(cur[-1],ym);bd,bn=mm_days(base[-1],ly(ym))
+    if bd<bn:return None,f'last year figure for {ly(ym)} is a part month'
+    t=sum(val(b) for b in cur);b0=sum(val(b) for b in base[:-1])+val(base[-1])*d/n
+    return round((t/b0-1)*100,2),round(t),round(b0)
+def marketing_monthly(ym,o):
+    """the lines fed from data/marketing_extra_monthly.json (month totals from Windsor and Klaviyo, written by the Monday cloud task)"""
+    MM=(R.jtry('data','marketing_extra_monthly.json') or {}).get('months') or {};pm=prev(ym)
+    if not MM.get(ym):return
+    k=mm_block(MM,ym,'klaviyo')
+    if k.get('new_email_subscribers') is not None:o['MO4 KR 2']=L(k['new_email_subscribers'],f"Profiles newly subscribed to email marketing in the month (Klaviyo), to {k.get('to')}")
+    if k.get('city_campaigns') is not None:o['MO8 KR 3']=L(k['city_campaigns'],f"Email campaigns sent in the month to a city or site audience, not the master list ({k.get('campaigns')} campaigns in all)")
+    act=lambda b:None if b.get('website_clicks') is None else (b.get('website_clicks') or 0)+(b.get('call_clicks') or 0)+(b.get('direction_requests') or 0)
+    g,g0=mm_block(MM,ym,'gbp'),mm_block(MM,pm,'gbp')
+    if act(g) is not None and act(g0):
+        d,_=mm_days(g,ym);d0,_=mm_days(g0,pm)
+        o['MO4 KR 3']=L(round((act(g)/d)/(act(g0)/d0)*100-100,2),f"Google Business Profile actions a day (website clicks, calls, direction requests): {act(g)/d:,.0f} over {d} day(s) against {act(g0)/d0:,.0f} the month before")
+    t,t0=mm_block(MM,ym,'tiktok').get('followers_total_month_end'),mm_block(MM,pm,'tiktok').get('followers_total_month_end')
+    if t and t0:o['MO6 KR 1']=L(round((t/t0-1)*100,2),f"TikTok followers {t:,} (to {mm_block(MM,ym,'tiktok').get('to')}) against {t0:,} at the end of the month before")
+    eng=lambda b:None if b.get('likes') is None else (b.get('likes') or 0)+(b.get('comments') or 0)+(b.get('shares') or 0)
+    for code,src,val,what,floor in(('MO6 KR 2','tiktok',eng,'TikTok likes, comments and shares',0),('MO7 KR 2','instagram',lambda b:b.get('total_interactions'),'Instagram interactions',0),
+                                 ('MO7 KR 3','instagram',lambda b:b.get('views'),'Instagram views',0),('MO8 KR 1','ga4',lambda b:b.get('sessions'),'Website sessions (GA4)',20000),
+                                 ('MO8 KR 5','klaviyo_ctr',None,'',0)):
+        if src=='klaviyo_ctr':
+            ms=[ym,pm,prev(pm)];ly=lambda m:f"{int(m[:4])-1}{m[4:]}"
+            def ctr(months):
+                b=[mm_block(MM,m,'klaviyo') for m in months]
+                if any(x.get('delivered') is None for x in b):return None
+                dl=sum(x['delivered'] for x in b);return sum(x.get('unique_clicks') or 0 for x in b)/dl if dl else None
+            c,c0=ctr(ms),ctr([ly(m) for m in ms])
+            if c is not None and c0:o[code]=L(round((c/c0-1)*100,2),f'Email click rate (unique clicks over delivered, Klaviyo campaigns) {c*100:.2f}% over the 3 months against {c0*100:.2f}% in the same 3 months last year')
+            elif c is not None:o[code]=HOLD('Click through rate vs the same 3 months last year: no email campaigns were sent in the same months last year (Klaviyo)')
+            continue
+        r=three_months(MM,ym,src,val,floor)
+        if r[0] is None:o[code]=HOLD(f'{what} vs the same 3 months last year: {r[1]}'+(' (TikTok only gives the last 60 days, so the base builds from November 2026)' if src=='tiktok' else ' (GA4 tracking gaps: under 20,000 sessions in the month)' if src=='ga4' else ''))
+        else:o[code]=L(r[0],f'{what}, the 3 months to {ym}: {r[1]:,} against {r[2]:,} in the same 3 months last year (a part month is matched to the same share of last year)')
+    a=mm_block(MM,ym,'ga4')
+    if a.get('sessions'):o['MO8 KR 2']=L(round(a.get('engaged_sessions',0)/a['sessions']*100,2),f"GA4 engaged sessions over sessions in the month ({a.get('engaged_sessions',0):,} of {a['sessions']:,}), to {a.get('to')}")
 def marketing(ym,RS,TR,lf,a):
     H=R.jtry('marketing','data.json') or {};X=(R.jtry('data','marketing_extra.json') or {}).get('weeks') or {};o={};end=month_end(ym);pend=month_end(prev(ym))
     o['MO1 KR 1']=L(round((lf['covers']/lf['ly_covers']-1)*100,2) if lf['ly_covers'] else None,f"Like for like covers vs the same weekdays last year, {lf['sites']} sites with a base (the North Star figure)")
@@ -178,6 +231,7 @@ def marketing(ym,RS,TR,lf,a):
     em=[v['email'] for w,v in X.items() if w[:7]==ym and v.get('email') and v['email'].get('delivered')]
     o['MO8 KR 4']=L(round(sum(e['unique_opens'] for e in em)/sum(e['delivered'] for e in em)*100,2),f'Klaviyo campaign unique opens over delivered, the {len(em)} week(s) starting in the month') if em else HOLD('no email weeks on file for this month')
     o['MO8 KR 5']=HOLD('Click through rate vs the same 3 months last year: no last year email history on file')
+    marketing_monthly(ym,o)
     return o
 def run(ym):
     J=lambda n:R.jtry('data','okr_feed',n)
