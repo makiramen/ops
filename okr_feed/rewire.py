@@ -36,7 +36,7 @@ def one(name,sid,S,dry,clear):
         if auto[rows[k]-1][5]=='Manual':data.append({'range':f'AUTO!F{rows[k]}','values':[['Auto']]});auto[rows[k]-1][5]='Auto';said.append(f'  mode Manual to Auto: {k}')
     hrow={}
     for i,r in enumerate(hid):
-        if r and r[0] and len(r)>3 and r[3]=='Target':hrow[r[0]]=i+1
+        if r and r[0] and len(r)>3 and r[3] in('Target','Range high'):hrow[r[0]]=i+1      # 'Range high' = the in range lines (broth)
     for n,r in enumerate(auto[1:],start=2):
         r=r+['']*10;code=r[2];mode=r[5]
         if mode not in('Auto','Manual') or code not in hrow:continue
