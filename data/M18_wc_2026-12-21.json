@@ -39,7 +39,7 @@
           "label": "Spend Per Head (covers-weighted Avg Spend)"
         },
         "wage_pct": {
-          "actual": 32.24,
+          "actual": 31.97,
           "target": null
         },
         "food_pct": {
@@ -82,14 +82,14 @@
           "within_band": false
         },
         "food": {
-          "variance_pct": 0.0,
+          "variance_pct": null,
           "target": "\u00b15%",
-          "within_band": true
+          "within_band": null
         },
         "week_commencing": "2026-12-21"
       },
       "efficiency_score": {
-        "score": 46,
+        "score": 42,
         "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -114,28 +114,24 @@
           "wage": {
             "weight": 30,
             "value": 0.0,
-            "basis": "32.24% vs 21% target, -15/pp over"
+            "basis": "31.97% vs 21% target, -15/pp over"
           },
           "weekly_star": {
             "weight": 10,
             "value": 69.04,
             "basis": "4.48\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
-          },
-          "food_var": {
-            "weight": 5,
-            "value": 100,
-            "basis": "0.00% inside \u00b15% band"
           }
         },
         "components_dropped": [
-          "food"
+          "food",
+          "food_var"
         ],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
         "status": "red",
         "triggers": [
-          "wage 32.2%"
+          "wage 32.0%"
         ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
@@ -234,7 +230,7 @@
       "gaps": [
         "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
         "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week",
-        "Wage % \u2014 built on 5 of 7 dailies (Sun 27/12 cash-up not filed at build time, 25/12 closed); refreshes on the next top-up"
+        "Stock-take \u2014 food variance not counted this week (Kobas shows negative food usage, so its 0.0% is not a real count; not in the Stocktake Variance sheet)"
       ]
     }
   }
