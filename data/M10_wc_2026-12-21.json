@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-28",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-21 \u2013 2026-12-27",
+    "commencing": "2026-12-21",
+    "ending": "2026-12-27"
+  },
+  "sites": {
+    "M10": {
+      "code": "M10",
+      "name": "Maki 10",
+      "gm": "Ninder Joshi",
+      "gm_confirm": true,
+      "am": "Inka Cheung",
+      "cluster": "North England & Midlands",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 28730.17,
+          "target": 35000.0,
+          "var_pct": -17.91,
+          "prev": 37756.21,
+          "wow_abs": -9026.04,
+          "wow_pct": -23.91
+        },
+        "covers": {
+          "actual": 1036,
+          "prev": 1394,
+          "wow_abs": -358,
+          "wow_pct": -25.68
+        },
+        "sph": {
+          "actual": 22.24,
+          "prev": 22.17,
+          "wow_abs": 0.07,
+          "wow_pct": 0.32,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 23.46,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 477.03
+        },
+        "waste": {
+          "actual": 1014.95
+        },
+        "delivery_total": {
+          "sales": 4520.02,
+          "days": 5,
+          "target": 3480.0,
+          "target_days": 5,
+          "var_pct": 29.89,
+          "orders": 118,
+          "order_days": 5,
+          "prev": 6799.94,
+          "wow_abs": -2279.92,
+          "wow_pct": -33.53,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 6,
+        "days_present": 6,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 1.07,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "food": {
+          "variance_pct": 4.98,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-12-21"
+      },
+      "efficiency_score": {
+        "score": 75,
+        "rag": "red",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 83.7,
+            "basis": "70% (100-17.91) + 30% (\u00a3gap -6270 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 85.96,
+            "basis": "\u00a322.24 vs \u00a322 tgt \u2014 level 100, WoW +0.32% \u2192 mom 53"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 63.1,
+            "basis": "23.46% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 71.43,
+            "basis": "4.50\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "4.98% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [
+          "food"
+        ],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "sales -17.9% vs target"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.5,
+        "new_reviews": 6,
+        "star_breakdown": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "4": 1,
+          "5": 4
+        },
+        "negatives": 1,
+        "negative_reviews": [
+          {
+            "stars": 3,
+            "author": "Ascii Ou",
+            "text": "(Translated by Google) I had dinner here once last year. The restaurant was noisy and chaotic, and the staff basically ignored me. The food didn't live up to the price, resulting in a terrible dining experience. I didn't visit again for about a year. Recently, I decided to come back on a weekday evening. The staff seemed to have changed a lot, and the menu was updated as well, making the overall experience slightly better. The restaurant is fairly spacious, and there's a slight wait for the food. The prices are still a bit high for the portion sizes, but acceptable. However, the curry menu says it comes with miso soup, which was included last year, but it seems they don't. It would be better to clearly indicate if it doesn't come with soup.\n\n(Original)\n\u53bb\u5e74\u4f86\u9019\u88e1\u5403\u904e\u4e00\u6b21\u665a\u9910\uff0c\u7576\u6642\u5e97\u5167\u4eba\u8072\u5608\u96dc\u975e\u5e38\u6df7\u4e82\u4e14\u5e97\u54e1\u57fa\u672c\u4e0a\u5b8c\u5168\u4e0d\u7406\u6703\u6211\uff0c\u9910\u9ede\u53e3\u5473\u8ddf\u4e0d\u4e0a\u50f9\u4f4d\uff0c\u5c0e\u81f4\u7528\u9910\u9ad4\u9a57\u6975\u5dee\uff0c\u5927\u7d04\u904e\u4e86\u4e00\u5e74\u90fd\u6c92\u6709\u518d\u9020\u8a2a\u3002\u6700\u8fd1\u7684\u5e73\u65e5\u665a\u4e0a\u6c7a\u5b9a\u518d\u4f86\u9020\u8a2a\uff0c\u5e97\u54e1\u4f3c\u4e4e\u5927\u66f4\u65b0\uff0c\u83dc\u55ae\u4e5f\u66f4\u65b0\u4e86\uff0c\u89ba\u5f97\u6574\u9ad4\u6d88\u8cbb\u9ad4\u9a57\u6709\u7a0d\u5fae\u597d\u4e9b\u3002\u5e97\u5167\u7a7a\u9593\u9084\u7b97\u5bec\u655e\uff0c\u9910\u9ede\u7a0d\u5fae\u9700\u8981\u7b49\u4e00\u6703\u5152\uff0c\u50f9\u683c\u548c\u9910\u9ede\u4efd\u91cf\u6bd4\u8d77\u4f86\u4f9d\u7136\u7a0d\u9ad8\u4f46\u53ef\u63a5\u53d7\u3002\u4e0d\u904e\u5496\u54e9\u5728\u83dc\u55ae\u4e0a\u5beb\u6709\u9644\u5473\u564c\u6e6f\uff0c\u53bb\u5e74\u4f86\u7684\u6642\u5019\u4e5f\u6709\u9644\uff0c\u6700\u8fd1\u53bb\u7684\u6642\u5019\u4f3c\u4e4e\u6c92\u6709\u4e86\uff1f\u5982\u679c\u4e0d\u9644\u6e6f\u7684\u8a71\u9084\u662f\u6a19\u793a\u6e05\u695a\u6bd4\u8f03\u597d\u3002",
+            "date": "2026-12-21",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 3,
+        "tasks": [
+          {
+            "task": "Wifi Consistency",
+            "priority": "\u2014",
+            "logged_week": "Pending",
+            "owner": "Chris",
+            "status": "open"
+          },
+          {
+            "task": "Front Door (Left) Stopper smashed",
+            "priority": "\u2014",
+            "logged_week": "Ongoing",
+            "owner": "\u2014",
+            "status": "open"
+          },
+          {
+            "task": "Front door Stopper need to be fixed",
+            "priority": "\u2014",
+            "logged_week": "14/09/2026",
+            "owner": "\u2014",
+            "status": "open"
+          }
+        ],
+        "note": "3 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": null,
+      "gaps": [
+        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
+        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week",
+        "Wage % \u2014 built on 5 of 7 dailies (Sun 27/12 cash-up not filed at build time, 25/12 closed); refreshes on the next top-up"
+      ]
+    }
+  }
+}

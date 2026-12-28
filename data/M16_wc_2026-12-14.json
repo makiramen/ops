@@ -43,7 +43,7 @@
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 27.82,
           "target": 23.0,
           "gated": false
         },
@@ -59,8 +59,8 @@
           "target": 2100.0,
           "target_days": 7,
           "var_pct": 118.3,
-          "orders": 123,
-          "order_days": 6,
+          "orders": 141,
+          "order_days": 7,
           "prev": 6758.0,
           "wow_abs": -2173.7,
           "wow_pct": -32.16,
@@ -77,19 +77,19 @@
       },
       "stock_take": {
         "drinks": {
-          "variance_pct": 28.04,
+          "variance_pct": -4.3,
           "target": "\u00b15%",
-          "within_band": false
+          "within_band": true
         },
         "food": {
-          "variance_pct": 42.31,
+          "variance_pct": 1.5,
           "target": "\u00b15%",
-          "within_band": false
+          "within_band": true
         },
         "week_commencing": "2026-12-14"
       },
       "efficiency_score": {
-        "score": 84,
+        "score": 87,
         "rag": "amber",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -111,6 +111,11 @@
             "value": 85.12,
             "basis": "\u00a322.83 vs \u00a322 tgt \u2014 level 100, WoW +0.04% \u2192 mom 50"
           },
+          "food": {
+            "weight": 30,
+            "value": 77.44,
+            "basis": "27.82% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
             "value": 88.15,
@@ -119,33 +124,33 @@
           "weekly_star": {
             "weight": 10,
             "value": 100.0,
-            "basis": "4.94\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+            "basis": "4.95\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
           },
           "food_var": {
             "weight": 5,
-            "value": 0.0,
-            "basis": "42.31% outside \u00b15% band"
+            "value": 100,
+            "basis": "1.50% inside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
-        "status": "green",
-        "triggers": [],
+        "status": "red",
+        "triggers": [
+          "food 27.8%"
+        ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
       "reviews": {
-        "week_avg_rating": 4.9444,
-        "new_reviews": 18,
+        "week_avg_rating": 4.9474,
+        "new_reviews": 19,
         "star_breakdown": {
           "1": 0,
           "2": 0,
           "3": 0,
           "4": 1,
-          "5": 17
+          "5": 18
         },
         "negatives": 0,
         "negative_reviews": [],
@@ -153,7 +158,7 @@
         "venue_review_count": null,
         "response_rate": null,
         "response_rate_note": "No automated source \u2014 left open.",
-        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-14..2026-12-20 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-21."
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-14..2026-12-20 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
       },
       "maintenance": {
         "source": "automation/data/maintenance_2026-12-14.json (AGMM Task List Status). Open items only.",
@@ -185,11 +190,62 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
-      "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
-      ]
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-20",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 4339.0,
+        "orders": 141,
+        "aov": 30.77,
+        "new_customers": 48,
+        "rating": 4.62,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 11.1,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.4,
+        "rider_wait_5min_pct": 0.7,
+        "conversion_pct": 6.5,
+        "wow": {
+          "gmv_pct": -32.0,
+          "orders_abs": -117,
+          "prev_gmv": 6386.0,
+          "prev_orders": 258
+        },
+        "gmv_vs_4wk_pct": -12.7,
+        "gmv_vs_ly_pct": 85.1,
+        "source": "sales: Deliveroo Weekly Brand Report 21/12/2026 (GBP 1 rounding); orders and AOV: Deliveroo Daily Master delivered, Mon-Sun (7 of 7 days); new customers and conversion: Deliveroo weekly CSVs 21/12/2026; ops from Weekly Summary sheet (Deliveroo RAG Ops CSV w/c 2026-12-14, rider wait column renamed at source this week)",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales missed target by about \u00a31,000 in an unusual Christmas week (England KPI meeting 22/12).",
+          "Spend per head was \u00a322.83 as more customers ordered ramen with tap water; a leaderboard run by two team members is driving upselling.",
+          "The food cost variance is high and being checked with Sophie; the drinks variance may be caused by the beer cooler.",
+          "Shield invoice prices for sushi do not match the prices in Kobas.",
+          "A toilet has been blocked and closed and maintenance has not responded; parts are awaited for the kitchen pass repair.",
+          "Compliance tasks are resolved, but the fire risk assessment still needs uploading to Drive and Mapal and the Legionella certificate needs finding.",
+          "Customers on Deliveroo cannot find the broth, which sits under the lid; larger signs come with the next packaging batch.",
+          "The team meeting is set for Saturday 16/01/2027.",
+          "Regional points 22/12: prepare stock and staffing for a busy two weeks; January promotions include vegan tofu bites and ramen, as set out in the memos; still water ran out at several sites over the weekend; Kobas errors made food cost and variance figures look too high at several sites; hosts must keep entering the right covers on every tab; check the clock on the delivery tablet if Deliveroo opening times are wrong; staff must use remaining annual leave before February, and same day holiday requests can be refused (England KPI meeting 22/12).",
+          "Group points from the Admin Meeting 21/12: the new menu is approved for every site after the trials (spend per head rose at M9 and M18, flat at M8) and printed menus are being shipped; a thicker square chashu trial is approved; covers must be keyed accurately (two guests sharing an order is two covers); Ramen Royalty V2 is on hold until area managers sign off the QR codes."
+        ],
+        "actions": [
+          "Change the beer gas to test whether the beer cooler is behind the drinks variance - Owner: Maki 16 GM (23/12/2026)",
+          "Send the calendar invite for the 16/01 team meeting to Inka Cheung, Amy Tang and Matt - Owner: Maki 16 GM (23/12/2026)",
+          "Verify the sushi prices on the Shield invoices against Kobas with Sophie - Owner: Emily (29/12/2026)",
+          "Upload the fire risk assessment to Drive and Mapal and find the Legionella certificate - Owner: Maki 16 GM (29/12/2026)",
+          "Add sticky notes to Deliveroo bowls showing the broth is under the lid - Owner: Maki 16 GM (23/12/2026)",
+          "Ask Ross to fix the blocked toilet - Owner: Inka Cheung (23/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1IPIXPUZ1BtTF-th6RGuA4y7rFd9shq4I7OCBH06eSc0",
+        "source": "Maki England KPI meeting Gemini notes of 22/12/2026 14:57 GMT (email 16:03 UTC and Drive doc with transcript, reviewing w/c 14/12), mapped by speaker label (Maki Ramen Nottingham). 'GM/HC 07/12' (Nottingham GM/HC doc headed 7/12 to 13/12) covers the week before and was rejected. No England BOH weekly report for 22/12 had been filed yet. No KPI Report doc for w/c 14/12 was found in the KPI Report folder. Group points from the Admin Meeting Gemini notes of 21/12/2026 08:53 GMT."
+      }
     }
   }
 }

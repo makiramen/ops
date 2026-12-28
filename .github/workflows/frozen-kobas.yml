@@ -2,8 +2,8 @@ name: Frozen ramen feeds and tab (Kobas, Shopify, RTG sheet, Meta, Asana)
 
 # 18 Dec 2026 (Michael): the Frozen ramen tab of the Marketing Hub, built in the cloud twice a day, no Mac.
 # Pulls each feed (Kobas tills, Shopify orders and visits, Matt's RTG KPI sheet, Meta ads through Windsor, the two Asana
-# projects), then build_frozen.py writes marketing/frozen/data.enc.json, which only the tab password opens.
-# PRIVATE (Michael, 18 Dec): every feed is encrypted at rest (marketing/frozen/fz_crypt.py). The key comes from the
+# projects), then build_frozen.py writes marketing/frozen/data.json, which the tab reads (no password since 21 Dec, Michael).
+# The raw feeds stay encrypted at rest (marketing/frozen/fz_crypt.py). The key comes from the
 # SHOPIFY_CLIENT_SECRET Actions secret, so no extra secret is needed. Nothing readable is committed.
 # Each feed is its own fault domain: a failed pull keeps its last good file and the tab still builds from the rest.
 # Dispatched on time by reliable-scheduler.yml (05:40 and 12:10 UK); the cron below is only the backup.
@@ -84,6 +84,14 @@ jobs:
       - name: Build the tab
         if: always()
         run: python3 marketing/frozen/build_frozen.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      # 21 Dec 2026 (Michael): email Matt when a flavour first drops under 2 weeks of cover (warehouse plus factory).
+      - name: Low stock alert to Matt
+        if: always()
+        continue-on-error: true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python3 marketing/frozen/stock_alert.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       # 18 Dec 2026 (Michael): the Frozen Ramen SoT, a Google Sheet he owns (config.json sot.id) holding a copy of everything the tab
       # runs on. Rewritten in full on every run. A failure here never stops the tab from shipping; it shows in sot_status.json.
       - name: Write the Frozen Ramen SoT (Google Sheet)
@@ -97,9 +105,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
         run: |
-          # only encrypted files and the two status files are ever added; -u stages the removal of old plain copies
+          # raw feeds only ever go in encrypted; data.json is the tab (public since 21 Dec); -u stages the removal of old plain copies
           git add -u marketing/frozen
           git add marketing/frozen/*.enc.json marketing/frozen/*status.json 2>/dev/null || true
+          for f in data.json stock_alert_state.json; do [ -f "marketing/frozen/$f" ] && git add "marketing/frozen/$f"; done
           for f in kobas shopify rtg meta visits asana history; do
             if git ls-files --error-unmatch "marketing/frozen/$f.json" >/dev/null 2>&1 && [ -f "marketing/frozen/$f.json" ]; then echo "::warning::$f.json is still in the clear (the state secret is missing?)"; fi
           done

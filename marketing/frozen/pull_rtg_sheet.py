@@ -18,6 +18,15 @@ for k, rng in TABS.items():
     except Exception as e:
         print(f'rtg {k}: FAILED {str(e)[:300]}', file=sys.stderr); sys.exit(31)
     print(f'- RTG KPI {k}: {len(out["tabs"][k])} rows')
+# 21 Dec 2026 (Michael): factory stock comes from the "Frozen ramen factory count" Google Form (owner michael@, responses
+# sheet shared with this reader account). Matt's sheet has no factory count since May. A failure here never stops the rest.
+FACTORY = '1ETERj_N4gQ7U_vU4cdUT_WP9Oeg7g8SrOUKsJW1N_io'
+try:
+    out['tabs']['factory'] = svc.values().get(spreadsheetId=FACTORY, range="'Form responses 1'!A1:H2000", valueRenderOption='UNFORMATTED_VALUE',
+                                              dateTimeRenderOption='FORMATTED_STRING').execute().get('values', [])
+    print(f'- Factory count form: {max(len(out["tabs"]["factory"]) - 1, 0)} counts')
+except Exception as e:
+    print(f'factory count form: FAILED {str(e)[:300]}', file=sys.stderr)
 if len(out['tabs']['profitability']) < 20: print('profitability tab too short, file left as it was', file=sys.stderr); sys.exit(32)
 sys.path.insert(0, HERE)
 import fz_crypt  # noqa: E402

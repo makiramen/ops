@@ -43,7 +43,7 @@
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 29.05,
           "target": 23.0,
           "gated": false
         },
@@ -59,8 +59,8 @@
           "target": 3000.0,
           "target_days": 7,
           "var_pct": 72.02,
-          "orders": 119,
-          "order_days": 6,
+          "orders": 134,
+          "order_days": 7,
           "prev": 8954.39,
           "wow_abs": -3793.87,
           "wow_pct": -42.37,
@@ -77,19 +77,19 @@
       },
       "stock_take": {
         "drinks": {
-          "variance_pct": null,
+          "variance_pct": -5.0,
           "target": "\u00b15%",
-          "within_band": null
+          "within_band": true
         },
         "food": {
-          "variance_pct": null,
+          "variance_pct": -4.8,
           "target": "\u00b15%",
-          "within_band": null
+          "within_band": true
         },
         "week_commencing": "2026-12-14"
       },
       "efficiency_score": {
-        "score": 49,
+        "score": 57,
         "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -111,6 +111,11 @@
             "value": 78.03,
             "basis": "\u00a321.39 vs \u00a322 tgt \u2014 level 90, WoW +0.05% \u2192 mom 50"
           },
+          "food": {
+            "weight": 30,
+            "value": 67.6,
+            "basis": "29.05% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
             "value": 0.0,
@@ -120,18 +125,21 @@
             "weight": 10,
             "value": 100.0,
             "basis": "4.75\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "-4.80% inside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food",
-          "food_var"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
         "status": "red",
         "triggers": [
-          "wage 27.9%"
+          "wage 27.9%",
+          "food 29.1%"
         ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
@@ -212,12 +220,65 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
-      "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Stock-take \u2014 no variance entered this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
-      ]
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-20",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 4636.0,
+        "orders": 134,
+        "aov": 34.6,
+        "new_customers": 53,
+        "rating": 4.91,
+        "open_hours_pct": 98.9,
+        "avg_prep_min": 11.9,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 0.8,
+        "rider_wait_5min_pct": 0.7,
+        "conversion_pct": 6.9,
+        "wow": {
+          "gmv_pct": -29.5,
+          "orders_abs": -127,
+          "prev_gmv": 6575.0,
+          "prev_orders": 261
+        },
+        "gmv_vs_4wk_pct": -13.7,
+        "gmv_vs_ly_pct": 4.7,
+        "source": "sales: Deliveroo Weekly Brand Report 21/12/2026 (GBP 1 rounding); orders and AOV: Deliveroo Daily Master delivered, Mon-Sun (7 of 7 days); new customers and conversion: Deliveroo weekly CSVs 21/12/2026; ops from Weekly Summary sheet (Deliveroo RAG Ops CSV w/c 2026-12-14, rider wait column renamed at source this week)",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales were \u00a331,923 against \u00a330,000 (6.41% over, \u00a31,924 over), with 1,252 covers (EDI/NEW KPI meeting and Scotland BOH 22/12).",
+          "Wages were 27.88%, the highest in the region, because the GM and a chef are in training.",
+          "Food cost was 29.05%, the highest in the region, after over ordering when stock ran out the week before and trade was quieter than expected.",
+          "Spend per head is \u00a321.39 and must rise by January; the site is in the bottom five for spend per head, so underperforming staff face performance conversations in January (Admin Meeting 21/12).",
+          "The Google rating improved to 4.75 (20 reviews); a 1 star review complained about being charged for water and starters, and Ka Ho confirmed the still or sparkling water upsell stays mandatory under MRSE.",
+          "Site compliance was 87% because of an outage.",
+          "Water sprays from the staff toilet pipe when the customer toilet above is flushed (logged 14/12, ongoing); other maintenance requests have gone to Ross.",
+          "An EHO visit is expected, so back of house and the GM office must stay inspection ready.",
+          "A football match on Boxing Day may be busy.",
+          "One case of chicken paste was charged but missing from Lynas on 16/12 (\u00a333.60 credit not agreed yet).",
+          "Regional points 22/12: Kobas left out one or two days of sales, so food cost, stock counts and variances were wrong at several sites and Penny recalculated food cost by hand; finalised figures follow once Kobas is fixed; asking every table for still or sparkling water stays a mandatory MRSE standard despite a complaint; takeaway only orders must go on a separate check with the takeaway setting so covers are not inflated; the MRSE format launches in January with tougher audits (EDI/NEW KPI meeting 22/12).",
+          "Scotland BOH points 22/12: the food cost target tightens to about 23% next year; sites closing on 25/12 lose one day from their sales target and food budget; Scotland and Newcastle stay with True World Fish for now, which delivers only on 22, 24, 29 and 31/12 and 05, 07 and 09/01; current chicken stock is poor quality and better cut chicken is expected in about two weeks; keep any plastic found in ramen bowls, photograph it and send it back to the factory; dynamite sauce production moves to the factory in mid January; tofu bites return from the second week of January; order the sous vide chicken MR030 through Kobas instead of the 6mm fillet (Scotland BOH KPI meeting 22/12).",
+          "Group points from the Admin Meeting 21/12: the new menu is approved for every site after the trials (spend per head rose at M9 and M18, flat at M8) and printed menus are being shipped; a thicker square chashu trial is approved; covers must be keyed accurately (two guests sharing an order is two covers); Ramen Royalty V2 is on hold until area managers sign off the QR codes.",
+          "Scotland/Newcastle response 22/12: the December BOH Hygiene Check and Monthly Site Presentation Audit are due by 29/12/2026 at every Scotland and Newcastle site (then monthly before the last day of each month); every incident, allergen incidents included, goes on the Kobas incident log, with zero allergen incidents this period; Allergen Matrix alignment for all full sites is due 04/01."
+        ],
+        "actions": [
+          "Raise spend per head from \u00a321.39 with the team at the next team meeting - Owner: Lewis (08/01/2027)",
+          "Bring food cost down this week by ordering to the budget - Owner: Maki 12 Head Chef (29/12/2026)",
+          "Send videos and details of the staff toilet leak to maintenance - Owner: Lewis (23/12/2026)",
+          "Keep the site EHO ready every day with tidy areas and first in first out date labels - Owner: Lewis (29/12/2026)",
+          "Confirm the pavement licence to the site once approved so outdoor furniture can go out - Owner: Ka Ho (29/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1hta40GOWFZHOIXHpheAQqDE6mjJ8NLDAmjGQB-0rcUc",
+        "source": "EDI/NEW Weekly KPI Meeting Gemini notes of 22/12/2026 09:51 GMT (Drive doc shared by Ka Ho 11:02 UTC, reviewing w/c 14/12), 'Maki Newcastle' section (presented by Lewis), plus Penny's 'Scotland BOH KPI Meeting 22-12-2026' (KPI data week 14 to 20/12/2026), Maki 12 section and supplier issues. No M12 GM/HC doc for w/c 14/12 was found. Oisin's 'Scotland/Newcastle KPI Meeting Notes' email for 22/12 had not arrived, so the Gemini doc was read directly. No KPI Report doc for w/c 14/12 was found in the KPI Report folder. Personal HR points left off the public page. Reviewer names left off. Group points from the Admin Meeting Gemini notes of 21/12/2026 08:53 GMT. Top up: Ka Ho's 'Scotland_Newcastle_Response_22-12.pdf' (dated 22/12/2026), audit schedule and allergen log. Oisin's 'Scotland/Newcastle KPI Meeting Notes' email for 22/12 has still not arrived."
+      }
     }
   }
 }

@@ -4,7 +4,8 @@
 Account 1170051062013618 ("Maki & Ramen Frozen Ramen"). Needs the Actions secret WINDSOR_API_KEY (Windsor, API key of the
 account the Hub uses). Without it the script says so and leaves the feed as it is, so the rest of the tab still builds.
 Every run re-reads the last 35 days and merges them into the feed (Meta restates recent days), older days are kept.
-  ads    [[date, campaign, adset, ad, spend, impressions, link clicks, purchases, purchase value, add to cart, landing page views]]
+  ads    [[date, campaign, adset, ad, spend, impressions, link clicks, purchases, purchase value, add to cart, landing page views,
+          3 second video plays, ThruPlays, all clicks, campaign objective]]   (last four added 21 Dec 2026 for the Paid ads window)
   demo   [[date, age, gender, spend, impressions, purchases, purchase value]]
   region [[date, nation, impressions]]
 """
@@ -38,13 +39,16 @@ def main():
         print('- Meta ads: WINDSOR_API_KEY is not set in GitHub, feed left as it was'); return 0
     old = fz_crypt.load(OUT) or {}
     today = datetime.date.today()
-    d0 = START if not old.get('ads') else max(START, (today - datetime.timedelta(days=35)).isoformat())
+    full = not old.get('ads') or any(len(r) < 15 for r in old['ads'])   # 21 Dec: older rows lack ThruPlay and objective, read them again once
+    d0 = START if full else max(START, (today - datetime.timedelta(days=35)).isoformat())
     d1 = today.isoformat()
     f = lambda v: float(v or 0)
     keep = lambda rows: [r for r in rows if r[0] < d0]
     ads = keep(old.get('ads', [])) + [[r['date'], r.get('campaign') or '', r.get('adset_name') or '', r.get('ad_name') or '', round(f(r.get('spend')), 2), int(f(r.get('impressions'))),
-            int(f(r.get('link_clicks'))), int(f(r.get('actions_purchase'))), round(f(r.get('action_values_purchase')), 2), int(f(r.get('actions_add_to_cart'))), int(f(r.get('actions_landing_page_view')))]
-           for r in get(key, ['date', 'campaign', 'adset_name', 'ad_name', 'spend', 'impressions', 'link_clicks', 'actions_purchase', 'action_values_purchase', 'actions_add_to_cart', 'actions_landing_page_view'], d0, d1)]
+            int(f(r.get('link_clicks'))), int(f(r.get('actions_purchase'))), round(f(r.get('action_values_purchase')), 2), int(f(r.get('actions_add_to_cart'))), int(f(r.get('actions_landing_page_view'))),
+            int(f(r.get('actions_video_view'))), int(f(r.get('video_thruplay_watched_actions_video_view'))), int(f(r.get('clicks'))), r.get('campaign_objective') or '']
+           for r in get(key, ['date', 'campaign', 'adset_name', 'ad_name', 'spend', 'impressions', 'link_clicks', 'actions_purchase', 'action_values_purchase', 'actions_add_to_cart', 'actions_landing_page_view',
+                                 'actions_video_view', 'video_thruplay_watched_actions_video_view', 'clicks', 'campaign_objective'], d0, d1)]
     demo = keep(old.get('demo', [])) + [[r['date'], r.get('age') or 'Unknown', r.get('gender') or 'unknown', round(f(r.get('spend')), 2), int(f(r.get('impressions'))), int(f(r.get('actions_purchase'))), round(f(r.get('action_values_purchase')), 2)]
             for r in get(key, ['date', 'age', 'gender', 'spend', 'impressions', 'actions_purchase', 'action_values_purchase'], d0, d1)]
     region = keep(old.get('region', [])) + [[r['date'], r.get('region') or 'Unknown', int(f(r.get('impressions')))] for r in get(key, ['date', 'region', 'impressions'], d0, d1)]

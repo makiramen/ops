@@ -89,10 +89,11 @@ def tabs(B, feeds, cfg):
 
     # Meta
     alias = cfg.get('ad_names') or {}
-    rows = [['date', 'campaign', 'ad_set', 'ad (name in Ads Manager)', 'ad (name on the tab)', 'spend', 'ad_views', 'link_clicks', 'purchases', 'sales_credited', 'added_to_cart', 'landing_page_views']]
+    rows = [['date', 'campaign', 'ad_set', 'ad (name in Ads Manager)', 'ad (name on the tab)', 'spend', 'ad_views', 'link_clicks', 'purchases', 'sales_credited', 'added_to_cart', 'landing_page_views',
+             '3_second_video_plays', 'thruplays', 'all_clicks', 'campaign_objective']]
     for x in B.ads:
-        x = list(x) + [0] * (11 - len(x))
-        rows.append([x[0].isoformat(), x[1], x[2], x[3], bf.ad_name(x[3], alias), r2(x[4]), x[5], x[6], x[7], r2(x[8]), x[9], x[10]])
+        x = list(x) + [0] * (14 - len(x)) + ([''] if len(x) < 15 else [])
+        rows.append([x[0].isoformat(), x[1], x[2], x[3], bf.ad_name(x[3], alias), r2(x[4]), x[5], x[6], x[7], r2(x[8]), x[9], x[10], x[11], x[12], x[13], x[14]])
     out.append(('ADS BY AD', rows, "Meta, frozen ads account, one row per day and ad. Purchases and sales credited are Meta's own count."))
     rows = [['date', 'weekday', 'spend', 'ad_views', 'link_clicks', 'purchases', 'sales_credited', 'return', 'online_sales (Shopify)', 'online_orders (Shopify)']]
     for d in sorted(B.adday):
@@ -148,7 +149,9 @@ def tabs(B, feeds, cfg):
     # stock, tasks, Matt's sheet
     st = B.stock()
     rows = [['flavour', 'warehouse_portions', 'factory_portions', 'total', 'online_use_a_week', 'weeks_left', 'status']] + [[r['name']] + [fnum(r[k]) for k in ('wh', 'fa', 'tot', 'wk', 'left')] + [r['st']['t']] for r in st.get('rows') or []]
-    rows += [[''], [st.get('tableNote', '')], [st.get('foot2', '')]]
+    rows += [[''], [st.get('tableNote', '')], [st.get('foot2', '')], [''], ['Factory counts (Frozen ramen factory count form)'],
+             ['date_counted', 'counted_by', 'Hell Ramen', 'Black Garlic Tonkotsu', 'Tori Paitan', 'Chicken Laksa', 'Vegan Ramen']]
+    rows += [[x['d'].isoformat(), x['by']] + [x[f] for f in ('Hell Ramen', 'Black Garlic Tonkotsu', 'Tori Paitan', 'Chicken Laksa', 'Vegan Ramen')] for x in B.factory_counts()]
     out.append(('STOCK', rows, 'Portions by flavour, as on the Stock page of the tab.'))
     rows = [['project', 'task', 'owner', 'section', 'due', 'done', 'completed_on', 'link']]
     for p in ((feeds.get('asana') or {}).get('projects') or {}).values():

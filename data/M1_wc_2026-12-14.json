@@ -39,11 +39,11 @@
           "label": "Spend Per Head (covers-weighted Avg Spend)"
         },
         "wage_pct": {
-          "actual": 20.65,
+          "actual": 23.55,
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 25.35,
           "target": 23.0,
           "gated": false
         },
@@ -59,8 +59,8 @@
           "target": 7500.0,
           "target_days": 7,
           "var_pct": 0.77,
-          "orders": 158,
-          "order_days": 6,
+          "orders": 202,
+          "order_days": 7,
           "prev": 11026.35,
           "wow_abs": -3468.46,
           "wow_pct": -31.46,
@@ -77,20 +77,20 @@
       },
       "stock_take": {
         "drinks": {
-          "variance_pct": 7.28,
+          "variance_pct": 3.6,
           "target": "\u00b15%",
-          "within_band": false
+          "within_band": true
         },
         "food": {
-          "variance_pct": 7.03,
+          "variance_pct": -4.4,
           "target": "\u00b15%",
-          "within_band": false
+          "within_band": true
         },
         "week_commencing": "2026-12-14"
       },
       "efficiency_score": {
-        "score": 85,
-        "rag": "amber",
+        "score": 76,
+        "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
           "wage": 30,
@@ -111,46 +111,57 @@
             "value": 62.88,
             "basis": "\u00a320.23 vs \u00a322 tgt \u2014 level 70, WoW -0.49% \u2192 mom 45"
           },
+          "food": {
+            "weight": 30,
+            "value": 97.2,
+            "basis": "25.35% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
-            "value": 100.0,
-            "basis": "20.65% vs 21% target, -15/pp over"
+            "value": 61.75,
+            "basis": "23.55% vs 21% target, -15/pp over"
           },
           "weekly_star": {
             "weight": 10,
-            "value": 71.43,
-            "basis": "4.50\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+            "value": 51.94,
+            "basis": "4.36\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
           },
           "food_var": {
             "weight": 5,
-            "value": 83.76,
-            "basis": "7.03% outside \u00b15% band"
+            "value": 100,
+            "basis": "-4.40% inside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
         "status": "red",
         "triggers": [
-          "sales -15.6% vs target"
+          "sales -15.6% vs target",
+          "food 25.4%"
         ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
       "reviews": {
-        "week_avg_rating": 4.5,
-        "new_reviews": 6,
+        "week_avg_rating": 4.3636,
+        "new_reviews": 11,
         "star_breakdown": {
-          "1": 0,
+          "1": 1,
           "2": 0,
           "3": 1,
           "4": 1,
-          "5": 4
+          "5": 8
         },
-        "negatives": 1,
+        "negatives": 2,
         "negative_reviews": [
+          {
+            "stars": 1,
+            "author": "Isabella Macdonald",
+            "text": "Awful experience Food poisoning, rip-off they add service charge in awful seats and service without telling you there is one",
+            "date": "2026-12-20",
+            "url": null
+          },
           {
             "stars": 3,
             "author": "Ryan",
@@ -163,7 +174,7 @@
         "venue_review_count": null,
         "response_rate": null,
         "response_rate_note": "No automated source \u2014 left open.",
-        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-14..2026-12-20 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-21."
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-14..2026-12-20 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
       },
       "maintenance": {
         "source": "automation/data/maintenance_2026-12-14.json (AGMM Task List Status). Open items only.",
@@ -188,11 +199,63 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
-      "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
-      ]
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-20",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 6256.0,
+        "orders": 202,
+        "aov": 30.97,
+        "new_customers": 43,
+        "rating": 4.75,
+        "open_hours_pct": 99.8,
+        "avg_prep_min": 15.6,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 1.5,
+        "rider_wait_5min_pct": 0.5,
+        "conversion_pct": 11.3,
+        "wow": {
+          "gmv_pct": -22.7,
+          "orders_abs": -89,
+          "prev_gmv": 8096.0,
+          "prev_orders": 291
+        },
+        "gmv_vs_4wk_pct": -5.5,
+        "gmv_vs_ly_pct": -1.3,
+        "source": "sales: Deliveroo Weekly Brand Report 21/12/2026 (GBP 1 rounding); orders and AOV: Deliveroo Daily Master delivered, Mon-Sun (7 of 7 days); new customers and conversion: Deliveroo weekly CSVs 21/12/2026; ops from Weekly Summary sheet (Deliveroo RAG Ops CSV w/c 2026-12-14, rider wait column renamed at source this week)",
+        "busy_mode_pct": 0.0,
+        "sales_estimated": false,
+        "orders_estimated": false
+      },
+      "gaps": [],
+      "notes": {
+        "issues": [
+          "Sales were \u00a321,109 against a \u00a325,000 target (15.56% under, the biggest miss in the region) after the buy one get one free promotion ended, with 670 covers and delivery down to \u00a37.6K (EDI/NEW KPI meeting and Scotland BOH 22/12).",
+          "Deliveroo sales fell 31% when the promotion ended, while drink, sushi and side sales rose.",
+          "Food cost settled at about 26% (25.35% in Penny's recalculation, up from 17.31%) and labour was 20.65%.",
+          "The food variance is about minus 24%, driven by broth (chicken broth about minus \u00a3200 and tonkotsu about minus \u00a3170, about minus \u00a3700 in all); Penny is investigating.",
+          "Spend per head and review numbers remain low and must improve before the MRSE format goes live in January; the site had 6 reviews at 4.50 with one 3 star on soft noodles and value, and is asked to get more than 30.",
+          "The GM said 1 star reviews over loyalty app vouchers have pulled the rating down over the past three months.",
+          "A 30% off the whole menu Deliveroo promotion is planned for January.",
+          "Compliance checks are waiting on wall mounted fire equipment; the ramen section deviation is fixed and photos are uploaded.",
+          "Another quiet week is expected as customers head to the city centre and the Christmas market.",
+          "Regional points 22/12: Kobas left out one or two days of sales, so food cost, stock counts and variances were wrong at several sites and Penny recalculated food cost by hand; finalised figures follow once Kobas is fixed; asking every table for still or sparkling water stays a mandatory MRSE standard despite a complaint; takeaway only orders must go on a separate check with the takeaway setting so covers are not inflated; the MRSE format launches in January with tougher audits (EDI/NEW KPI meeting 22/12).",
+          "Scotland BOH points 22/12: the food cost target tightens to about 23% next year; sites closing on 25/12 lose one day from their sales target and food budget; Scotland and Newcastle stay with True World Fish for now, which delivers only on 22, 24, 29 and 31/12 and 05, 07 and 09/01; current chicken stock is poor quality and better cut chicken is expected in about two weeks; keep any plastic found in ramen bowls, photograph it and send it back to the factory; dynamite sauce production moves to the factory in mid January; tofu bites return from the second week of January; order the sous vide chicken MR030 through Kobas instead of the 6mm fillet (Scotland BOH KPI meeting 22/12).",
+          "Group points from the Admin Meeting 21/12: the new menu is approved for every site after the trials (spend per head rose at M9 and M18, flat at M8) and printed menus are being shipped; a thicker square chashu trial is approved; covers must be keyed accurately (two guests sharing an order is two covers); Ramen Royalty V2 is on hold until area managers sign off the QR codes.",
+          "Scotland/Newcastle response 22/12: the December BOH Hygiene Check and Monthly Site Presentation Audit are due by 29/12/2026 at every Scotland and Newcastle site (then monthly before the last day of each month); every incident, allergen incidents included, goes on the Kobas incident log, with zero allergen incidents this period; Allergen Matrix alignment for all full sites is due 04/01."
+        ],
+        "actions": [
+          "Prepare the site for the January 30% off Deliveroo promotion and the MRSE standards by lifting spend per head and review numbers - Owner: Maki 1 GM (29/12/2026)",
+          "Push the team for more than 30 Google reviews a week - Owner: Maki 1 GM (29/12/2026)",
+          "Investigate the broth driven food variance and send the corrected food cost figures - Owner: Penny Fung (29/12/2026)",
+          "Fit the wall mounted fire equipment so the compliance checks can be closed - Owner: Maki 1 GM (29/12/2026)"
+        ],
+        "carryover": [],
+        "empty": false,
+        "docId": "1hta40GOWFZHOIXHpheAQqDE6mjJ8NLDAmjGQB-0rcUc",
+        "source": "EDI/NEW Weekly KPI Meeting Gemini notes of 22/12/2026 09:51 GMT (Drive doc shared by Ka Ho 11:02 UTC, reviewing w/c 14/12), 'The First Maki & Ramen' section (mapped to M1 as in previous weeks), plus Penny's 'Scotland BOH KPI Meeting 22-12-2026' (KPI data week 14 to 20/12/2026), Maki 1 section. No M1 GM/HC doc for w/c 14/12 was found. Oisin's 'Scotland/Newcastle KPI Meeting Notes' email for 22/12 had not arrived, so the Gemini doc was read directly. No KPI Report doc for w/c 14/12 was found in the KPI Report folder. Personal HR points left off the public page. Reviewer names left off. Group points from the Admin Meeting Gemini notes of 21/12/2026 08:53 GMT. Top up: Ka Ho's 'Scotland_Newcastle_Response_22-12.pdf' (dated 22/12/2026), audit schedule and allergen log. Oisin's 'Scotland/Newcastle KPI Meeting Notes' email for 22/12 has still not arrived."
+      }
     }
   }
 }
