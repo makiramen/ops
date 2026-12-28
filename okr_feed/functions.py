@@ -5,7 +5,7 @@ with a figure, or held with the reason, so nothing is silently missing.
 
 Sources: site_cc/data/<site>/*.json (cash up, last year, loyalty, reviews, Mapal), data/upsell/days (eat in bills per site per
 day), data/okr_feed/restaurant_/delivery_/trifft_/franchise_ files, marketing/data.json (hub), data/marketing_extra.json
-(weekly follower totals and email rates), marketing/frozen/data.json (frozen ramen page).
+(weekly follower totals and email rates), marketing/frozen/data.json (frozen ramen page), data/okr_feed/cash_ files (cash.py).
 Rulings carried over from the Restaurant feeder (Michael 21/12/2026): pooled not averaged, Maki Nori out, franchise apart,
 Ikigai 2 out of SPH, like for like = only days a site also traded last year, delivery like for like on the KPI sheet figure.
 Usage: functions.py 2026-12"""
@@ -19,6 +19,12 @@ def month_end(ym):return (D(ym+'-01')+datetime.timedelta(32)).replace(day=1)-DAY
 def L(value=None,note='',held='',**k):
     o={'value':value,'note':note,'held':held or ('' if value is not None else 'no figure for this month yet')};o.update(k);return o
 HOLD=lambda why:{'value':None,'note':why,'held':why}
+def cash_line(ym):
+    """cash accuracy from data/okr_feed/cash_<month>.json (cash.py reads Finance's cash report, Summary tab)"""
+    c=R.jtry('data','okr_feed',f'cash_{ym}.json')
+    if not c:return HOLD('Cash accuracy: no read of the Finance cash report for this month')
+    if c.get('value') is None:return HOLD('Cash accuracy: '+c.get('held','no figure'))
+    return L(c['value'],f"100 minus the gap between cash banked (£{c['banked']:,.0f}, bank statement) and cash recorded on site (£{c['cash_in']:,.0f}, Kobas), group pooled, Finance cash report Summary tab. Gap {c['gap_pct']:+.2f}%. Sites with no deposit in the month: {', '.join(c['no_deposit']) or 'none'}")
 def like_for_like(S,ym):
     """sales and covers on the days a site traded both this year and on the same weekday last year (364 days back)"""
     t=dict(sales=0.0,ly_sales=0.0,covers=0,ly_covers=0,sites=0)
@@ -57,7 +63,7 @@ def northstar(ym,RS,DL,TR):
     rows=list(RS['sites'].values());S=R.sites();s=lambda k,f=None:sum((r[k] or 0) for r in rows if f is None or f(r))
     core=[r for r in rows if r['code'] not in R.SPH_ALONE];o={}
     tg=s('target');o['NSO1 KR 1']=L(round(s('sales',lambda r:r['target'])/tg*100,2) if tg else None,'Group gross sales against the daily site targets on the cash up (Kobas), all corporate sites pooled, a shut day carries no target')
-    o['NSO1 KR 3']=HOLD('Cash accuracy: the Finance cash report is not published where the cloud feeder can read it')
+    o['NSO1 KR 3']=cash_line(ym)
     lf=like_for_like(S,ym)
     o['NSO1 KR 4']=L(round((lf['sales']/lf['ly_sales']-1)*100,2) if lf['ly_sales'] else None,f"Like for like sales vs the same weekdays last year, {lf['sites']} of {len(S)} sites with a base")
     o['NSO2 KR 1']=L(round(s('rev_sum')/s('rev_n'),2) if s('rev_n') else None,f"Google rating of the month's reviews, group ({s('rev_n')} reviews)")
@@ -74,7 +80,7 @@ def hr(ym,RS):
     rows=list(RS['sites'].values());mt=sum(r['mapal_total'] or 0 for r in rows)
     return {'HRO3 KR 1':L(round(sum(r['mapal_done'] or 0 for r in rows)/mt*100,2) if mt else None,'Mapal compliance %, all corporate sites pooled (the same figure as the North Star line)')}
 def finance(ym):
-    return {'FO3 KR 4':HOLD('Cash accuracy: the Finance cash report is not published where the cloud feeder can read it')}
+    return {'FO3 KR 4':cash_line(ym)}
 def bd(ym,RS,DL,FZ,FR):
     rows=list(RS['sites'].values());s=lambda k:sum((r[k] or 0) for r in rows);o={}
     g=(DL or {}).get('group') or {}
