@@ -63,12 +63,16 @@ jobs:
             python3 okr_feed/franchise.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             # Operations: Ross's Ops Command snapshot scorecard (MakiManc/ops, public) mapped to the 2027 Operations Input
             python3 okr_feed/operations.py $M | tee -a "$GITHUB_STEP_SUMMARY" || echo "Operations pull failed, last good file kept" | tee -a "$GITHUB_STEP_SUMMARY"
+            # Cash accuracy: Finance's cash report (Summary tab), read only, shared with the feeder account as a viewer
+            python3 okr_feed/cash.py $M | tee -a "$GITHUB_STEP_SUMMARY" || echo "Cash report read failed, last good file kept" | tee -a "$GITHUB_STEP_SUMMARY"
             # North Star, BD, Marketing, Frozen Ramen, HR, Finance: built from the files above and the marketing hub
             python3 okr_feed/functions.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/write_sheets.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             python3 okr_feed/write_fn.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             if [ "${{ github.event_name }}" = "push" ] && [ "${M:0:4}" != "2027" ]; then python3 okr_feed/write_sheets.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; python3 okr_feed/write_fn.py $M --rehearse | tee -a "$GITHUB_STEP_SUMMARY"; fi
           done
+          # test branch only: prove the cash report read on the last closed months
+          if [ "${{ github.event_name }}" = "push" ]; then for P in 2026-10 2026-11; do python3 okr_feed/cash.py $P | tee -a "$GITHUB_STEP_SUMMARY"; done; fi
           python3 okr_feed/write_delivery_sot.py | tee -a "$GITHUB_STEP_SUMMARY"
           python3 okr_feed/write_franchise.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit and push
