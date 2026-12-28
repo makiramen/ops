@@ -84,6 +84,10 @@ def site_month(code,ym):
     for r in (jtry(*D,'mapal.json') or {}).get('f',[]):
         if inm(r[0]) and r[2] is not None:F[r[1]].append(r[2])
     o['forms']={k:[round(sum(v)/len(v),1),len(v)] for k,v in F.items()}
+    # who submitted each form in the month (for the cross audits: an audit only counts as cross when the other side did it)
+    o['form_by']={}
+    for r in (jtry(*D,'mapal.json') or {}).get('f',[]):
+        if inm(r[0]):o['form_by'].setdefault(r[1],[]).append(str(r[7] or ''))
     # H&S and fire compliance: site_cc ppm.json (Mapal certs plus Facilities app). item = [name, contractor, NEXT DUE, months, note, last done, link]
     # in date = next due on or after the month end (today for the running month). No next due date = not in date.
     end=(datetime.date.fromisoformat(ym+'-01')+datetime.timedelta(32)).replace(day=1)-datetime.timedelta(1)
@@ -117,9 +121,13 @@ def region(rows,ym,reg_name=None):
         v=pool((r['droo_'+n],r['droo_orders']) for r in rows);o[lab]=round(v,2) if v is not None else None
     o['RO6 KR 1 Mapal compliance %']=pct(s('mapal_done'),s('mapal_total'))
     v=pool((r['mapal_ontime'],r['mapal_total']) for r in rows);o['(Mapal on time %, not the KR)']=round(v,1) if v is not None else None
-    for form,lab in(('Food quality check','RO4 KR 1 Food quality check %'),('BOH Hygiene Check','RO4 KR 5 Hygiene audit %'),('Food Quality Audit','RO3 KR 5 Cross audit, AM audits BOH: sites done %'),('Monthly FOH Audit','RO4 KR 6 Cross audit, EC audits FOH: sites done %')):
+    # cross audits (Michael 28/12: both are the hygiene checks): AM audits BOH = BOH Hygiene Check, EC audits FOH = Monthly FOH Audit; share of sites with the form done in the month
+    for form,lab in(('Food quality check','RO4 KR 1 Food quality check %'),('BOH Hygiene Check','RO4 KR 5 Hygiene audit %'),('BOH Hygiene Check','RO3 KR 5 Cross audit, AM audits BOH: sites done %'),('Monthly FOH Audit','RO4 KR 6 Cross audit, EC audits FOH: sites done %')):
         have=[r for r in rows if form in r['forms']]
-        if 'sites done' in lab:o[lab]=pct(len(have),len(rows))
+        if 'sites done' in lab:
+            side=AMS if 'AM audits' in lab else ECS
+            done=[r for r in rows if any(n.startswith(side) for n in r['form_by'].get(form,[]))]
+            o[lab]=pct(len(done),len(rows));o['('+lab.split(':')[0][9:].lower()+': sites with the form from anyone)']=f"{len([r for r in rows if form in r['form_by']])} of {len(rows)}"
         else:
             v=pool((r['forms'][form][0],r['forms'][form][1]) for r in have);o[lab]=round(v,1) if v is not None else None
             o[lab+' sites with a form']=f'{len(have)} of {len(rows)}'
@@ -130,6 +138,9 @@ def region(rows,ym,reg_name=None):
     o['(returning: members 2+ visits of members)']=f"{T.get('returning')} of {T.get('members')}" if T else None
     o['_sites']=[r['code'] for r in rows];o['_sales']=round(s('sales'),2);o['_covers']=s('covers')
     return o
+# Mapal submitter names (first name, then initial) by side, for the cross audits
+AMS=('Ka H','Inka','Amy T','Oisin','Óisín','Nichakorn','Ziang','Lincoln')
+ECS=('Sophie','Mateusz','Matt P','Man Fai','Penny','Remy','Srawut')
 def run(ym):
     S=sites();rows={c:site_month(c,ym) for c in S}
     out={'month':ym,'built':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'regions':{},'sites':rows,'ikigai2_sph':None}
