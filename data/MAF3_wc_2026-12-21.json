@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-28",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-21 \u2013 2026-12-27",
+    "commencing": "2026-12-21",
+    "ending": "2026-12-27"
+  },
+  "sites": {
+    "MAF3": {
+      "code": "MAF3",
+      "name": "Maki O2 Arena",
+      "gm": "(confirm)",
+      "gm_confirm": false,
+      "am": "",
+      "cluster": "Franchise",
+      "franchise": true,
+      "kpis": {
+        "sales": {
+          "actual": 20959.78,
+          "target": null,
+          "var_pct": null,
+          "prev": 29813.98,
+          "wow_abs": -8854.2,
+          "wow_pct": -29.7
+        },
+        "covers": {
+          "actual": 893,
+          "prev": 1208,
+          "wow_abs": -315,
+          "wow_pct": -26.08
+        },
+        "sph": {
+          "actual": 22.17,
+          "prev": 23.18,
+          "wow_abs": -1.01,
+          "wow_pct": -4.36,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 21.82,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 321.58
+        },
+        "waste": {
+          "actual": 534.23
+        },
+        "delivery_total": {
+          "sales": null,
+          "days": 0,
+          "target": null,
+          "target_days": 0,
+          "var_pct": null,
+          "orders": 23,
+          "order_days": 5,
+          "prev": null,
+          "wow_abs": null,
+          "wow_pct": null,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 6,
+        "days_present": 6,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": 5.81,
+          "target": "\u00b15%",
+          "within_band": false
+        },
+        "food": {
+          "variance_pct": 1.69,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-12-21"
+      },
+      "efficiency_score": null,
+      "red_light": {
+        "status": "green",
+        "triggers": [],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull; FRANCHISE site: shown on its own card only, excluded from the fleet red-light count"
+      },
+      "reviews": {
+        "week_avg_rating": 4.4667,
+        "new_reviews": 15,
+        "star_breakdown": {
+          "1": 2,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 13
+        },
+        "negatives": 2,
+        "negative_reviews": [
+          {
+            "stars": 1,
+            "author": "Corlis Emani",
+            "text": "The staff were rude and dismissive for no reason and it wasn\u2019t even busy my sushi came 40 minutes later other people who came after me had there food earlier than me. It was really confusing how they handled it.",
+            "date": "2026-12-27",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Joan Easai",
+            "text": "(Translated by Google) Not very positive about the food; it was too salty, there were chicken pieces that were still raw on the inside, and the chicken didn't taste good. Absolutely not worth repeating. Additionally, the toilet was filthy\u2014downright disgusting. What I also find very annoying is that they simply added a 10% service charge to the bill without mentioning it beforehand or indicating it at checkout.\n\n(Original)\nWeinig positief over het eten het was te zout er zaten kipstukjes bij die van binnen nog rauw waren en de kip smaakte niet lekker. Absoluut niet voor herhaling vatbaar. Daarnaast was het toilet vies ronduit walgelijk. Wat ik ook erg vervelend vind, is dat ze zomaar 10% servicekosten op de rekening hebben gezet zonder dit vooraf te vermelden of bij het afrekenen aan te geven.",
+            "date": "2026-12-23",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": null,
+      "gaps": [
+        "Food % \u2014 franchise site, not in the Mona Lisa Food Cost % table (declared, not a chase)",
+        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
+      ]
+    }
+  }
+}

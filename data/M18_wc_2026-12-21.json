@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.2",
+  "generated_at": "2026-12-28",
+  "source": "build_site_json.py \u2014 per-pipe slices (SYSTEMS_MAP contract).",
+  "week": {
+    "label": "Week of 2026-12-21 \u2013 2026-12-27",
+    "commencing": "2026-12-21",
+    "ending": "2026-12-27"
+  },
+  "sites": {
+    "M18": {
+      "code": "M18",
+      "name": "Maki 18",
+      "gm": "Imre Balogh",
+      "gm_confirm": true,
+      "am": "Lincoln",
+      "cluster": "South England",
+      "franchise": false,
+      "kpis": {
+        "sales": {
+          "actual": 67893.94,
+          "target": 70000.0,
+          "var_pct": -3.01,
+          "prev": 59024.87,
+          "wow_abs": 8869.07,
+          "wow_pct": 15.03
+        },
+        "covers": {
+          "actual": 2984,
+          "prev": 2421,
+          "wow_abs": 563,
+          "wow_pct": 23.25
+        },
+        "sph": {
+          "actual": 22.4,
+          "prev": 23.8,
+          "wow_abs": -1.4,
+          "wow_pct": -5.88,
+          "label": "Spend Per Head (covers-weighted Avg Spend)"
+        },
+        "wage_pct": {
+          "actual": 32.24,
+          "target": null
+        },
+        "food_pct": {
+          "actual": null,
+          "target": 23.0,
+          "gated": false
+        },
+        "labour_hours": {
+          "actual": 1528.1
+        },
+        "waste": {
+          "actual": 393.05
+        },
+        "delivery_total": {
+          "sales": 912.21,
+          "days": 5,
+          "target": 8400.0,
+          "target_days": 5,
+          "var_pct": -89.14,
+          "orders": 30,
+          "order_days": 5,
+          "prev": 1414.24,
+          "wow_abs": -502.03,
+          "wow_pct": -35.5,
+          "source": "Kobas Daily Headline Revenue Report (All Venues) -> Script Raw Data sheet, Delivery column (Deliverect lines, all platforms incl. HungryPanda, gross incl. VAT), via the Auto Cash Up dailies",
+          "basis": "sum of daily delivery GBP Mon-Sun; orders = Deliveroo Daily Master (Deliveroo only)"
+        }
+      },
+      "labour_split": {
+        "split_status": "filed",
+        "days_with_split": 6,
+        "days_present": 6,
+        "source": "Mona Lisa 'Input Tabs' actual FOH/BOH block (pipe 1).",
+        "note": "'absent' = the site filed no actual FOH/BOH split on any trading day of the week - NOT a failed validation and NOT a zero. 'filed' = it filed something; this pipe does not reconstruct or validate the split (rows are shifted in that tab), so 'filed' is not a validated 'ok'."
+      },
+      "stock_take": {
+        "drinks": {
+          "variance_pct": -30.01,
+          "target": "\u00b15%",
+          "within_band": false
+        },
+        "food": {
+          "variance_pct": 0.0,
+          "target": "\u00b15%",
+          "within_band": true
+        },
+        "week_commencing": "2026-12-21"
+      },
+      "efficiency_score": {
+        "score": 46,
+        "rag": "red",
+        "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
+        "weights": {
+          "wage": 30,
+          "food": 30,
+          "sph": 15,
+          "sales": 10,
+          "weekly_star": 10,
+          "food_var": 5
+        },
+        "components": {
+          "sales": {
+            "weight": 10,
+            "value": 96.63,
+            "basis": "70% (100-3.01) + 30% (\u00a3gap -2106 vs \u00b1\u00a350k cal)"
+          },
+          "sph": {
+            "weight": 15,
+            "value": 70.0,
+            "basis": "\u00a322.40 vs \u00a322 tgt \u2014 level 100, WoW -5.88% \u2192 mom 0"
+          },
+          "wage": {
+            "weight": 30,
+            "value": 0.0,
+            "basis": "32.24% vs 21% target, -15/pp over"
+          },
+          "weekly_star": {
+            "weight": 10,
+            "value": 69.04,
+            "basis": "4.48\u2605 vs 4.7\u2605 OKR (0 at 4.0\u2605)"
+          },
+          "food_var": {
+            "weight": 5,
+            "value": 100,
+            "basis": "0.00% inside \u00b15% band"
+          }
+        },
+        "components_dropped": [
+          "food"
+        ],
+        "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
+      },
+      "red_light": {
+        "status": "red",
+        "triggers": [
+          "wage 32.2%"
+        ],
+        "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
+      },
+      "reviews": {
+        "week_avg_rating": 4.4833,
+        "new_reviews": 60,
+        "star_breakdown": {
+          "1": 4,
+          "2": 2,
+          "3": 1,
+          "4": 7,
+          "5": 46
+        },
+        "negatives": 7,
+        "negative_reviews": [
+          {
+            "stars": 2,
+            "author": "Cenk Karakaya",
+            "text": "The vegan option was pretty okay, but the tori paitan was so bad that I deeply regret visiting this restaurant",
+            "date": "2026-12-27",
+            "url": null
+          },
+          {
+            "stars": 2,
+            "author": "Rudy Hung",
+            "text": "Not the kind of noodle I want at this price. Waiters are not attentive while 12.5% of service charge is added. Food quality is generally below average.",
+            "date": "2026-12-27",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Rebecca Busca",
+            "text": "Very disappointing experience.\n\nWe arrived as a group of six looking for a table, as online reservations were not available. The guy at the front took us downstairs and seated us at around 7:45 pm. Only after we had sat down were we told that the kitchen would be closing in 10 minutes.\n\nWe were given the menus and, barely two minutes later, a waiter came over to take our order. We politely asked for a bit more time, but he kept coming back every two or three minutes to check whether we were ready. When we pointed out that his colleague had seated us without informing us that the kitchen was about to close, he simply said, \u201cNo rush\u201d, yet continued to come back every couple of minutes.\n\nTo make matters worse, our food arrived before our drinks. At around 8:30\u20138:40 pm, we were already brought the bill, and by 8:45 pm we were out of the restaurant. We were made to feel extremely unwelcome and practically rushed out.\n\nWe also had two children with us, but there wasn\u2019t even a kids\u2019 menu available.\n\nOverall, the service was incredibly poor. If the kitchen was closing and there wasn\u2019t enough time to accommodate a group of six, we should have been told before being seated. Instead, we were rushed throughout the entire experience and made to feel like an inconvenience. Definitely not an experience we would want to repeat.",
+            "date": "2026-12-27",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Carolina Martins",
+            "text": "(Translated by Google) Terrible! Horrible service. I'm never coming back.\n\n(Original)\nP\u00e9ssimos! Atendimento horr\u00edvel. N\u00e3o volto mais.",
+            "date": "2026-12-26",
+            "url": null
+          },
+          {
+            "stars": 3,
+            "author": "Khawla AlHamdan",
+            "text": "The good thing there was no line or waiting, but the service was so slow. And they have a halal options.\nThe ramen was great, even the only options was the prawns. we got the sushi which was perfect. The kimchi and edamame was a good options, but the cucumber salad has a new recipe there.",
+            "date": "2026-12-23",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Simon Barnfather",
+            "text": "Food really nice, waited ages for sushi which came after finished mains and then asked to take ramen away and was thrown out.",
+            "date": "2026-12-23",
+            "url": null
+          },
+          {
+            "stars": 1,
+            "author": "Yee Mon Khine",
+            "text": "This was my 4th visit to Maki Soho, but unfortunately, my most disappointing experience.\nAfter placing our order, we were told that the steak was unavailable, so we ordered the recommended chicken ramen instead. Despite arriving first, four other tables were served before us, which was extremely frustrating.\nAfter waiting 30 minutes, I asked the staff to check on our food but received no update. I eventually went to reception myself, only to be told by a man wearing a black and white shirt (not in uniform) to sit down and wait, without properly listening to or acknowledging my concerns.\nWe ended up waiting around 45 minutes, and the ramen was disappointing too.\nI understand that delays and unavailable menu items can happen, but the lack of communication and dismissive customer service were unacceptable. As a returning customer, I genuinely expected much better.",
+            "date": "2026-12-21",
+            "url": null
+          }
+        ],
+        "venue_rating": null,
+        "venue_review_count": null,
+        "response_rate": null,
+        "response_rate_note": "No automated source \u2014 left open.",
+        "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
+      },
+      "maintenance": {
+        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "status": "pulled",
+        "pulled": true,
+        "outstanding_count": 1,
+        "tasks": [
+          {
+            "task": "Toilet seat",
+            "priority": "\u2014",
+            "logged_week": "15/10/2026",
+            "owner": "Ross",
+            "status": "open"
+          }
+        ],
+        "note": "1 open item(s)"
+      },
+      "issues_solutions": {
+        "source": "GM KPI meeting notes \u2014 email pull not built.",
+        "status": "pending",
+        "live": false,
+        "items": [],
+        "note": "Separate stream; needs the GM-notes email pull wired in."
+      },
+      "deliveroo": null,
+      "gaps": [
+        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
+        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week",
+        "Wage % \u2014 built on 5 of 7 dailies (Sun 27/12 cash-up not filed at build time, 25/12 closed); refreshes on the next top-up"
+      ]
+    }
+  }
+}
