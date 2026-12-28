@@ -461,6 +461,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
       <button role="tab" data-t="stock">Stock &amp; Cost</button>
       <button role="tab" data-t="people">Rota</button>
       <button role="tab" data-t="onb">Onboarding<span class="tv" id="tvOnb"></span></button>
+      <button role="tab" data-t="fq">Food Quality<span class="tv" id="tvFq"></span></button>
     </nav>
   </div>
 </section>
@@ -825,6 +826,9 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}table.ledger th{
       <div id="onbCopy"></div>
     </div>
   </section>
+
+  <!-- FOOD QUALITY: the random dish generator (28/12/2026, Michael). Opens the check for EC and AM, shows this site's results to every position. -->
+  <section class="pane" data-p="fq" hidden><div id="fqBody" class="pane"></div></section>
 
   <!-- WEEK: ACTIONS -->
   <section class="pane" data-p="actions" hidden>
@@ -1807,7 +1811,7 @@ function renderSheet(){
 }
 function renderBanner(){
   var b=$('#banner');b.className='banner';
-  b.style.display=S.tab==='live'&&S.per!=='month'?'none':'';if(S.tab==='live'&&S.per!=='month')return;      /* 14/12/2026 (Michael: it does not matter on the Live tab) */
+  b.style.display=(S.tab==='live'||S.tab==='fq')&&S.per!=='month'?'none':'';if((S.tab==='live'||S.tab==='fq')&&S.per!=='month')return;      /* 14/12/2026 (Michael: it does not matter on the Live tab) */
   if(S.per==='month'){b.innerHTML='<span><b>Month view.</b> Read-only roll-up of the weekly sheets. A week counts in the month its Monday falls in.</span>';return}
   if(isOpen()){b.innerHTML='<span><b>This week, in progress.</b> Sales, target, covers, SPH and wage % are week to date from the daily cash up ('+(wk(S.wc).wtd||0)+' of 7 days). Food cost, hours, league and efficiency close on Monday. The KPI Sheet and Stock &amp; Cost tabs stay on the last completed week; Deliveroo shows this week to date.</span>'+(LAST?'<button type="button" class="btn sm" data-openwk="'+LAST+'">Go to last completed week</button>':'');return}
   if(isPend(S.wc)){b.innerHTML='<span><b>Week closing (w/c '+dmy(S.wc)+').</b> Sales and covers are final; food cost, stock take, league and efficiency land on Tuesday, when this becomes the last completed week. The KPI Sheet and Stock &amp; Cost tabs stay on the last completed week until then.</span>'+(LAST?'<button type="button" class="btn sm" data-openwk="'+LAST+'">Go to last completed week</button>':'');return}
@@ -2652,6 +2656,33 @@ function annDraftSave(){var f=ANN.form;if(!f||f.edit)return;try{var d=annDrafts(
 function annDraftDel(n){try{var d=annDrafts();delete d[n];localStorage.setItem('scc_annd_'+SCODE,JSON.stringify(d))}catch(e){}}
 document.addEventListener('input',function(e){if(ANN.form&&e.target&&(e.target.id==='annVoice'||e.target.id==='annBy')){annKeep();annDraftSave()}});
 function annKeep(){if(!ANN.form)return;var v=document.getElementById('annVoice'),b=document.getElementById('annBy');if(v)ANN.form.voice=v.value;if(b)ANN.form.by=b.value}
+/* ===== Food Quality tab (28/12/2026, Michael: "can we add the random dish generator here"). Sophie Wang's random dish food quality check.
+   The check itself runs in the Claude tool (it needs a login for photos and saving), so this tab opens it for the EC and AM positions and
+   shows this site's results to every position. Feed: data/food_quality/food_quality.json on main (export of the tool's submitted inspections,
+   names as first name + surname initial). Bands are the tool's own: 92%+ with no fail meets standard, 80%+ needs improvement, below 80 below standard. */
+var FQ_TOOL='https://claude.ai/artifact/YJ1anpGZVEuctB62JkLyRK',FQ_URL='https://raw.githubusercontent.com/makiramen/ops/main/data/food_quality/food_quality.json',FQ={d:null,err:null,at:0};
+function fqFetch(){if(location.protocol==='file:'&&FQ.d)return;var now=Date.now();if(now-FQ.at<300000)return;FQ.at=now;
+  fetch(FQ_URL+'?t='+Math.floor(now/300000),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){FQ.d=j;FQ.err=null;fqPaint()}).catch(function(e){FQ.err=String(e&&e.message||e);fqPaint()})}
+function fqMine(){return ((FQ.d&&FQ.d.insp)||[]).filter(function(i){return i&&i.b===SCODE&&i.status==='submitted'}).sort(function(a,b){return String(a.d)<String(b.d)?1:-1})}
+function fqOpen(L){var o=[];L.forEach(function(i){(i.acts||[]).forEach(function(a){if(a&&a.s!=='done')o.push({a:a,i:i})})});return o.sort(function(x,y){return (x.a.due||'9')<(y.a.due||'9')?-1:1})}
+function fqPaint(){var tv=document.getElementById('tvFq');if(tv){var n=fqOpen(fqMine()).length;tv.textContent=n?' · '+n:''}if(S.tab==='fq'&&S.per==='week')renderFq()}
+function renderFq(){var el=document.getElementById('fqBody');if(!el)return;fqFetch();
+  var can=S.pos==='EC'||S.pos==='AM',T=(FQ.d&&FQ.d.target)||92,L=fqMine(),now=Date.now();
+  var R=L.filter(function(i){return (now-Date.parse(i.d))/864e5<=90}),avg=R.length?Math.round(R.reduce(function(a,i){return a+(+i.score||0)},0)/R.length):null;
+  var op=fqOpen(L),od=op.filter(function(x){return x.a.due&&x.a.due<NOWD}),last=L[0];
+  var rg=function(v){return v==null?'n':v>=T?'g':v>=80?'a':'r'},pill=function(r){return '<span class="pill '+(r==='Meets standard'?'p-g':r==='Needs improvement'?'p-a':'p-r')+'" style="margin:0">'+esc(r||'n/a')+'</span>'};
+  var h='<div class="row"><div><div class="eyebrow">Kitchen</div><h2>Food quality · random dish check · '+esc(SITE.label)+'</h2></div>'+(can?'<a class="btn pri" style="text-decoration:none" href="'+FQ_TOOL+'" target="_blank" rel="noopener">Start a random dish check</a>':'')+'</div>';
+  h+='<div class="small">The tool draws one dish at random for this site, the chef cooks it, and it is scored on a 7 part checklist with photos. Target '+T+'% with no fails. '+(can?'Press Start, pick <b>'+esc(SCODE)+'</b> as the branch and press Generate Random Dish (you need to be signed in to Claude).':'Checks are run by the Executive Chef team and Area Managers on site visits; the results land here.')+'</div>';
+  if(!FQ.d){el.innerHTML=h+'<div class="card"><div class="small">'+(FQ.err?'Results feed not reachable right now, try again in a few minutes.':'Loading results…')+'</div></div>';return}
+  h+='<div class="grid">';
+  h+='<div class="card s3"><div class="llab">Average score · last 90 days</div><div class="big">'+(avg==null?'n/a':avg+'%')+'</div><div class="small">'+(avg==null?'No checks in the last 90 days':TL(rg(avg),avg>=T?'On target':avg>=80?'Needs improvement':'Below standard')+' · target '+T+'%')+'</div></div>';
+  h+='<div class="card s3"><div class="llab">Checks · last 90 days</div><div class="big">'+R.length+'</div><div class="small">'+L.length+' in total at this site</div></div>';
+  h+='<div class="card s3"><div class="llab">Last check</div><div class="big">'+(last?(+last.score||0)+'%':'n/a')+'</div><div class="small">'+(last?esc(last.dish)+' · '+dmy(String(last.d).slice(0,10)):'None yet')+'</div></div>';
+  h+='<div class="card s3"><div class="llab">Open corrective actions</div><div class="big">'+op.length+'</div><div class="small">'+(od.length?TL('r',od.length+' overdue'):op.length?TL('a','None overdue'):TL('g','Nothing open'))+'</div></div>';
+  h+='<div class="card s12"><div class="ch"><h3>Open corrective actions</h3></div>'+(op.length?'<div style="overflow-x:auto"><table class="kq dense"><thead><tr><th>Due</th><th>Action</th><th>Owner</th><th>Dish</th><th>Checked</th></tr></thead><tbody>'+op.map(function(x){var late=x.a.due&&x.a.due<NOWD;return '<tr><td'+(late?' style="color:var(--red);font-weight:700"':'')+'>'+(x.a.due?dmy(x.a.due):'No date')+'</td><td>'+esc(x.a.t||'')+'</td><td>'+esc(x.a.o||'n/a')+'</td><td>'+esc(x.i.dish)+'</td><td>'+dmy(String(x.i.d).slice(0,10))+'</td></tr>'}).join('')+'</tbody></table></div><div class="small">Actions are closed in the tool by the Executive Chef team or the Area Manager.</div>':'<div class="small">No open corrective actions.</div>')+'</div>';
+  h+='<div class="card s12"><div class="ch"><h3>Checks at this site</h3></div>'+(L.length?'<div style="overflow-x:auto"><table class="kq dense"><thead><tr><th>Date</th><th>Dish</th><th>Auditor</th><th>Chef</th><th>Score</th><th>Result</th><th>Marked down</th></tr></thead><tbody>'+L.slice(0,30).map(function(i){return '<tr><td>'+dmy(String(i.d).slice(0,10))+'</td><td>'+esc(i.dish)+'<div class="small">'+esc(i.cat||'')+'</div></td><td>'+esc(i.aud||'')+'</td><td>'+esc(i.chef||'')+'</td><td><b>'+(+i.score||0)+'%</b></td><td>'+pill(i.result)+'</td><td class="small">'+((i.fails||[]).length||(i.ni||[]).length?(i.fails||[]).map(function(f){return '<b>Fail:</b> '+esc(f)}).concat((i.ni||[]).map(function(f){return esc(f)})).join('<br>'):'Nothing')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="small">No random dish checks recorded at '+esc(SITE.label)+' yet. Once one is submitted in the tool it shows here after the next daily update.</div>')+'</div>';
+  h+='</div><div class="small">Source: Random Dish Food Quality Check (Executive Chef team)'+(FQ.d.asof?' · updated '+dmy(String(FQ.d.asof).slice(0,10))+' '+String(FQ.d.asof).slice(11,16)+' UTC':'')+(FQ.err?' · feed not reachable, showing the last results':'')+'.</div>';
+  el.innerHTML=h}
 function renderAll(){
   var _so=sphOk(),_ts=document.getElementById('tabSph');if(_ts)_ts.hidden=!_so;if(S.tab==='sph'&&!_so)S.tab='overview';
   var _tl=document.getElementById('tabLeague');if(_tl)_tl.hidden=!LG_ON||_so;if(S.tab==='league'&&!LG_ON)S.tab='overview';if(S.tab==='league'&&_so){S.tab='sph';ANN.sec='lg'}      /* 14/12/2026 (Michael): League tab, every position */
@@ -2664,7 +2695,7 @@ function renderAll(){
   $('#bsub').textContent='Site Control Centre · '+SCODE+' '+SITE.name;
   renderBanner();
   if(mo){renderChips();renderMonth();return}
-  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}if(SPH_ON)annSync();if(S.tab==='sph'&&sphOk())renderSph();if(S.tab==='league'&&SPH_ON)renderLeague()
+  var lab=withWc(gwc(),function(){var l=renderSheet();renderFields();renderKpi();renderStock();renderMarketing();return l});renderChips(lab);renderOverview();renderKq();$('#tvOverview').textContent=S.ov==='comp'?' · Comparison':'';$('#tvKpi').textContent=S.kv==='comp'?' · Comparison':'';renderDaily();renderDroo();renderKeyline();renderPeople();renderActs();renderComp();renderTeam();renderGaps();renderOb();renderMapal();renderReviews();if(LIVE_ON&&S.tab==='live'){renderLive();liveFetch()}if(SPH_ON)annSync();if(S.tab==='sph'&&sphOk())renderSph();if(S.tab==='league'&&SPH_ON)renderLeague();fqFetch();if(S.tab==='fq')renderFq()
 }
 /* site header and site switcher (sites.json) */
 $('#siteH1').innerHTML=esc(SITE.label)+' <span>·</span> '+esc(SITE.name);
@@ -2757,7 +2788,7 @@ $('#newAct').addEventListener('submit',function(e){e.preventDefault();var t=$('#
   if(!t||!o){er.hidden=false;er.textContent='Add the action and an owner.';return}er.hidden=true;var na={id:Date.now(),t:t,o:o,d:d,s:'open',ev:'',src:$('#na_s').value,wc:S.wc,esc:$('#na_e').checked?1:0};S.acts.push(na);if(ASH)asanaSend({op:'add',site:SCODE,id:na.id,t:t,o:o,d:d,src:na.src,wc:na.wc,esc:na.esc});else queue('add',na);$('#na_e').checked=false;$('#na_t').value=$('#na_o').value=$('#na_d').value='';S.filter='open';save();renderActs();renderOb();toast('Action added')});
 var hsh=(location.hash||'').slice(1);if(LIVE_ON){$('#tabLive').hidden=false;if(hsh==='live'){S.tab='live';S.per='week'}}else if(S.tab==='live')S.tab='overview';
 if(SPH_ON&&hsh==='sph'){S.tab='sph';S.per='week'}
-if(['overview','kpi','droo','daily','stock','people','actions'].indexOf(hsh)>-1){S.tab=hsh;S.per='week'}if(hsh==='month')S.per='month';
+if(['overview','kpi','droo','daily','stock','people','actions','fq'].indexOf(hsh)>-1){S.tab=hsh;S.per='week'}if(hsh==='month')S.per='month';
 if(idx(S.wc)<0)S.wc=CUR;if(MONTHS.indexOf(S.month)<0)S.month=MONTHS[0];
 if(NODEL&&S.tab==='droo')S.tab='overview';
 /* No delivery site: strip every delivery and Deliveroo element after each render (tabs, cards, Red Light rows, gaps, table columns). */

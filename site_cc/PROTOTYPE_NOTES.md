@@ -146,3 +146,15 @@ Mapal is the only nomination route. The page nomination form is removed (it only
 - 10:25 Dubai, Michael's screenshot from M9: Live card "Ramen + sushi on 1 bill, 3.8 per 10 eat in bills". That card left the code on 14/12 (ceb2a62) and is in no site page on main, M9 included. Cause: the M9 device has had the page open since before 14/12; only the figures refresh every 60 s, the code never did.
 - Fix, src.html and all 23 site pages: the page checks its own file (HEAD, Last-Modified against document.lastModified) when it comes back into view, on focus and every 10 minutes, and reloads once when a newer build is live. Not while typing or with an annotation form open; one reload per build (sessionStorage scc_reloaded). Tested on a local server: no reload when unchanged, one reload on a newer file, no loop.
 - A page opened before this push does not have the check, so each such device needs one manual refresh, once.
+
+
+## Food Quality tab, the random dish generator (28/12/2026)
+
+Michael: "can we add the random dish generator here please" (screenshot of the tab bar after Onboarding).
+
+- The check is Sophie Wang's Random Dish Food Quality Check, a Claude artifact owned by Michael (FQ_TOOL in src.html). It needs a Claude login for photos and saving, so the form cannot live on the site page.
+- New tab `fq` "Food Quality", last in the bar, every position, every site (franchise included). EC and AM positions get the "Start a random dish check" button; everyone sees the site's results.
+- Results come at run time from `data/food_quality/food_quality.json` on main (FQ_URL), not from a build feed, so no build.py change. Shape: `{asof, target, insp:[{id, b (site code), d (ISO time), dish, cat, aud, chef, score, result, status, fails[], ni[], acts:[{t, o, due, s}]}]}`. Submitted inspections only; names as first name + surname initial.
+- Bands are the tool's own: 92%+ with no fail meets standard, 80%+ needs improvement, below 80 below standard.
+- The tab count shows open corrective actions. The week banner is hidden on this tab, as on Live.
+- Open: the daily export from the tool into the feed file, and corrective actions into Asana (Michael said yes 28/12), are not built yet. The feed file starts empty.
