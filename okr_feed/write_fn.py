@@ -4,6 +4,7 @@ sheets keep write_sheets.py. Same safety rules: only the month's feed cell, only
 Auto; the AUTO layout is checked first; every write is read back. A month before 2027 goes to the hidden FEED TEST tab,
 which also shows the cell each figure lands in from January and whether a row is still Manual (held).
 If the service account cannot open or edit a sheet, the run says so and carries on with the other sheets.
+A push to the okr-feeder-test branch rehearses the live path: the January cells are written, read back and cleared again.
 Reads data/okr_feed/<slug>_<YYYY-MM>.json = {'lines': {code: {'value': n or None, 'held': '', 'note': ''}}}.
 Usage: write_fn.py 2026-12 [Function ...] [--dry] [--rehearse]     env GOOGLE_SERVICE_ACCOUNT_JSON"""
 import json,os,sys,datetime
