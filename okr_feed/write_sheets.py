@@ -32,6 +32,12 @@ def figures(reg,ym):
 def svc():
     from google.oauth2 import service_account
     from googleapiclient.discovery import build
+    # the Sheets API allows 60 reads a minute for one account: every call retries with a growing wait when it is told to slow down
+    from googleapiclient import http as _h
+    if not getattr(_h.HttpRequest,'_okr_retry',False):
+        _orig=_h.HttpRequest.execute
+        def _exec(self,http=None,num_retries=7):return _orig(self,http=http,num_retries=num_retries)
+        _h.HttpRequest.execute=_exec;_h.HttpRequest._okr_retry=True
     cred=service_account.Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
     return build('sheets','v4',credentials=cred,cache_discovery=False).spreadsheets()
 def plan(auto,reg,pre,figs,m):
