@@ -49,7 +49,7 @@ a{color:var(--maki-orange-deep)}
 .site h1 span{color:var(--maki-orange)}
 .meta{color:var(--ink-2);font-size:13px;margin-top:3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}@media(min-width:761px){.tabs{flex-wrap:wrap;overflow-x:visible;gap:4px}.tabs button{padding:7px 10px}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
 .tabs button{flex-shrink:0;border:1px solid transparent;background:transparent;border-radius:999px;padding:7px 14px;font-weight:600;color:var(--ink-2);cursor:pointer;font-size:13px}
 .tabs button:hover{background:var(--maki-orange-bg);color:var(--maki-ink)}
 .tabs button[aria-selected="true"]{background:var(--maki-orange);color:#fff;border-color:var(--maki-orange)}
@@ -467,17 +467,13 @@ table.kq.fqrt{min-width:0;table-layout:auto}.fqrt td:first-child{overflow-wrap:a
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-t="overview">Overview<span class="tv" id="tvOverview"></span> <span class="caret" data-menu="overview" title="Choose the view" aria-label="Choose the Overview view">▾</span></button>
-      <button role="tab" data-t="daily">Daily</button>
       <button role="tab" data-t="live" id="tabLive" hidden><span class="ldot"></span>Live</button>
       <button role="tab" data-t="sph" id="tabSph" hidden>SPH</button>
 <button role="tab" data-t="league" id="tabLeague" hidden>League</button>
-      <button role="tab" data-t="reviews">Reviews</button>
       <button role="tab" data-t="actions">Actions &amp; Compliance</button>
       <button role="tab" data-t="kpi">Weekly KPI Sheet<span class="tv" id="tvKpi"></span> <span class="caret" data-menu="kpi" title="Choose the view" aria-label="Choose the KPI Sheet view">▾</span></button>
-      <button role="tab" data-t="droo">Deliveroo</button>
       <button role="tab" data-t="marketing">Marketing</button>
       <button role="tab" data-t="stock">Stock &amp; Cost</button>
-      <button role="tab" data-t="people">Rota</button>
       <button role="tab" data-t="onb">Onboarding<span class="tv" id="tvOnb"></span></button>
       <button role="tab" data-t="fq">Food Quality<span class="tv" id="tvFq"></span></button>
     </nav>
@@ -486,6 +482,8 @@ table.kq.fqrt{min-width:0;table-layout:auto}.fqrt td:first-child{overflow-wrap:a
 
 <main class="wrap">
   <div class="banner" id="banner"></div>
+  <!-- 29/12/2026 (Michael): Daily, Reviews, Deliveroo and Rota sit inside Overview as sub tabs, so the top bar stays on one line -->
+  <div class="sphhead" id="ovSub" role="tablist" hidden><button data-ov="main" data-os="overview:main">Overview</button><button data-ov="comp" data-os="overview:comp">Comparison</button><button data-t="daily" data-os="daily">Daily</button><button data-t="reviews" data-os="reviews">Reviews</button><button data-t="droo" data-os="droo">Deliveroo</button><button data-t="people" data-os="people">Rota</button></div>
 
   <!-- WEEK: OVERVIEW -->
   <section class="pane" data-p="overview">
@@ -2846,6 +2844,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset|
   var next=function(){var f=fs.shift();if(!f){renderFq();return}
     fqShrink(f,1280,.72).then(function(du){var w=fqDraft();if(!w)throw new Error('no check open');return fqPost({op:'photo',id:w.id,sec:s,b64:du.split(',')[1]}).then(function(j){if(!j||!j.ok||!j.file)throw new Error(j&&j.error||'upload failed');var w2=fqDraft();if(!w2)return;w2.ph=w2.ph||{};w2.ph[s]=(w2.ph[s]||[]).concat([j.file]);fqDraftSave(w2);FQ.th[j.file]=du;toast('Photo saved')})})
     .catch(function(x){toast('Photo not saved ('+String(x&&x.message||x)+'), try again')}).then(next)};next()});
+var OVG=['overview','daily','reviews','droo','people'];   /* 29/12/2026 (Michael): these four live inside Overview */
 function renderAll(){
   var _so=sphOk(),_ts=document.getElementById('tabSph');if(_ts)_ts.hidden=!_so;if(S.tab==='sph'&&!_so)S.tab='overview';
   var _tl=document.getElementById('tabLeague');if(_tl)_tl.hidden=!LG_ON||_so;if(S.tab==='league'&&!LG_ON)S.tab='overview';if(S.tab==='league'&&_so){S.tab='sph';ANN.sec='lg'}      /* 14/12/2026 (Michael): League tab, every position */
@@ -2853,7 +2852,8 @@ function renderAll(){
   $$('[data-per]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.per===S.per)});
   $$('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.role===S.role)});
   $('#weekSel').hidden=mo;$('#monthSel').hidden=!mo;$('.tabs').hidden=mo;$('#weekSel').value=S.wc;
-  $$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===S.tab)});
+  var _og=OVG.indexOf(S.tab)>-1;$$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===S.tab||(_og&&b.dataset.t==='overview'))});
+  (function(){var n=$('#ovSub');if(!n)return;n.hidden=mo||!_og;var k=S.tab==='overview'?'overview:'+(S.ov==='comp'?'comp':'main'):S.tab;$$('#ovSub button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.os===k);if(b.dataset.os==='droo')b.hidden=NODEL})})();
   (function(){var n=$('.tabs'),b=n&&n.querySelector('button[aria-selected="true"]');if(!n||!b||n.hidden||n.scrollWidth<=n.clientWidth)return;var l=b.offsetLeft-n.offsetLeft;if(l<n.scrollLeft||l+b.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,l-(n.clientWidth-b.offsetWidth)/2)})();   /* 29/12/2026: the selected tab is always in view on a phone */
   $$('[data-p]').forEach(function(p){p.hidden=mo?p.dataset.p!=='month':p.dataset.p!==S.tab});
   $('#bsub').textContent='Site Control Centre · '+SCODE+' '+SITE.name;
