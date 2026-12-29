@@ -148,13 +148,15 @@ Mapal is the only nomination route. The page nomination form is removed (it only
 - A page opened before this push does not have the check, so each such device needs one manual refresh, once.
 
 
-## Food Quality tab, the random dish generator (28/12/2026)
+## Food Quality tab, the random dish generator (28/12 and 29/12/2026)
 
-Michael: "can we add the random dish generator here please" (screenshot of the tab bar after Onboarding).
+Michael 28/12: "can we add the random dish generator here please". 29/12: the check itself must be done on the site page, laid out like the SPH tab ("Annotate"): sub tabs, generate random dish, straight on to it; "make sure there is a home for the results unlike when you first created SPH".
 
-- The check is Sophie Wang's Random Dish Food Quality Check, a Claude artifact owned by Michael (FQ_TOOL in src.html). It needs a Claude login for photos and saving, so the form cannot live on the site page.
-- New tab `fq` "Food Quality", last in the bar, every position, every site (franchise included). EC and AM positions get the "Start a random dish check" button; everyone sees the site's results.
-- Results come at run time from `data/food_quality/food_quality.json` on main (FQ_URL), not from a build feed, so no build.py change. Shape: `{asof, target, insp:[{id, b (site code), d (ISO time), dish, cat, aud, chef, score, result, status, fails[], ni[], acts:[{t, o, due, s}]}]}`. Submitted inspections only; names as first name + surname initial.
-- Bands are the tool's own: 92%+ with no fail meets standard, 80%+ needs improvement, below 80 below standard.
-- The tab count shows open corrective actions. The week banner is hidden on this tab, as on Live.
-- Open: the daily export from the tool into the feed file, and corrective actions into Asana (Michael said yes 28/12), are not built yet. The feed file starts empty.
+- Tab `fq` "Food Quality", last in the bar, every site (franchise included). Sub tabs (the SPH `sphhead` look): **Results** and **Generate random dish**.
+- It is Sophie Wang's Random Dish Food Quality Check, same flow and wording: weighted random draw for this site (dishes checked here in the last 30 days held back), the draw is locked, 7 sections / 19 questions (Pass, Needs improvement, Fail, N/A), comments, photos, corrective actions, score. 92%+ with no fail meets standard; 80%+ with overall quality not failed needs improvement; otherwise below standard.
+- Rulings 29/12 (Michael): every position can run a check; the Kobas recipe spec shows exactly as in Sophie's tool; at least one photo is required; the Claude tool keeps running alongside (its checks do not flow into the site pages); no Asana tasks for the time being. Void is AM and EC only.
+- **Home for the results:** the web app `site_cc/FoodQuality.gs` (standalone Apps Script in Michael's Drive, Execute as Me, Anyone). On first call it creates the Google Sheet "Random Dish Food Quality Checks (Site CC)" (tab Checks, one row per drawn dish, the record JSON in the last column is what the page reads back) and the Drive folder "Random Dish Food Quality Checks, photos". FQ_API / FQ_KEY in src.html. While FQ_API is empty the tab shows a "being connected" note and a link to the Claude tool.
+- Draw lock is server side: one unfinished check per site and auditor; a second draw returns the first. Answers are kept on the device (localStorage `scc_fq_<site>`) until Submit; photos upload as they are taken.
+- Dishes and recipes: `data/food_quality/dishes.json` (94 dishes from Sophie's seed). Menu change = edit that file.
+- Reference photos: `data/food_quality/photos/<Drive file id>.jpg`, pulled by `.github/workflows/fq-photos.yml` (`site_cc/pipeline/pull_fq_photos.py`) through the web app's `op=ref`, so Sophie's "All menu items" folder needs no extra sharing.
+- Nothing is built at build time: no build.py change, the tab reads everything at run time.

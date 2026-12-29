@@ -1,0 +1,43 @@
+name: Food Quality reference photos
+
+# 29/12/2026 (Michael): the Food Quality tab's reference dish photos, pulled from Sophie's "All menu items" Drive folder through the
+# Food Quality web app (site_cc/FoodQuality.gs). Runs weekly and on demand; only fetches photos not yet in data/food_quality/photos.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Fetch every photo again'
+        type: boolean
+        default: false
+
+concurrency:
+  group: fq-photos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install "Pillow>=10.0"
+      - run: python3 site_cc/pipeline/pull_fq_photos.py ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+      - name: Commit and push
+        env:
+          GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/food_quality/photos
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -m "Food Quality photos: $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK"
+          for i in 1 2 3; do git push && break; git fetch origin main && git rebase origin/main; done
