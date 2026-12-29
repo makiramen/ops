@@ -3664,7 +3664,7 @@ function renderRoi(d) {
   grid.innerHTML = cards.join('');
   var note = document.getElementById('roi-note');
   note.textContent = 'Green = £' + a.target_green + ' or more back per £1, amber from £' + a.target_amber + '. Ads count when the campaign name says Loyalty, Royalty, TTJ, Welcome or Rewards (loyalty) or Slerp, Order direct, Maki Delivery, Click and collect or Pickup (Slerp). Assumptions: £' + a.welcome_discount + ' welcome discount, £' + a.reward_value + ' per reward, ' + a.gp_pct + '% gross margin. Change them in the Hub manual feeds sheet (feed = Assumption).';
-  var asof = document.getElementById('roi-asof'); if (asof) asof.textContent = 'ads 30 days (Windsor) · loyalty hourly · Slerp daily';
+  var asof = document.getElementById('roi-asof'); if (asof) asof.textContent = 'ads 30 days (Windsor) · loyalty daily · Slerp daily';
 }
 
 // Feeds strip: one line per source, judged against its own cadence.
@@ -3678,8 +3678,8 @@ function renderHealth(d) {
   }
   function maxOf(arr, f) { var m = ''; (arr || []).forEach(function(r) { var v = String(r[f] || ''); if (v > m) m = v; }); return m; }
   try {
-    add('Hub publish (data.json)', ukEpoch(d.published_at), 2.5, 6, 'hourly · ' + (d.publisher || ''));
-    add('Loyalty (Trifft + Kobas)', ukEpoch(d.rr && d.rr.generated_at), 3, 8, 'hourly' + (d.rr && d.rr.blocked && d.rr.blocked.length ? ' · ' + d.rr.blocked.length + ' blocked' : ''));
+    add('Hub publish (data.json)', ukEpoch(d.published_at), 30, 54, 'daily about 10:00 UK · ' + (d.publisher || ''));
+    add('Loyalty (Trifft + Kobas)', ukEpoch(d.rr && d.rr.generated_at), 30, 54, 'daily' + (d.rr && d.rr.blocked && d.rr.blocked.length ? ' · ' + d.rr.blocked.length + ' blocked' : ''));
     var gaps = 0; if (d.rr && d.rr.notes) { var nn = d.rr.notes, dn = d.rr.days; for (var i = 0; i < nn.length - 2; i++) if (nn[i] === 'no covers data') gaps++; }
     rows.push({cls: gaps === 0 ? 'g' : gaps <= 2 ? 'a' : 'r', name: 'Kobas covers → loyalty days', txt: gaps === 0 ? 'every settled day has covers' : gaps + ' settled days with no covers data'});
     add('Content library (IG + TikTok)', ukEpoch(maxOf(d.content_library, 'last_updated')), 30, 54, 'daily 05:00 UK');

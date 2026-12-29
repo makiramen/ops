@@ -8,9 +8,11 @@ name: Reliable scheduler (on time dispatch)
 # HOW (16/12/2026: no more sleeping). Until now each wake held a runner and slept until the next slot, up to 70
 # minutes at a time. Now each wake does one pass and exits, usually in under a minute: it starts every job whose
 # slot has passed and has not been served, then stops. Slots, data checks and skip rules are unchanged.
-# WHO WAKES IT. 1. The hub payload commit (Apps Script pushes marketing/data.json at about :10 to :20 every hour).
-# 2. The hourly heartbeat, which should run at about :40 so the two together give a wake every half hour.
-# 3. GitHub's own cron below, as a spare (it runs late and drops most slots on this repo).
+# WHO WAKES IT (29/12/2026: the marketing publish went to once a day, so it is no longer the hourly wake).
+# 1. The Google timer (Apps Script, hub project, function opsLiveWake): one pass at about :10 and :40 of every hour,
+#    skipped when a pass was started in the last few minutes. 2. The hourly heartbeat at about :38.
+# 3. The daily hub payload commit (about 10:00 UK). 4. GitHub's own cron below, as a spare (it runs late and drops most slots).
+# The same Google timer starts the Site CC live tracker itself at each quarter hour, 11:00 to 23:00 UK.
 # So a job starts on the first wake after its slot, not on the exact minute. A missed wake is caught up by the next.
 # Nothing is ever started early: the live tab's 00:00 slot must not run before midnight.
 # A slot is skipped when the data is already current, or a run since the slot is queued, running or
@@ -119,8 +121,8 @@ jobs:
           # 26/11/2026 Michael: last pull at midnight, once everyone has clocked out (the run pulls yesterday as final figures);
           # 06:30 runs it once more after the nightly Kobas pull, which carries the cash up's own labour cost
           # 29/12/2026 Michael: every 15 minutes (:00, :15, :30, :45) from 11:00 to 23:00 UK, was every 30. 00:00 and 06:30 kept.
-          # The scheduler serves a slot on its first wake after it (about twice an hour today). The on time start every quarter hour
-          # is the Google timer opsLiveWake (Apps Script, hub project): built 29/12, not switched on until its token may start workflows.
+          # The on time start every quarter hour is the Google timer opsLiveWake (Apps Script, hub project), on since 29/12.
+          # These slots are the backstop: the scheduler serves a slot on its first wake after it if the timer did not.
           LIVE_SLOTS = ['00:00', '06:30'] + [f'{h:02d}:{m:02d}' for h in range(11, 24) for m in (0, 15, 30, 45) if (h, m) <= (23, 0)]
           # slots: UK times. Until the data is current every slot fires; 'always' slots fire regardless.
           JOBS = [
