@@ -55,7 +55,7 @@ for CODE in $(python3 -c "import json;print(' '.join(k for k,v in json.load(open
 done
 # Group promotions feed for the AM CC Promotions tab (marketing calendar Events tab, month grid as fallback), 30/11/2026
 step python3 pipeline/build_promos_group.py
-# Operations SoT (Michael, 16/12/2026): nightly copy of PPM, maintenance, compliance, delivery issues, factory broth and the whole Facilities app database into his own Google Sheet. Never fails the run.
+# Operations SoT (Michael, 16/12/2026): nightly copy of PPM, maintenance, compliance, delivery issues, factory broth, the random dish food quality checks (29/12/2026) and the whole Facilities app database into his own Google Sheet. Never fails the run.
 step python3 pipeline/export_ops_sot.py --root "$ROOT"
 # Site directory: site/index.html links every live site with its last build and late feeds
 step python3 pipeline/build_index.py --root "$ROOT"

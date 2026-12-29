@@ -9,13 +9,15 @@ Tabs, each fully rewritten every run (a tab that fails keeps last night's copy; 
   Compliance sheets the regional Site Compliance Tracker lines per site (compliance.json), the fallback record
   Delivery issues   the Delivery Issues sheet, Sheet1, as logged
   Broth factory     the factory Refractometer form responses
+  Food quality checks  the Random Dish Food Quality Check results from the Site CC Food Quality tab (29/12/2026), read through the
+                    web app site_cc/FoodQuality.gs (op=list, runs as Michael, so the results sheet needs no sharing). Site TEST and voided checks left out
   App <table>       every table of the Facilities app database, as it is (login, password, token and session columns left out)
-Usage: export_ops_sot.py --root OPS_ROOT [--dry] [--db maintenance.db] [--xlsx out.xlsx]
-  --dry builds the tabs and prints the counts without touching Google; --xlsx also saves them as a workbook."""
+Usage: export_ops_sot.py --root OPS_ROOT [--dry] [--db maintenance.db] [--fq list.json] [--xlsx out.xlsx]
+  --dry builds the tabs and prints the counts without touching Google; --xlsx also saves them as a workbook; --fq reads a saved op=list answer instead of the web app."""
 import argparse,datetime,glob,json,os,re,sqlite3,sys,time,urllib.request
 HERE=os.path.dirname(os.path.abspath(__file__))
 ap=argparse.ArgumentParser();ap.add_argument('--root',default=os.path.join(HERE,'..','..'))
-ap.add_argument('--dry',action='store_true');ap.add_argument('--db');ap.add_argument('--xlsx')
+ap.add_argument('--dry',action='store_true');ap.add_argument('--db');ap.add_argument('--fq');ap.add_argument('--xlsx')
 A=ap.parse_args()
 CFG=json.load(open(os.path.join(HERE,'..','sites.json')));SITES=CFG['sites'];SRC=CFG['sources']
 SOT=(SRC.get('ops_sot') or {}).get('id')
@@ -106,6 +108,48 @@ def copy_sheet(tab,sid,rng,why,keep=None):
         TABS[tab]=v;NOTES.append([tab,len(v)-1,why])
     except Exception as e:FAIL.append(f'{tab}: {str(e)[:160]}')
 
+# ---------------------------------------------------------------- Random dish food quality checks (Site CC Food Quality tab)
+FQ_QS=['c1','c2','c3','i1','i2','i3','p1','p2','p3','a1','a2','a3','l1','l2','l3','t1','t2','t3','o1'];FQ_RL={'P':'Pass','N':'Needs improvement','F':'Fail','X':'N/A'}
+FQ_SKIP={'TEST'}      # test site, never a result (Michael 29/12/2026); voided checks are left out as well
+def fq_rows():
+    if A.fq:return json.load(open(A.fq,encoding='utf-8'))
+    m=re.search(r"var FQ_API='([^']*)',FQ_KEY='([^']*)'",open(os.path.join(HERE,'..','src.html'),encoding='utf-8').read())
+    if not m or not m.group(1):raise RuntimeError('FQ_API not set in src.html')
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(m.group(1)+'?key='+m.group(2)+'&op=list',timeout=120) as r:return json.load(r)
+        except Exception:
+            if i==2:raise
+            time.sleep(20)
+def fq():
+    j=fq_rows()
+    if not j.get('ok') or not isinstance(j.get('rows'),list):raise RuntimeError('web app answered '+str(j.get('error') or 'no rows'))
+    try:
+        from zoneinfo import ZoneInfo
+        UK=ZoneInfo('Europe/London')
+    except Exception:UK=datetime.timezone.utc
+    def uk(t):
+        try:return datetime.datetime.fromisoformat(str(t).replace('Z','+00:00')).astimezone(UK).strftime('%d/%m/%Y %H:%M')
+        except Exception:return ''
+    txt=lambda v:("'"+v if v and v[0] in '=+-@' else v)      # same guard as the results sheet
+    rows=[['Drawn at (UK)','Submitted at (UK)','Site','Name','Region','Dish','Category','Auditor','Chef','Position','Status','Score %','Result','Fails','Needs improvement',
+           'Corrective actions','Open actions','Comments','Photos']+[q.upper() for q in FQ_QS]+['ID']]
+    out=0
+    for r in j['rows']:
+        if not isinstance(r,dict):continue
+        c=str(r.get('site') or '');st=r.get('status')
+        if c.upper() in FQ_SKIP or st=='void':out+=1;continue
+        S=SITES.get(c) or {};sub=st=='submitted';a=r.get('a') or {};acts=r.get('acts') or []
+        rows.append([uk(r.get('at')),uk(r.get('sub')) if r.get('sub') else '',c,S.get('name',''),S.get('cluster',''),txt(str(r.get('dish') or '')),str(r.get('cat') or ''),txt(str(r.get('aud') or '')),txt(str(r.get('chef') or '')),str(r.get('pos') or ''),
+            'Submitted' if sub else 'In progress',(r.get('score') if isinstance(r.get('score'),(int,float)) else '') if sub else '',str(r.get('result') or '') if sub else '',
+            txt('; '.join(str(x) for x in r.get('fails') or [])),txt('; '.join(str(x) for x in r.get('ni') or [])),
+            txt('; '.join(f"{x.get('t','')} ({x.get('o') or 'no owner'}{', due '+x['due'] if x.get('due') else ''}, {'done' if x.get('s')=='done' else 'open'})" for x in acts if isinstance(x,dict))),
+            sum(1 for x in acts if isinstance(x,dict) and x.get('s')!='done'),txt(str(r.get('sum') or '')),
+            ' '.join('https://drive.google.com/file/d/'+str(i)+'/view' for k in (r.get('ph') or {}) for i in (r['ph'][k] or []))]
+            +[FQ_RL.get((a.get(q) or {}).get('r'),'') for q in FQ_QS]+[str(r.get('id') or '')])
+    TABS['Food quality checks']=rows      # header only until the first real check: the tab is there from day one
+    NOTES.append(['Food quality checks',len(rows)-1,'Random Dish Food Quality Checks (Site CC), tab Checks, through the Food Quality web app. One row per drawn dish; an In progress row is a dish drawn and not yet submitted. Left out: site TEST and voided checks ('+str(out)+' this run)'])
+
 # ---------------------------------------------------------------- Facilities app database, every table
 HIDE_T=re.compile(r'user|login|session|token|alembic|sqlite_|migrat|auth|password|secret|api_?key',re.I)
 HIDE_C=re.compile(r'pass|hash|token|secret|salt|api_?key|session',re.I)
@@ -173,6 +217,9 @@ def main():
     if not A.dry:
         copy_sheet('Delivery issues',DELIV,"'Sheet1'!A1:H",'Delivery Issues, Maki Ramen Group, Sheet1 (as logged; dates are month/day/year)',keep=8)
         copy_sheet('Broth factory',REFR,"'Form Responses 1'!A1:F",'Factory Refractometer Reading form (column F is the reading after ice)',keep=6)
+    if A.fq or not A.dry:
+        try:fq()
+        except Exception as e:FAIL.append(f'Food quality checks: {str(e)[:160]}')
     if A.db or not A.dry:app_tables()
     readme()
     for t,v in TABS.items():print(f'  {t}: {len(v)-1} rows')
