@@ -132,8 +132,7 @@ jobs:
               # 16/11/2026 Michael: covers and sales now land by 06:00 Dubai, so the daily tab first tries 06:00 UK (10:00 Dubai), retries hourly
               dict(wf='daily-tab.yml', slots=['06:00', '07:00', '08:00', '08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30', '20:30', '21:30'], done=daily_done, always=['09:30', '10:30', '11:30', '12:30', '13:30', '14:30', '15:30', '16:30', '17:30', '18:30', '19:30', '20:30', '21:30']),  # hourly: picks up Google reviews within the hour of the late nightly pull
               dict(wf='budget-burn-snapshot.yml', slots=['09:40', '11:10', '12:40', '14:10', '16:10', '18:10'], done=budget_done, always=['11:10', '16:10']),
-              # Area Room (07/10/2026): 10:00 UK, or after the daily tab lands if later (area-room.yml also wakes on each daily tab finish)
-              dict(wf='area-room.yml', slots=['10:00', '10:45', '11:30', '12:30', '13:30', '14:15', '16:15', '18:15'], done=area_room_done, always=[]),
+              # Area Room job removed 29/12/2026 (Michael: not worth keeping; it read the public address and would fail once ops is private)
               dict(wf='kobas-nightly.yml', slots=['03:20', '05:10', '08:40'], done=kobas_done, always=[]),  # 11/11/2026 Kobas weekly source
               dict(wf='site-cc-nightly.yml', slots=['05:30', '09:50', '12:45'], done=None, always=['05:30', '09:50', '12:45']),
               # 24/11/2026 Michael: Site CC Live tab, 11:00 to 23:00 UK, every 15 minutes since 29/12/2026 (writes to branch live-data only, no Pages deploy)

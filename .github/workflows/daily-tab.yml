@@ -138,7 +138,7 @@ jobs:
         run: |
           shipped=$(python3 -c "import json;R=json.load(open('/tmp/report.json'));print(1 if R.get('shipped') else 0)" 2>/dev/null || echo 0)
           if [ "$shipped" != "1" ]; then echo "nothing shipped, not waking the Area Room or the Site CC"; exit 0; fi
-          for wf in area-room.yml site-cc-nightly.yml; do
+          for wf in site-cc-nightly.yml; do   # 29/12/2026: Area Room removed
             curl -sS -o /dev/null -w "$wf dispatch: %{http_code}\n" -X POST \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/${{ github.repository }}/actions/workflows/$wf/dispatches" \
