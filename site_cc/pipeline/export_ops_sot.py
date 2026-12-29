@@ -10,7 +10,8 @@ Tabs, each fully rewritten every run (a tab that fails keeps last night's copy; 
   Delivery issues   the Delivery Issues sheet, Sheet1, as logged
   Broth factory     the factory Refractometer form responses
   Food quality checks  the Random Dish Food Quality Check results from the Site CC Food Quality tab (29/12/2026), read through the
-                    web app site_cc/FoodQuality.gs (op=list, runs as Michael, so the results sheet needs no sharing). Site TEST and voided checks left out
+                    web app site_cc/FoodQuality.gs (op=list, runs as Michael, so the results sheet needs no sharing). Site TEST and voided checks left out.
+                    The same rows are also saved as data/food_quality/checks.json, the published copy the team's Claude reads
   App <table>       every table of the Facilities app database, as it is (login, password, token and session columns left out)
 Usage: export_ops_sot.py --root OPS_ROOT [--dry] [--db maintenance.db] [--fq list.json] [--xlsx out.xlsx]
   --dry builds the tabs and prints the counts without touching Google; --xlsx also saves them as a workbook; --fq reads a saved op=list answer instead of the web app."""
@@ -121,6 +122,26 @@ def fq_rows():
         except Exception:
             if i==2:raise
             time.sleep(20)
+def fq_publish(rows,out):
+    # 29/12/2026 (Michael: "a copy that is visible for Claude teams"): the same rows as a published file, next to the other feeds the
+    # team's Claude reads with no login (raw.githubusercontent.com/makiramen/ops/main/data/food_quality/checks.json). Rewritten only on a good read.
+    H=rows[0];K=['drawn_uk','submitted_uk','site','name','region','dish','category','auditor','chef','position','status','score','result','fails','needs_improvement',
+                 'actions','open_actions','comments','photos']+FQ_QS+['id']
+    L=[dict(zip(K,r)) for r in rows[1:]];per={}
+    for x in L:
+        b=per.setdefault(x['site'],{'site':x['site'],'name':x['name'],'region':x['region'],'submitted':0,'in_progress':0,'meets_standard':0,'needs_improvement':0,'below_standard':0,'open_actions':0,'last_submitted_uk':'','_s':[]})
+        b['open_actions']+=x['open_actions'] or 0
+        if x['status']!='Submitted':b['in_progress']+=1;continue
+        b['submitted']+=1;b['last_submitted_uk']=x['submitted_uk']
+        if isinstance(x['score'],(int,float)):b['_s'].append(x['score'])
+        r=str(x['result']).lower();b['meets_standard' if r.startswith('meets') else 'needs_improvement' if r.startswith('needs') else 'below_standard']+=1
+    for b in per.values():v=b.pop('_s');b['average_score']=round(sum(v)/len(v),1) if v else None
+    d={'what':'Random Dish Food Quality Check results from the Site Control Centre Food Quality tab (Sophie Wang\'s check). One entry per drawn dish. Site TEST and voided checks are left out.',
+       'how_to_read':'status Submitted = a finished check with score (0 to 100) and result; In progress = a dish drawn and not yet submitted, no score. 92+ with no fail meets standard; 80+ with overall quality not failed needs improvement; otherwise below standard. c1..o1 are the 19 questions (Pass, Needs improvement, Fail, N/A). Times are UK, day/month/year. Never estimate a figure that is not here.',
+       'generated_utc':NOW,'source':'Google Sheet "Random Dish Food Quality Checks (Site CC)", tab Checks, through site_cc/FoodQuality.gs','left_out':out,
+       'count':len(L),'by_site':sorted(per.values(),key=lambda b:b['site']),'checks':L}
+    p=os.path.join(A.root,'data','food_quality','checks.json');os.makedirs(os.path.dirname(p),exist_ok=True)
+    json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'food quality: published copy {len(L)} checks -> data/food_quality/checks.json')
 def fq():
     j=fq_rows()
     if not j.get('ok') or not isinstance(j.get('rows'),list):raise RuntimeError('web app answered '+str(j.get('error') or 'no rows'))
@@ -148,6 +169,7 @@ def fq():
             ' '.join('https://drive.google.com/file/d/'+str(i)+'/view' for k in (r.get('ph') or {}) for i in (r['ph'][k] or []))]
             +[FQ_RL.get((a.get(q) or {}).get('r'),'') for q in FQ_QS]+[str(r.get('id') or '')])
     TABS['Food quality checks']=rows      # header only until the first real check: the tab is there from day one
+    fq_publish(rows,out)
     NOTES.append(['Food quality checks',len(rows)-1,'Random Dish Food Quality Checks (Site CC), tab Checks, through the Food Quality web app. One row per drawn dish; an In progress row is a dish drawn and not yet submitted. Left out: site TEST and voided checks ('+str(out)+' this run)'])
 
 # ---------------------------------------------------------------- Facilities app database, every table
