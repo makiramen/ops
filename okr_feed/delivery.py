@@ -17,7 +17,10 @@ SLERP={'Aberdeen':'M13','Bath Street':'M6','Birmingham':'M21','Fountainbridge':'
 D=datetime.date.fromisoformat;W7=datetime.timedelta(7)
 def droo(code):
     W=R.jtry('site_cc','data',code,'weekly.json') or {};dk={n:i for i,n in enumerate(W.get('dk',[]))}
-    return {r[0]:(r[dk['sales']],r[dk['orders']]) for r in W.get('droo',[]) if dk and r[dk['sales']] is not None}
+    o={r[0]:(r[dk['sales']],r[dk['orders']]) for r in W.get('droo',[]) if dk and r[dk['sales']] is not None}
+    # 29/12/2026 (Michael: backdate Deliveroo growth): weeks before the control centre series starts come from the Partner Hub statements
+    for w,v in ((R.jtry('data','okr_feed','deliveroo_base_2026.json') or {}).get('sites',{}).get(code,{})).items():o.setdefault(w,(v[0],v[1]))
+    return o
 def slerp():
     s=(R.jtry('marketing','data.json') or {}).get('slerp') or {};out=collections.defaultdict(dict);unk=collections.Counter()
     for d,store,o,v in s.get('dayStores',[]):

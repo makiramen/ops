@@ -87,7 +87,7 @@ def bd(ym,RS,DL,FZ,FR):
     g=(DL or {}).get('group') or {}
     o['BDO5 KR 1']=L(round((s('delivery_like')/s('ly_delivery_like')-1)*100,1) if s('ly_delivery_like') else None,'All platforms through the till (KPI sheets / cash up) vs the same weekdays last year, like for like')
     v=g.get('deliveroo_growth_vs_last_year_pct')
-    o['BDO5 KR 2']=L(v,'Deliveroo invoice sales vs the same weeks last year') if v is not None else HOLD('Deliveroo invoice figures only start in May 2026, so there is no last year base until May 2027')
+    o['BDO5 KR 2']=L(v,'Deliveroo invoice sales vs the same weeks last year') if v is not None else HOLD('No Deliveroo week in this month has a last year base yet (data/okr_feed/deliveroo_base_2026.json holds January 2026 on)')
     a,b=g.get('slerp_weekly_avg'),g.get('slerp_prev_weekly_avg')
     o['BDO5 KR 4']=L(round((a/b-1)*100,1) if a is not None and b else None,f'Slerp average weekly paid revenue vs the month before ({a} vs {b})')
     w=(FZ or {}).get('weeks') or []
