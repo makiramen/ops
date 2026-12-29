@@ -5,8 +5,8 @@ Rule (Michael 29/12/2026): the target is 100%, so an item switched off even once
 allowance for items a site never sells and leaves switched off: they count until they are switched back on or taken off
 that site's menu in Kobas. A countdown that has not reached zero does not count.
 Figure = items never seen Sold Out in the month over items on the site's menu, pooled over the corporate sites.
-Left out: franchise (West End, Manchester NQ, O2 Arena, Braehead), Maki NORI and Maki Leith (closed), Maki NE1 (no trade on
-Kobas yet: move it to a region when it opens). Ikigai South Bridge is not on the Customer App, so it has no reading.
+Left out: franchise (West End, Manchester NQ, O2 Arena, Braehead), Maki NORI and Maki Leith (closed), Maki NE1 (the new Maki Newcastle, a
+corporate site, not a franchise: no trade on Kobas yet, add 65 to Scotland when it opens). Ikigai South Bridge is not on the Customer App, so it has no reading.
 Writes data/okr_feed/soldout_<YYYY-MM>.json. Usage: soldout.py 2027-01"""
 import json,os,sys,glob,datetime
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
