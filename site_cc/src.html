@@ -2313,9 +2313,9 @@ function rvClick(e){var t=e.target.closest('[data-rp],[data-rs],[data-rst],[data
    upsells in units only (no pounds); servers by first name + surname initial (08/12/2026, Michael: who sold what); avg spend = SPH; no upsell targets yet; wage % is an estimate, no RAG. */
 var LIVE_SITES=['M1','M3','M6','M7','M8','IKI2','M12','M13','M15','M9','M10','M11','M14','M16','M17','M18','M19','M20','M21'],LIVE_ON=!FRAN&&LIVE_SITES.indexOf(SCODE)>=0,LIVE_URL='https://raw.githubusercontent.com/makiramen/ops/live-data/'+SCODE+'.json',LV={d:null,err:null,at:0};
 /* ===== Ops Live Door (29/12/2026, Michael: Live and League must keep working once ops is private). The live tracker posts the same files to a Google web app
-   (site_cc/LiveDoor.gs) and the page reads them there. Test on M10 first: a door site asks the door AND the old address and keeps the newer one, so it is never behind the old route.
-   Once ops is private the old address just stops answering and the door carries on. Other sites are unchanged until they are added to DOOR_SITES. */
-var DOOR_URL='https://script.google.com/macros/s/AKfycbx-lVKv1bPXGTC4cpKoXwfw9hVynv0WyK-HaVyL2HVaVs06MEVMqybmSuHITQ0b63oiWA/exec?k=570d62e1ed9a4e8d9d3a068efa8d850c&f=',DOOR_SITES=['M10'],DOOR_ON=DOOR_SITES.indexOf(SCODE)>=0;
+   (site_cc/LiveDoor.gs) and the page reads them there. Tested on M10 29/12, then all Live sites: a door site asks the door AND the old address and keeps the newer one, so it is never behind the old route.
+   Once ops is private the old address just stops answering and the door carries on. Franchise pages have no Live tab and never ask the door. */
+var DOOR_URL='https://script.google.com/macros/s/AKfycbx-lVKv1bPXGTC4cpKoXwfw9hVynv0WyK-HaVyL2HVaVs06MEVMqybmSuHITQ0b63oiWA/exec?k=570d62e1ed9a4e8d9d3a068efa8d850c&f=',DOOR_SITES=LIVE_SITES.slice(),DOOR_ON=DOOR_SITES.indexOf(SCODE)>=0;
 function doorGet(name,rawUrl,tick){var J=function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},raw=function(){return fetch(rawUrl+'?t='+tick,{cache:'no-store'}).then(J)};
   if(!DOOR_ON||typeof Promise.allSettled!=='function')return raw();
   var door=fetch(DOOR_URL+name+'&t='+tick).then(J).then(function(j){if(j&&j.ok===false&&j.error)throw new Error('door '+j.error);return j});
