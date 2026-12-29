@@ -1,0 +1,38 @@
+name: Sold out log (Kobas Customer App)
+
+# Product availability (OO3 KR 1, NSO3 KR 5). Kobas keeps no history of items set Sold Out on the tills, so this reads the
+# live state from the public Customer App menu call and logs it to data/soldout/. Read only, no login, no secrets.
+on:
+  schedule:
+    # every 30 minutes through trading hours (UTC; UK winter time). GitHub drops some slots, each run is idempotent.
+    - cron: '7,37 10-23 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: soldout-log
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main, fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: python3 okr_feed/soldout_poll.py --print | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit and push
+        env:
+          GH_TOKEN: ${{ secrets.OPS_DEPLOY_TOKEN || github.token }}
+        run: |
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/soldout
+          git diff --cached --quiet && { echo "No changes."; exit 0; }
+          git commit -m "Sold out log: $(TZ=Europe/London date +'%Y-%m-%d %H:%M') UK [skip ci]"
+          for i in 1 2 3; do git push origin HEAD:main && break; git fetch origin main && git rebase FETCH_HEAD; done
