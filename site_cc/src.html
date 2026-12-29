@@ -2319,7 +2319,7 @@ function liveFetch(force){if(!LIVE_ON||location.protocol==='file:'&&LV.d)return;
    Today = the live feed (every 30 minutes, names included). This week / Last week = finished days from data/sph/sph.json on main
    (the AM Control Centre's Individuals feed), this site only; This week also adds today so far. Click a person for their day by day.
    Columns (Michael): still, sparkling, edamame, kimchi, total upsells, bills, upsells vs bills, ramen + sushi on 1 bill. */
-var WHO_SITES=LIVE_SITES.slice(),WHO={v:'today',qr:false,open:null,d:null,err:null,at:0},WHO_URL='https://raw.githubusercontent.com/makiramen/ops/main/data/sph/'+(FRAN?'sph_f.json':'sph.json');      /* 14/12/2026 (Michael: SPH tab on MAF4): a franchise page reads its own feed (franchise sites only), never the corporate one */
+var WHO_SITES=LIVE_SITES.slice(),WHO={v:'today',qr:false,open:null,d:null,err:null,at:0},WHO_URL='https://makiramen.github.io/ops/data/sph/'+(FRAN?'sph_f.json':'sph.json');      /* 14/12/2026 (Michael: SPH tab on MAF4): a franchise page reads its own feed (franchise sites only), never the corporate one */
 function whoFetch(){var now=Date.now();if(now-WHO.at<600000)return;WHO.at=now;fetch(WHO_URL+'?t='+Math.floor(now/600000),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){WHO.d=j;WHO.err=null;whoPaint()}).catch(function(e){WHO.err=String(e&&e.message||e);WHO.at=Date.now()-540000;whoPaint()})}
 /* 14/12/2026 (Michael: league table across the group): league.json on the branch live-data, every site's people for the day, written by pull_live.py with the site files */
 var LG={d:null,err:null,at:0},LG_URL='https://raw.githubusercontent.com/makiramen/ops/live-data/league.json';
@@ -2681,7 +2681,7 @@ function annKeep(){if(!ANN.form)return;var v=document.getElementById('annVoice')
    the results must have a home from day one: the Google Sheet behind FQ_API (site_cc/FoodQuality.gs, one row per drawn dish, photos in a Drive folder).
    Dishes and recipes: data/food_quality/dishes.json on main. Reference photos: data/food_quality/photos/<Drive file id>.jpg (fq-photos workflow).
    Bands are the tool's own: 92%+ with no fail meets standard, 80%+ (overall quality not failed) needs improvement, otherwise below standard. */
-var FQ_API='https://script.google.com/macros/s/AKfycbzLdLO7G_3MVtrXKBdOdt8wiBmgZyO2tUhd0ZqqeepgNIvanuUkddxdccouivjRlL3czQ/exec',FQ_KEY='70d94832a5990fc4c52874bf0c05e4e4',FQ_TOOL='https://claude.ai/artifact/YJ1anpGZVEuctB62JkLyRK',FQ_DISH_URL='https://raw.githubusercontent.com/makiramen/ops/main/data/food_quality/dishes.json',FQ_PH='https://makiramen.github.io/ops/data/food_quality/photos/',FQ_T=92;
+var FQ_API='https://script.google.com/macros/s/AKfycbzLdLO7G_3MVtrXKBdOdt8wiBmgZyO2tUhd0ZqqeepgNIvanuUkddxdccouivjRlL3czQ/exec',FQ_KEY='70d94832a5990fc4c52874bf0c05e4e4',FQ_TOOL='https://claude.ai/artifact/YJ1anpGZVEuctB62JkLyRK',FQ_DISH_URL='https://makiramen.github.io/ops/data/food_quality/dishes.json',FQ_PH='https://makiramen.github.io/ops/data/food_quality/photos/',FQ_T=92;
 var FQ={sec:'res',all:null,err:null,at:0,dishes:null,dat:0,open:null,busy:false,sheet:'',hold:false,done:null,th:{}};
 var FQ_SECS=[
  {id:'cook',t:'Cooking process',qs:[['c1','Recipe and SOP followed in the correct sequence'],['c2','Correct techniques, cooking times and temperatures'],['c3','Prep and mise en place to specification']]},
