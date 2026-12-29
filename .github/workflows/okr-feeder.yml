@@ -61,6 +61,8 @@ jobs:
             python3 okr_feed/delivery.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             # franchise blocks: one per franchise site, the corporate lines and targets, kept apart from the fleet
             python3 okr_feed/franchise.py $M | tee -a "$GITHUB_STEP_SUMMARY"
+            # Product availability: the log of items set Sold Out on the Kobas tills (soldout-log.yml keeps it)
+            python3 okr_feed/soldout.py $M | tee -a "$GITHUB_STEP_SUMMARY"
             # Operations: Ross's Ops Command snapshot scorecard (MakiManc/ops, public) mapped to the 2027 Operations Input
             python3 okr_feed/operations.py $M | tee -a "$GITHUB_STEP_SUMMARY" || echo "Operations pull failed, last good file kept" | tee -a "$GITHUB_STEP_SUMMARY"
             # Cash accuracy: Finance's cash report (Summary tab), read only, shared with the feeder account as a viewer

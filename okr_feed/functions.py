@@ -74,7 +74,7 @@ def northstar(ym,RS,DL,TR):
     o['NSO2 KR 4']=L(round((s('delivery_like')/s('ly_delivery_like')-1)*100,1) if s('ly_delivery_like') else None,f"Delivery vs last year on the KPI sheet (cash up) figure, like for like, {sum(1 for r in rows if r['delivery_like_days'])} of {len(rows)} sites with a base")
     den=sum(r['sph_den'] for r in core);o['NSO3 KR 1']=L(round(sum(r['sph_num'] for r in core)/den,2) if den else None,'SPH, group pooled, Ikigai 2 left out (judged alone)')
     o['NSO3 KR 4']=HOLD('Blended wage plus COGS needs the month COGS from the management accounts (typed), so the gate is typed with it')
-    o['NSO3 KR 5']=HOLD('Product availability: Kobas has no report of items switched off')
+    import soldout;pv,pn,ph=soldout.line(ym);o['NSO3 KR 5']=L(pv,pn) if pv is not None else HOLD(ph)
     mt=s('mapal_total');o['NSO4 KR 3']=L(round(s('mapal_done')/mt*100,2) if mt else None,'Mapal compliance %, all corporate sites pooled')
     return o,lf,a
 def hr(ym,RS):

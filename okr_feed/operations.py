@@ -5,6 +5,7 @@ The snapshot still uses the 2026 Operations KR numbering, so every line is mappe
 in the snapshot row's own text. If Ross renumbers a row, that line is held, never fed from the wrong row.
 Usage: operations.py 2026-12 [--snapshot path/to/snapshot.json]"""
 import json,os,sys,urllib.request
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW='https://raw.githubusercontent.com/MakiManc/ops/main/data/ops_command/'
 # 2027 row -> (snapshot objective, kr, word that must be in the snapshot row text, how the value is taken, note)
@@ -30,7 +31,6 @@ HELD={
  'OO1 KR 1':'Factory management accounts, typed by Finance','OO1 KR 2':'Factory management accounts, typed by Finance',
  'OO1 KR 3':'Factory management accounts, typed by Finance','OO1 KR 4':'Factory management accounts, typed by Finance',
  'OO2 KR 3':'Snapshot reads this from the typed 2026 log. GMs log closures in the Facilities app from January, feed it from there',
- 'OO3 KR 1':'No source: Kobas has no report of items switched off',
  'OO4 KR 1':'Snapshot reads this from the typed 2026 log. Logistics log starts with AYLA in January',
  'OO4 KR 4':'Snapshot reads this from the typed 2026 sheet. Needs the Hubdoc to supplier issues match',
 }
@@ -87,6 +87,8 @@ def build(ym,snap):
         if v is None and not L['held']:L['held']='not measured yet this month'
         L['value']=v;out[code]=L
     for code,why in HELD.items():out[code]={'from':'','note':why,'value':None,'display':None,'held':'no feed'}
+    # product availability: the sold out log (soldout.py), not the snapshot
+    import soldout;pv,pn,ph=soldout.line(ym);out['OO3 KR 1']={'from':'data/soldout','note':pn or ph,'value':pv,'display':None,'held':ph}
     return {'month':ym,'snapshot':snap.get('pull_date'),'snapshot_generated':snap.get('generated_at'),'source':'MakiManc/ops data/ops_command snapshot scorecard','lines':dict(sorted(out.items()))}
 if __name__=='__main__':
     ym=sys.argv[1];p=sys.argv[sys.argv.index('--snapshot')+1] if '--snapshot' in sys.argv else None
