@@ -2082,10 +2082,10 @@ function onbTable(rows,grouped){if(!rows.length)return '';var h='<div class="tsc
   rows.forEach(function(r){if(grouped&&r[1]!==last){last=r[1];h+='<tr><td colspan="'+(3+ONB_COLS.length)+'" class="mini" style="background:var(--maki-orange-bg);color:var(--maki-ink);font-weight:700">'+esc(r[1])+'</td></tr>'}
     h+='<tr><td class="mname">'+esc(r[2])+'</td><td class="small">'+esc(r[1])+'</td>'+ONB_COLS.map(function(c,i){return onbCell(r,i)}).join('')+rtwCell(r)+'</tr>'});
   return h+'</tbody></table></div>'}
-function onbFoot(){return '<div class="small" style="margin-top:6px">Live from '+esc(TEAM.src||'the onboarding tracker')+(TEAM.pulled?', read '+dmy(TEAM.pulled):'')+'. Tick a document here and it is ticked in Hanna\'s tracker straight away (and the other way round, on the next build). Untick only in the tracker. HR docs = starter checklist, HMRC checklist, health record, handbook, staff guide, company policy, one tick. RTW expiry from column F of the tracker, days left counted from today: red when expired or inside 30 days, amber inside 90.</div>'}
-function rtwBlock(){var W=rtwWatch(),ex=W.filter(function(x){return x.i.days<0}).length,r30=W.filter(function(x){return x.i.days>=0&&x.i.days<=30}).length,a90=W.length-ex-r30;
-  var lab=!W.length?'RTW: nothing expiring inside 90 days':(ex?ex+' expired':'')+(ex&&r30?', ':'')+(r30?r30+' inside 30 days':'')+((ex||r30)&&a90?', ':'')+(a90?a90+' inside 90 days':'');
-  return '<div style="margin-top:10px"><div class="mini">Right to work expiry</div>'+TL(ex||r30?'r':a90?'a':'g',lab)+(W.length?'<div class="tscroll" style="margin-top:6px"><table class="onbtab"><thead><tr><th>Name</th><th>Team</th><th class="c">RTW expiry</th></tr></thead><tbody>'+W.map(function(x){return '<tr><td class="mname">'+esc(x.r[2])+'</td><td class="small">'+esc(x.r[1])+'</td>'+rtwCell(x.r)+'</tr>'}).join('')+'</tbody></table></div>':'')+'</div>'}
+function onbFoot(){return '<div class="small" style="margin-top:6px">Live from '+esc(TEAM.src||'the onboarding tracker')+(TEAM.pulled?', read '+dmy(TEAM.pulled):'')+'. Tick a document here and it is ticked in Hanna\'s tracker straight away (and the other way round, on the next build). Untick only in the tracker. HR docs = starter checklist, HMRC checklist, health record, handbook, staff guide, company policy, one tick. Right to work dates stay in the tracker, this page shows the site count only.</div>'}
+function rtwCounts(){var x=TEAM.rtw||{},e=x.expired||0,m=x.due30||0,n=x.due90||0;return {e:e,m:m,q:Math.max(0,n-m),all:e+n}}
+function rtwBlock(){var c=rtwCounts(),p=[];if(c.e)p.push(c.e+' expired');if(c.m)p.push(c.m+' inside 30 days');if(c.q)p.push(c.q+' inside 90 days');
+  return '<div style="margin-top:10px"><div class="mini">Right to work expiry</div>'+TL(c.e||c.m?'r':c.q?'a':'g',c.all?p.join(', '):'RTW: nothing expiring inside 90 days')+(c.all?'<div class="small" style="margin-top:6px">Names and dates are in the onboarding tracker. Ask HR.</div>':'')+'</div>'}
 function onbTick(key,box){if(!ASH){box.checked=false;return toast('No web app link on this page, tick it in the tracker')}
   var p=key.split('|'),row=+p[0],col=p[1],r=onbRows().filter(function(x){return x[0]===row})[0];if(!r){box.checked=false;return}
   var i=ONB_COLS.map(function(c){return c[0]}).indexOf(col);S.onb[key]=nowIso();r[3][i]=true;save();renderTeam();toast('Ticked '+ONB_COLS[i][1]+' for '+r[2]+'. Writing to the tracker');
@@ -2116,11 +2116,11 @@ function renderTeam(){var T=TEAM.team,secs=Object.keys(T),hc=secs.reduce(functio
       tile('Fully onboarded',hasRows?st.done:(TEAM.onboarded||0),'All four columns ticked',hasRows&&st.done===st.hc?'g':null)+
       tile('Not yet complete',nd,'Documents still missing',nd?'r':'g')+
       tile('P45 list',(TEAM.leavers||[]).length+'','Leavers since opening, as in the tracker',null,'<span class="tag t-auto">AUTO</span>')+
-      (function(){var W=rtwWatch(),ex=W.filter(function(x){return x.i.days<0}).length,r30=W.filter(function(x){return x.i.days>=0&&x.i.days<=30}).length;return tile('RTW expiry',W.length+'',!W.length?'Nothing expiring inside 90 days':(ex?ex+' expired · ':'')+(r30?r30+' inside 30 days · ':'')+(W.length-ex-r30)+' inside 90 days',ex||r30?'r':W.length?'a':'g')})();
+      (function(){var c=rtwCounts();return tile('RTW expiry',c.all+'',!c.all?'Nothing expiring inside 90 days':(c.e?c.e+' expired · ':'')+(c.m?c.m+' inside 30 days · ':'')+c.q+' inside 90 days',c.e||c.m?'r':c.q?'a':'g')})();
     $('#onbSrc').textContent=(TEAM.src||'')+(TEAM.pulled?' · read '+dmy(TEAM.pulled):'');
     ot.innerHTML=!hasRows?'<div class="small">'+(hc?'Tracker copy lands on the next build.':'No onboarding tracker tab for this site.')+'</div>':onbTable(R,true)+
       '<div class="mini" style="margin-top:10px">P45 list</div><div class="roster">'+(TEAM.leavers||[]).map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'+onbFoot()+
-      '<div class="mini" style="margin-top:6px">RTW expiry is read from the tracker; it cannot be edited here, update column F in the sheet.</div>'}
+      '<div class="mini" style="margin-top:6px">RTW dates are kept in the tracker (column F), not on this page.</div>'}
   $('#teamCard').innerHTML='<div class="big">'+hc+' team</div><div class="small">'+secs.map(function(k){return T[k].length+' '+k}).join(' · ')+'</div>'+
     '<div style="margin-top:6px">'+TL(nd?'a':'g','Onboarding '+(hasRows?st.done:TEAM.onboarded)+' / '+(hasRows?st.hc:hc)+' complete')+'</div>'+mv+
     '<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--maki-orange-deep);font-weight:700">Team list and '+TEAM.leavers.length+' leavers since opening</summary>'+

@@ -48,6 +48,9 @@ def main():
                 boh |= names(k, vid, rid, 'BackofHouse'); foh |= names(k, vid, rid, 'FrontofHouse'); time.sleep(0.5)
         except Exception as e: bad.append(f'{site}: {e}'); continue
         m = S.setdefault(site, {})
+        for old in [x for x in m if x.endswith(')')]:      # names saved before the fix: shorten them, FOH wins as below
+            v = m.pop(old); n = PL.who(old)
+            if m.get(n) != 'FOH': m[n] = v
         for n in boh - foh: m[n] = 'BOH'
         for n in foh: m[n] = 'FOH'
     D['generated'] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')

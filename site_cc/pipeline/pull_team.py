@@ -47,6 +47,13 @@ def short(first,last):
     return (f+(' '+l[0].upper() if l else '')).strip()
 tick=lambda v:str(v).strip().upper() in ('TRUE','YES','Y','DONE','✓','✔')
 team={'Management':[],'FOH and bar':[],'BOH':[]};leavers=[];onb=0;cur=None;pending=[];docs=[];copy=[]
+def rtw_flag(x):
+    """What a public file may carry: 'e' expired, 'm' inside 30 days, 'q' inside 90. Used for the site count only, never next to a name."""
+    if x[0]:
+        n=(datetime.date.fromisoformat(x[0])-today()).days
+        return 'e' if n<0 else 'm' if n<=30 else 'q' if n<=90 else ''
+    return 'e' if re.search(r'expired|no rtw',x[1] or '',re.I) else ''
+flags=[]
 COLS=((3,'D','HR docs'),(4,'E','Passport & RTW'),(6,'G','Operational tasks'),(7,'H','Contract released'))
 # 10/11/2026 (Michael): where each person sits on the tracker. pending = [name, section, [steps not ticked]] for anyone not fully onboarded.
 STEPS=((3,'HR docs'),(6,'Mapal and operational tasks'),(7,'Contract released'))
@@ -61,7 +68,7 @@ for ri,r in enumerate(rows,1):
         if cur=='P45':leavers.append(n)
         else:
             team[cur].append(n)
-            copy.append([ri,cur,n,[tick(r[i]) for i,_,_ in COLS],rtw(r[5],r[8])])
+            copy.append([ri,cur,n,[tick(r[i]) for i,_,_ in COLS],[None,'See tracker']]);flags.append(rtw_flag(rtw(r[5],r[8])))
             miss=[lab for i,lab in STEPS if not tick(r[i])]
             dm=[lab for i,lab in DOCS if not tick(r[i])]
             if dm:docs.append([n,cur,dm])
@@ -83,7 +90,7 @@ else:
     if names!=oldnames:prev={'date':old.get('pulled') or base,'names':oldnames}
 out={'src':f'Maki Group Onboarding Tracker 2026, tab {tab.strip()}','tab':tab,'pulled':t,'baseline':base,'team':team,'onboarded':onb,'pending':pending,'docs':docs,'leavers':leavers,'prev':prev,
      'cols':[[c,l] for _,c,l in COLS],'rows':copy,'rtw_col':'F',
-     'rtw':{'expired':sum(1 for c in copy if c[4][0] and c[4][0]<t),'due90':sum(1 for c in copy if c[4][0] and t<=c[4][0]<=(today()+datetime.timedelta(days=90)).isoformat())}}
+     'rtw':{'expired':flags.count('e'),'due30':flags.count('m'),'due90':flags.count('m')+flags.count('q')}}
 print(f"team {A.site}: {hc} ({', '.join(f'{len(v)} {k}' for k,v in team.items())}), onboarded {onb}/{hc}, P45 {len(leavers)}, "+
       (f"changed since {prev['date']}" if prev else 'baseline'))
 if not A.check:save(P,out,indent=1)

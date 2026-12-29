@@ -40,6 +40,7 @@ def gbp(s):
 def initials(name): return ''.join(w[0] for w in re.split(r'[\s\-]+', name.strip()) if w).upper()[:4] or '?'
 def who(name):
     """08/12/2026 (Michael): first name + surname initial, e.g. 'Wei T.'. Never the full surname (public repo)."""
+    name = re.sub(r'\s*\([^)]*\)\s*$', '', name.strip())      # Kobas adds '(H)' to hourly staff; left on, the full name went through
     if re.match(r'(CIC(\s*\d|$)|restaurant\b)', name.strip(), re.I): return 'QR code'      # 09/12/2026 (Michael): a 'restaurant 5V4425' till login is QR code too
     w = [p for p in re.split(r'\s+', name.strip()) if p]
     if not w: return '?'

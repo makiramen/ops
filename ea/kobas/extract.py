@@ -68,7 +68,7 @@ NAMES = ['venue', 'venues', 'company', 'customer', 'customers', 'customer-group'
 PREFIXES = ['/data/', '/data/v2/', '/data/v2/epos/', '/data/v2/customer/', '/data/v2/booking/', '/data/v2/payment/',
             '/data/v2/staff/', '/data/epos/', '/data/customer/', '/data/booking/', '/data/payment/']
 
-PII = re.compile(r'(^|_)(first_?name|last_?name|full_?name|surname|forename|email|phone|mobile|telephone|address'
+PII = re.compile(r'(^|_)(first_?name|last_?name|full_?name|surname|forename|email|phone|mobile|telephone|address\d*|town|city|county|country|nationality|gender|title|userid|cvurl|applicationformurl|profileimageurl'
                  r'|address_?line|postcode|post_?code|zip|dob|date_of_birth|birth|password|pin|token|secret|api_?key'
                  r'|card_?number|pan|iban|sort_?code|account_?number|ip|ip_address|notes?|comment|sms|rfid'
                  r'|(customer|staff|guest|member|user|manager|booker|contact)_?(name|full_?name))($|_)', re.I)
