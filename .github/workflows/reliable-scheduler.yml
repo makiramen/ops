@@ -124,6 +124,7 @@ jobs:
           # The on time start every quarter hour is the Google timer opsLiveWake (Apps Script, hub project), on since 29/12.
           # These slots are the backstop: the scheduler serves a slot on its first wake after it if the timer did not.
           LIVE_SLOTS = ['00:00', '06:30'] + [f'{h:02d}:{m:02d}' for h in range(11, 24) for m in (0, 15, 30, 45) if (h, m) <= (23, 0)]
+          SOLD_SLOTS = [f'{h:02d}:{m:02d}' for h in range(10, 24) for m in (0, 30)]
           # slots: UK times. Until the data is current every slot fires; 'always' slots fire regardless.
           JOBS = [
               dict(wf='keyline-daily.yml', slots=['06:55', '07:40', '08:20', '09:20', '10:20', '11:20'], done=keyline_done, always=[]),
@@ -145,6 +146,10 @@ jobs:
               dict(wf='frozen-kobas.yml', slots=['05:40', '12:10'], done=frozen_done, always=['05:40', '12:10']),   # 18/12/2026: the feed is encrypted now, so both slots always run (Shopify, Meta and the tab refresh at midday too)
               # 18/12/2026 Michael: covers check, every corporate site, emailed 07:00 UK (11:00 Dubai). 08:30 is the retry; a day is only ever emailed once
               dict(wf='covers-check.yml', slots=['07:00', '08:30'], done=None, always=['07:00', '08:30']),
+              # 29/12/2026 Michael: product availability. Log of items set Sold Out on the Kobas tills (public Customer App menu call), every 30 minutes 10:00 to 23:30 UK
+              dict(wf='soldout-log.yml', slots=SOLD_SLOTS, done=None, always=SOLD_SLOTS),
+              # 29/12/2026: 2027 OKR feeder on time (GitHub's own cron ran about one of its four slots a day); go live 04/01/2027
+              dict(wf='okr-feeder.yml', slots=['08:40', '10:40', '12:40', '14:40'], done=None, always=['08:40', '10:40', '12:40', '14:40']),
           ]
 
           def at(hhmm):
