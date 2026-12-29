@@ -43,7 +43,7 @@
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 28.03,
           "target": 23.0,
           "gated": false
         },
@@ -89,7 +89,7 @@
         "week_commencing": "2026-12-21"
       },
       "efficiency_score": {
-        "score": 41,
+        "score": 51,
         "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -111,6 +111,11 @@
             "value": 70.0,
             "basis": "\u00a322.40 vs \u00a322 tgt \u2014 level 100, WoW -5.88% \u2192 mom 0"
           },
+          "food": {
+            "weight": 30,
+            "value": 75.76,
+            "basis": "28.03% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
             "value": 0.0,
@@ -127,15 +132,14 @@
             "basis": "13.50% outside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
         "status": "red",
         "triggers": [
-          "wage 32.0%"
+          "wage 32.0%",
+          "food 28.0%"
         ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
@@ -208,20 +212,27 @@
         "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
       },
       "maintenance": {
-        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "source": "Required Maintenance/Repair (Responses), Weekly Recap tab (updated as of 16 December 2026), read 29/12/2026. Open items only.",
         "status": "pulled",
         "pulled": true,
-        "outstanding_count": 1,
+        "outstanding_count": 2,
         "tasks": [
           {
-            "task": "Toilet seat",
+            "task": "Leaking in VIP",
             "priority": "\u2014",
-            "logged_week": "15/10/2026",
+            "logged_week": "4/12/2026",
             "owner": "Ross",
+            "status": "open"
+          },
+          {
+            "task": "Bar leakage",
+            "priority": "\u2014",
+            "logged_week": "4/12/2026",
+            "owner": "\u2014",
             "status": "open"
           }
         ],
-        "note": "1 open item(s)"
+        "note": "2 open item(s)"
       },
       "issues_solutions": {
         "source": "GM KPI meeting notes \u2014 email pull not built.",
@@ -230,10 +241,37 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-27",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 907.0,
+        "orders": 36,
+        "aov": 25.19,
+        "new_customers": null,
+        "rating": 4.0,
+        "open_hours_pct": 99.9,
+        "avg_prep_min": 17.8,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 2.7,
+        "rider_wait_5min_pct": 19.4,
+        "conversion_pct": null,
+        "wow": {
+          "gmv_pct": -32.0,
+          "orders_abs": null,
+          "prev_gmv": 1334.0,
+          "prev_orders": null
+        },
+        "gmv_vs_4wk_pct": -48.9,
+        "gmv_vs_ly_pct": null,
+        "source": "sales: Deliveroo Weekly Brand Report (GBP 1 rounding); orders: Deliveroo Daily Master delivered, Mon-Sun + ops from Weekly Summary sheet",
+        "sales_estimated": false,
+        "orders_estimated": false,
+        "busy_mode_pct": 0.0
+      },
       "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
+        "Food %: includes stock purchased for 2 weeks over Christmas (Michael, 29/12/2026)"
       ]
     }
   }

@@ -43,15 +43,15 @@
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 22.18,
           "target": 23.0,
           "gated": false
         },
         "labour_hours": {
-          "actual": 439.95
+          "actual": 435.87
         },
         "waste": {
-          "actual": 61.48
+          "actual": 94.47
         },
         "delivery_total": {
           "sales": 3849.65,
@@ -89,7 +89,7 @@
         "week_commencing": "2026-12-21"
       },
       "efficiency_score": {
-        "score": 59,
+        "score": 71,
         "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
@@ -111,6 +111,11 @@
             "value": 84.81,
             "basis": "\u00a321.66 vs \u00a322 tgt \u2014 level 94, WoW +1.26% \u2192 mom 63"
           },
+          "food": {
+            "weight": 30,
+            "value": 100.0,
+            "basis": "22.18% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
             "value": 20.35,
@@ -127,9 +132,7 @@
             "basis": "-4.20% inside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
@@ -166,48 +169,20 @@
         "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
       },
       "maintenance": {
-        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "source": "Required Maintenance/Repair (Responses), Weekly Recap tab (updated as of 16 December 2026), read 29/12/2026. Open items only.",
         "status": "pulled",
         "pulled": true,
-        "outstanding_count": 5,
+        "outstanding_count": 1,
         "tasks": [
           {
-            "task": "Paint needing touched up in all Scotland/Newcastle sites",
+            "task": "Water spraying out pipe in Staff toilets when flushed",
             "priority": "\u2014",
-            "logged_week": "Ongoing",
-            "owner": "Kris/Rafal",
-            "status": "open"
-          },
-          {
-            "task": "Look into purchasing a floor buffer to properly deep cleaning flooring {Shared between all sites}",
-            "priority": "\u2014",
-            "logged_week": "Ongoing",
-            "owner": "Kris",
-            "status": "open"
-          },
-          {
-            "task": "Front door breaking down: jams half way, slams shut, failed to open on fire alarm test (fire exit). This needs fixing",
-            "priority": "\u2014",
-            "logged_week": "13/10/2026",
-            "owner": "Kris",
-            "status": "open"
-          },
-          {
-            "task": "Basement fridge ceiling leak water",
-            "priority": "\u2014",
-            "logged_week": "16/10/2026",
-            "owner": "Kris",
-            "status": "open"
-          },
-          {
-            "task": "Toilet leaks underneath",
-            "priority": "\u2014",
-            "logged_week": "16/10/2026",
+            "logged_week": "15/12/2026",
             "owner": "\u2014",
             "status": "open"
           }
         ],
-        "note": "5 open item(s)"
+        "note": "1 open item(s)"
       },
       "issues_solutions": {
         "source": "GM KPI meeting notes \u2014 email pull not built.",
@@ -216,10 +191,35 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-27",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 3582.45,
+        "orders": 104,
+        "aov": 34.45,
+        "new_customers": 46,
+        "rating": 4.33,
+        "open_hours_pct": 96.9,
+        "avg_prep_min": 14.0,
+        "rejection_pct": 0.0,
+        "inaccuracy_pct": 4.8,
+        "rider_wait_5min_pct": 2.9,
+        "conversion_pct": 7.9,
+        "wow": {
+          "gmv_pct": -22.7,
+          "orders_abs": -21,
+          "prev_gmv": 4636.0,
+          "prev_orders": 125
+        },
+        "gmv_vs_4wk_pct": -25.3,
+        "gmv_vs_ly_pct": 0.3,
+        "source": "Deliveroo_Master_Consolidation.xlsx \u2014 Weekly Summary. + ops from Weekly Summary sheet",
+        "busy_mode_pct": 1.0
+      },
       "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week"
+        "Food %: includes stock purchased for 2 weeks over Christmas (Michael, 29/12/2026)"
       ]
     }
   }

@@ -19,8 +19,8 @@
       "kpis": {
         "sales": {
           "actual": 20894.54,
-          "target": 21000.0,
-          "var_pct": -0.5,
+          "target": 24500.0,
+          "var_pct": -14.72,
           "prev": 24956.53,
           "wow_abs": -4061.99,
           "wow_pct": -16.28
@@ -39,11 +39,11 @@
           "label": "Spend Per Head (covers-weighted Avg Spend)"
         },
         "wage_pct": {
-          "actual": 22.65,
+          "actual": 21.98,
           "target": null
         },
         "food_pct": {
-          "actual": null,
+          "actual": 42.89,
           "target": 23.0,
           "gated": false
         },
@@ -51,7 +51,7 @@
           "actual": 305.73
         },
         "waste": {
-          "actual": 20.26
+          "actual": 286.1
         },
         "delivery_total": {
           "sales": 1992.72,
@@ -89,8 +89,8 @@
         "week_commencing": "2026-12-21"
       },
       "efficiency_score": {
-        "score": 82,
-        "rag": "amber",
+        "score": 59,
+        "rag": "red",
         "scale": "0\u2013100, 100 = at target; bands: green \u226595, amber \u226580, red <80",
         "weights": {
           "wage": 30,
@@ -103,18 +103,23 @@
         "components": {
           "sales": {
             "weight": 10,
-            "value": 99.59,
-            "basis": "70% (100-0.50) + 30% (\u00a3gap -105 vs \u00b1\u00a350k cal)"
+            "value": 87.53,
+            "basis": "70% (100-14.72) + 30% (\u00a3gap -3605 vs \u00b1\u00a350k cal)"
           },
           "sph": {
             "weight": 15,
             "value": 81.1,
             "basis": "\u00a321.32 vs \u00a321 tgt \u2014 level 100, WoW -1.30% \u2192 mom 37"
           },
+          "food": {
+            "weight": 30,
+            "value": 0.0,
+            "basis": "42.89% vs 25% baseline, -8/pp over"
+          },
           "wage": {
             "weight": 30,
-            "value": 75.25,
-            "basis": "22.65% vs 21% target, -15/pp over"
+            "value": 85.3,
+            "basis": "21.98% vs 21% target, -15/pp over"
           },
           "weekly_star": {
             "weight": 10,
@@ -127,14 +132,15 @@
             "basis": "-0.20% inside \u00b15% band"
           }
         },
-        "components_dropped": [
-          "food"
-        ],
+        "components_dropped": [],
         "formula_ref": "control_centre efficiencyScore() v3 \u2014 SPH 15% (level vs per-format target + WoW momentum); each component hard-capped at 100; Lifetime\u2605 excluded"
       },
       "red_light": {
-        "status": "green",
-        "triggers": [],
+        "status": "red",
+        "triggers": [
+          "sales -14.7% vs target",
+          "food 42.9%"
+        ],
         "basis": "computed from the dashboard's own KPIs (sales vs target \u2264 -10%, wage > 26%, food > 25%); no external pull"
       },
       "reviews": {
@@ -164,34 +170,12 @@
         "source": "Google Reviews workbook 1aFGfbGr... 'Raw Data' tab (gid 284143046), full-history rows deduped on reviewId, filtered by review RECEIVED date to 2026-12-21..2026-12-27 (Mon-Sun). Per-site star tabs NOT used (corrupt). Daily Pipe 8b feed NOT used for counts (its reviews[] caps positives at 12/site and drops comment-less reviews). negative_reviews = rating<=3 with a non-empty comment; `negatives` counts ALL rating<=3 including those with no comment. url null (not in source). Cumulative venue rating not in this source (null). Built 2026-12-28."
       },
       "maintenance": {
-        "source": "automation/data/maintenance_2026-12-21.json (AGMM Task List Status). Open items only.",
+        "source": "Required Maintenance/Repair (Responses), Weekly Recap tab (updated as of 16 December 2026), read 29/12/2026. Open items only.",
         "status": "pulled",
         "pulled": true,
-        "outstanding_count": 3,
-        "tasks": [
-          {
-            "task": "canopy above stairs leaking and needs serviced",
-            "priority": "\u2014",
-            "logged_week": "Ongoing",
-            "owner": "Kris",
-            "status": "open"
-          },
-          {
-            "task": "Paint needing touched up in all Scotland/Newcastle sites",
-            "priority": "\u2014",
-            "logged_week": "Ongoing",
-            "owner": "Kris/Rafal",
-            "status": "open"
-          },
-          {
-            "task": "Change toilet fan in mens to a 24/7 fan, current one shuts itself off and there is a strong urine smell downstairs",
-            "priority": "\u2014",
-            "logged_week": "19/10/2026",
-            "owner": "\u2014",
-            "status": "open"
-          }
-        ],
-        "note": "3 open item(s)"
+        "outstanding_count": 0,
+        "tasks": [],
+        "note": "0 outstanding"
       },
       "issues_solutions": {
         "source": "GM KPI meeting notes \u2014 email pull not built.",
@@ -200,11 +184,35 @@
         "items": [],
         "note": "Separate stream; needs the GM-notes email pull wired in."
       },
-      "deliveroo": null,
+      "deliveroo": {
+        "store": null,
+        "week_ending": "2026-12-27",
+        "resolution": "weekly",
+        "partial": false,
+        "sales": 1561.15,
+        "orders": 49,
+        "aov": 31.86,
+        "new_customers": 24,
+        "rating": 4.5,
+        "open_hours_pct": 97.8,
+        "avg_prep_min": 12.3,
+        "rejection_pct": 0,
+        "inaccuracy_pct": null,
+        "rider_wait_5min_pct": null,
+        "conversion_pct": 6.6,
+        "wow": {
+          "gmv_pct": -51.1,
+          "orders_abs": -78,
+          "prev_gmv": 3189.78,
+          "prev_orders": 127
+        },
+        "gmv_vs_4wk_pct": -40.5,
+        "gmv_vs_ly_pct": -14.7,
+        "source": "Deliveroo_Master_Consolidation.xlsx \u2014 Weekly Summary."
+      },
       "gaps": [
-        "Food % \u2014 no entry in the Mona Lisa Food Cost % table this week",
-        "Deliveroo \u2014 no Weekly Summary row and not above PDF Sales Overview cutoff this week",
-        "Wage % \u2014 built on 6 of 7 dailies (no daily built for Fri 25/12, the site traded); refreshes on the next top-up"
+        "Food %: includes stock purchased for 2 weeks over Christmas (Michael, 29/12/2026)",
+        "Sales target and wage %: include Fri 25/12 from the site KPI sheet (the site traded; the Kobas budget and the dailies have no 25/12)"
       ]
     }
   }
