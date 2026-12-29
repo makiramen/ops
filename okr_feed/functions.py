@@ -152,6 +152,10 @@ def marketing_monthly(ym,o):
     """the lines fed from data/marketing_extra_monthly.json (month totals from Windsor and Klaviyo, written by the Monday cloud task)"""
     MM=(R.jtry('data','marketing_extra_monthly.json') or {}).get('months') or {};pm=prev(ym)
     if not MM.get(ym):return
+    bud=mm_block(MM,ym,'budget').get('paid_media_gbp')
+    if bud and o.get('MO5 KR 2',{}).get('value') is None:
+        H=R.jtry('marketing','data.json') or {};sp=sum((x.get(k) or 0) for x in H.get('paid_daily') or [] if str(x.get('date'))[:7]==ym for k in('meta_spend','google_spend','tiktok_spend') if isinstance(x.get(k),(int,float)))
+        o['MO5 KR 2']=L(round((sp-bud)/bud*100,2),f'Paid spend so far £{sp:,.0f} (Meta, Google, TikTok) against the month budget £{bud:,.0f} on the 2027 Admin x Marketing budget (Social Media plus Google Ads lines)')
     k=mm_block(MM,ym,'klaviyo')
     if k.get('new_email_subscribers') is not None:o['MO4 KR 2']=L(k['new_email_subscribers'],f"Profiles newly subscribed to email marketing in the month (Klaviyo), to {k.get('to')}")
     if k.get('city_campaigns') is not None:o['MO8 KR 3']=L(k['city_campaigns'],f"Email campaigns sent in the month to a city or site audience, not the master list ({k.get('campaigns')} campaigns in all)")
@@ -170,11 +174,13 @@ def marketing_monthly(ym,o):
             ms=[ym,pm,prev(pm)];ly=lambda m:f"{int(m[:4])-1}{m[4:]}"
             def ctr(months):
                 b=[mm_block(MM,m,'klaviyo') for m in months]
-                if any(x.get('delivered') is None for x in b):return None
-                dl=sum(x['delivered'] for x in b);return sum(x.get('unique_clicks') or 0 for x in b)/dl if dl else None
-            c,c0=ctr(ms),ctr([ly(m) for m in ms])
-            if c is not None and c0:o[code]=L(round((c/c0-1)*100,2),f'Email click rate (unique clicks over delivered, Klaviyo campaigns) {c*100:.2f}% over the 3 months against {c0*100:.2f}% in the same 3 months last year')
-            elif c is not None:o[code]=HOLD('Click through rate vs the same 3 months last year: no email campaigns were sent in the same months last year (Klaviyo)')
+                if any(x.get('emails_received') is None for x in b):return None
+                if any(not x['emails_received'] for x in b):return 0
+                return sum(x.get('unique_clicks') or 0 for x in b)/sum(x['emails_received'] for x in b)
+            c,c0=ctr(ms),ctr([ly(m) for m in ms]);k1=mm_block(MM,ym,'klaviyo')
+            now=f"Click rate this month {k1['unique_clicks']/k1['emails_received']*100:.2f}% ({k1['unique_clicks']:,} people clicked, {k1['emails_received']:,} emails received, campaigns and flows)" if k1.get('emails_received') else 'No emails on file for this month'
+            if c and c0:o[code]=L(round((c/c0-1)*100,2),f'Email click rate (people who clicked over emails received, Klaviyo, campaigns and flows) {c*100:.2f}% over the 3 months to {ym} against {c0*100:.2f}% in the same 3 months last year. {now}')
+            elif c is not None:o[code]=HOLD(f'{now}. Not scored yet: Klaviyo holds no email for one of the same 3 months last year (it starts in January 2026), so the first scored month is March 2027')
             continue
         r=three_months(MM,ym,src,val,floor)
         if r[0] is None:o[code]=HOLD(f'{what} vs the same 3 months last year: {r[1]}'+(' (TikTok only gives the last 60 days, so the base builds from November 2026)' if src=='tiktok' else ' (GA4 tracking gaps: under 20,000 sessions in the month)' if src=='ga4' else ''))
