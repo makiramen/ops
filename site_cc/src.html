@@ -481,9 +481,9 @@ table.kq.fqrt{min-width:0;table-layout:auto}.fqrt td:first-child{overflow-wrap:a
 </section>
 
 <main class="wrap">
-  <div class="banner" id="banner"></div>
   <!-- 29/12/2026 (Michael): Daily, Reviews, Deliveroo and Rota sit inside Overview as sub tabs, so the top bar stays on one line -->
-  <div class="sphhead" id="ovSub" role="tablist" hidden><button data-ov="main" data-os="overview:main">Overview</button><button data-ov="comp" data-os="overview:comp">Comparison</button><button data-t="daily" data-os="daily">Daily</button><button data-t="reviews" data-os="reviews">Reviews</button><button data-t="droo" data-os="droo">Deliveroo</button><button data-t="people" data-os="people">Rota</button></div>
+  <div class="sphhead" id="ovSub" role="tablist" hidden><button data-ov="main" data-os="overview">Overview</button><button data-t="daily" data-os="daily">Daily</button><button data-t="reviews" data-os="reviews">Reviews</button><button data-t="droo" data-os="droo">Deliveroo</button><button data-t="people" data-os="people">Rota</button></div>
+  <div class="banner" id="banner"></div>
 
   <!-- WEEK: OVERVIEW -->
   <section class="pane" data-p="overview">
@@ -2853,7 +2853,7 @@ function renderAll(){
   $$('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.role===S.role)});
   $('#weekSel').hidden=mo;$('#monthSel').hidden=!mo;$('.tabs').hidden=mo;$('#weekSel').value=S.wc;
   var _og=OVG.indexOf(S.tab)>-1;$$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===S.tab||(_og&&b.dataset.t==='overview'))});
-  (function(){var n=$('#ovSub');if(!n)return;n.hidden=mo||!_og;var k=S.tab==='overview'?'overview:'+(S.ov==='comp'?'comp':'main'):S.tab;$$('#ovSub button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.os===k);if(b.dataset.os==='droo')b.hidden=NODEL})})();
+  (function(){var n=$('#ovSub');if(!n)return;n.hidden=mo||!_og;var k=S.tab;$$('#ovSub button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.os===k);if(b.dataset.os==='droo')b.hidden=NODEL})})();
   (function(){var n=$('.tabs'),b=n&&n.querySelector('button[aria-selected="true"]');if(!n||!b||n.hidden||n.scrollWidth<=n.clientWidth)return;var l=b.offsetLeft-n.offsetLeft;if(l<n.scrollLeft||l+b.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,l-(n.clientWidth-b.offsetWidth)/2)})();   /* 29/12/2026: the selected tab is always in view on a phone */
   $$('[data-p]').forEach(function(p){p.hidden=mo?p.dataset.p!=='month':p.dataset.p!==S.tab});
   $('#bsub').textContent='Site Control Centre · '+SCODE+' '+SITE.name;
