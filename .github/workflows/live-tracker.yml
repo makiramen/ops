@@ -59,6 +59,15 @@ jobs:
         run: |
           mkdir -p /tmp/live
           python3 site_cc/live/pull_live.py /tmp/live 2>&1 | tee /tmp/live/log.txt
+      # 29/12/2026 Michael: also post the same files to the Google door (Ops Live Door) so the pages keep Live and League once ops is private.
+      # Runs before the branch push, never fails the job, and is skipped until the secret LIVE_DOOR_KEY exists.
+      - name: Post to the Google door
+        if: always() && steps.guard.outputs.go == '1'
+        continue-on-error: true
+        env:
+          LIVE_DOOR_URL: https://script.google.com/macros/s/AKfycbx-lVKv1bPXGTC4cpKoXwfw9hVynv0WyK-HaVyL2HVaVs06MEVMqybmSuHITQ0b63oiWA/exec
+          LIVE_DOOR_KEY: ${{ secrets.LIVE_DOOR_KEY }}
+        run: python3 site_cc/live/post_door.py /tmp/live
       - name: Publish to branch live-data
         if: always() && steps.guard.outputs.go == '1'
         run: |
