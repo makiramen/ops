@@ -1,0 +1,90 @@
+name: Trim test (branch trim-test only, publishes nothing)
+on:
+  push:
+    branches: [trim-test]
+permissions:
+  contents: read
+jobs:
+  tools:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - run: |
+          python3 --version; git --version; node --version || true; pip --version || true; nproc
+          TZ=Europe/London date
+          python3 -c "from zoneinfo import ZoneInfo; import datetime, urllib.request, json; print(datetime.datetime.now(ZoneInfo('Europe/London')))"
+          python3 -c "import requests; print('system requests', requests.__version__)" || echo "no system requests"
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          python3 --version
+          pip install --quiet requests google-auth google-api-python-client openpyxl cryptography
+          python3 -c "from zoneinfo import ZoneInfo; import datetime; print(datetime.datetime.now(ZoneInfo('Europe/London')))"
+      - uses: actions/setup-node@v4
+      - run: node --version
+  soldout:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          cd okr_feed
+          python3 - <<'PY'
+          import os, time, json, soldout_poll as S
+          t = time.time(); a, ia = S.state(); ta = time.time() - t
+          os.environ['SOLDOUT_SERIAL'] = '1'
+          t = time.time(); b, ib = S.state(); tb = time.time() - t
+          print(f'4 at a time {ta:.1f}s, one at a time {tb:.1f}s, venues {len(a)} / {len(b)}, items {len(ia)} / {len(ib)}')
+          print('SAME STATE' if a == b and ia == ib else 'DIFFERENT (may be a real change between the two reads): ' + str([k for k in a if a[k] != b.get(k)]))
+          PY
+  live:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-slim, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet requests
+      - name: Finished day, 4 at a time, against what is live now
+        env:
+          TZ: Europe/London
+          KOBAS_COMPANY_ID: ${{ secrets.KOBAS_COMPANY_ID }}
+          KOBAS_USERNAME: ${{ secrets.KOBAS_USERNAME }}
+          KOBAS_PASSWORD: ${{ secrets.KOBAS_PASSWORD }}
+          LIVE_SITES: 'M1,M3,M6,M7,M8,IKI2,M12,M13,M15,M9,M10,M11,M14,M16,M17,M18,M19,M20,M21'
+        run: |
+          set +e
+          git fetch -q --depth 1 origin live-data && mkdir -p /tmp/cur && git --work-tree=/tmp/cur checkout -q FETCH_HEAD -- . ; git reset -q
+          Y=$(date -d yesterday +%F)
+          s=$(date +%s); DAY=$Y python3 site_cc/live/pull_live.py /tmp/fin > /dev/null 2>/tmp/fin.err; echo "finished day $Y: exit $? in $(( $(date +%s) - s ))s"
+          s=$(date +%s); DAY=$(date +%F) python3 site_cc/live/pull_live.py /tmp/par > /dev/null 2>/tmp/par.err; echo "in day, 4 at a time: exit $? in $(( $(date +%s) - s ))s"
+          s=$(date +%s); LIVE_SERIAL=1 DAY=$(date +%F) python3 site_cc/live/pull_live.py /tmp/ser > /dev/null 2>/tmp/ser.err; echo "in day, one at a time: exit $? in $(( $(date +%s) - s ))s"
+          grep -c "^took" /tmp/fin.err /tmp/par.err /tmp/ser.err; grep -h "^ERR\|LOGIN" /tmp/*.err | cut -c1-200
+          python3 - <<'PY'
+          import json, glob, os
+          def L(d):
+              o = {}
+              for f in glob.glob(d + '/*.json'):
+                  j = json.load(open(f)); j.pop('asof', None); o[os.path.basename(f)] = j
+              return o
+          cur, fin, par, ser = L('/tmp/cur'), L('/tmp/fin'), L('/tmp/par'), L('/tmp/ser')
+          def cmp(a, b, name):
+              diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+              print(name, 'files', len(a), len(b), 'IDENTICAL' if not diff else 'different: ' + ', '.join(diff))
+              for k in diff[:6]:
+                  x, y = a.get(k) or {}, b.get(k) or {}
+                  print('   ', k, 'keys that differ:', sorted(q for q in set(x) | set(y) if x.get(q) != y.get(q))[:12])
+          print('live now is day', next(iter(cur.values()), {}).get('day'), 'final', next(iter(cur.values()), {}).get('final'))
+          cmp(cur, fin, 'live now vs finished day pull here:')
+          cmp(ser, par, 'in day one at a time vs 4 at a time:')
+          PY
