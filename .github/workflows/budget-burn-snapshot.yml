@@ -28,7 +28,9 @@ concurrency:
 
 jobs:
   bake-and-ship:
-    runs-on: ubuntu-latest
+    # 31/12/2026 (Michael: trim the run cost): the 1 core machine, a third of the price a minute (it stops a job at 15 minutes;
+    # this one takes 1 to 3). UNDO: runs-on back to ubuntu-latest, timeout-minutes back to 10.
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

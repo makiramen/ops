@@ -27,8 +27,10 @@ permissions:
 
 jobs:
   feed:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 31/12/2026 (Michael: trim the run cost): the 1 core machine, a third of the price a minute (it stops a job at 15 minutes;
+    # this one takes 1 to 3). UNDO: runs-on back to ubuntu-24.04, timeout-minutes back to 15.
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
         with: { ref: "${{ github.event_name == 'push' && github.ref_name || 'main' }}", fetch-depth: 1, persist-credentials: false }
