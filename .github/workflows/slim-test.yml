@@ -5,26 +5,10 @@ on:
 permissions:
   contents: read
 jobs:
-  soldout:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-slim, ubuntu-latest]
-        n: [1, 2]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+  tools:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 1, persist-credentials: false }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
       - run: |
-          cd okr_feed
-          python3 - <<'PY'
-          import os, time, json, soldout_poll as S
-          t = time.time(); a, ia = S.state(); ta = time.time() - t
-          os.environ['SOLDOUT_SERIAL'] = '1'
-          t = time.time(); b, ib = S.state(); tb = time.time() - t
-          print(f'4 at a time {ta:.1f}s, one at a time {tb:.1f}s, venues {len(a)} / {len(b)}, items {len(ia)} / {len(ib)}')
-          print('SAME STATE' if a == b and ia == ib else 'DIFFERENT (may be a real change between the two reads): ' + str([k for k in a if a[k] != b.get(k)]))
-          PY
+          for t in curl gh jq tee date node npm zip unzip openssl bash awk sed tar gzip xz ssh; do printf '%s: ' $t; command -v $t || echo MISSING; done
+          curl -s -o /dev/null -w 'curl https ok %{http_code}\n' https://api.github.com/zen
