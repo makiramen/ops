@@ -21,10 +21,16 @@ def get(path):
 def state():
     venues=[v for v in get('venue/all') if v.get('menuid')]
     menus={};items={}
-    for m in sorted({v['menuid'] for v in venues}):
+    # 31/12/2026 (Michael: trim the run cost): the menus are read 4 at a time (was one after another, about 75 seconds). Same calls, same result.
+    from concurrent.futures import ThreadPoolExecutor
+    def menu(m):
         q=urllib.parse.quote('filterBy[till_menu_id][eq]',safe='')+f'={m}&'+urllib.parse.quote('structure[]',safe='')+'=cic&limit=3000&offset=0'
-        menus[m]=get('stock/item/?'+q)
-        for x in menus[m]:items[str(x['id'])]=[x.get('name'),x.get('stock_item_category_name')]
+        return get('stock/item/?'+q)
+    ids=sorted({v['menuid'] for v in venues})
+    with ThreadPoolExecutor(1 if os.environ.get('SOLDOUT_SERIAL')=='1' else 4) as ex:got=list(ex.map(menu,ids))
+    for m,rows in zip(ids,got):
+        menus[m]=rows
+        for x in rows:items[str(x['id'])]=[x.get('name'),x.get('stock_item_category_name')]
     st={}
     for v in venues:
         rows=menus[v['menuid']];out=[]

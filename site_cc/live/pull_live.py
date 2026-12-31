@@ -590,10 +590,13 @@ def main():
         t0 = datetime.datetime.now()
         try: o = build(s, day, now, k, vnames); print('took', s, round((datetime.datetime.now() - t0).total_seconds(), 1), 's', file=sys.stderr); return s, o
         except Exception as e: print('ERR', s, repr(e)[:300], file=sys.stderr); return s, None
-    if final:      # a finished day reads Hours Worked too (4 pages a site): 4 sites at a time, as the nightly does, to stay inside the job's time limit
+    # 4 sites at a time, as the nightly does. Until 31/12/2026 only a finished day did this (it reads Hours Worked too, 4 pages a site) and an
+    # in day pull read the 19 sites one after another, about 100 seconds. 31/12/2026 (Michael: trim the run cost): every pull now, same reads,
+    # same output, so a run fits inside one billed minute. LIVE_SERIAL=1 puts the old one at a time order back.
+    if os.environ.get('LIVE_SERIAL') == '1': res = [one(s) for s in sites]
+    else:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(4) as ex: res = list(ex.map(one, sites))
-    else: res = [one(s) for s in sites]
     for s, o in res:
         if o is None: bad += 1
         else: O[s] = o

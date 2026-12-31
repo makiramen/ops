@@ -36,7 +36,9 @@ concurrency:
 
 jobs:
   dispatch:
-    runs-on: ubuntu-latest
+    # 31/12/2026 (Michael: trim the run cost): the 1 core machine, a third of the price a minute. Tested on branch trim-test the same day.
+    # UNDO: put the old runs-on line back.
+    runs-on: ubuntu-slim     # was ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Dispatch whatever is due, then exit (UK clock)
