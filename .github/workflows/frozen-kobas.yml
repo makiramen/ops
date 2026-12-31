@@ -11,9 +11,8 @@ on:
   push:
     branches: [main]
     paths: ['marketing/frozen/*.py', 'marketing/frozen/config.json', 'marketing/frozen/history.json', 'marketing/frozen/meta.json', '.github/workflows/frozen-kobas.yml']
-  schedule:
-    - cron: '40 5 * * *'
-    - cron: '10 12 * * *'
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   workflow_dispatch:
     inputs:
       refresh:

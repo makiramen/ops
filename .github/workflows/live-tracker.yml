@@ -10,8 +10,8 @@ name: Site CC live tracker (writes to branch live-data only)
 # backup, and the guard step drops any run outside 10:55 to 23:20 UK. Both only work once this file is on main.
 # A push to the branch live-test still runs it at once (with the no names debug block, LIVE_DEBUG).
 on:
-  schedule:
-    - cron: '3,33 10-23 * * *'
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   push:
     branches: [live-test]
     paths: ['site_cc/live/**', '.github/workflows/live-tracker.yml']

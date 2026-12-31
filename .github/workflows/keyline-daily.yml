@@ -6,10 +6,8 @@ name: Keyline daily (Kobas pull, board, 07:00 email)
 # Two slots because GitHub drops and delays cron. The guard step makes the second slot a no-op once the
 # day has shipped (keyline/pull-<today>.txt exists on main), so Sophie never gets two emails.
 on:
-  schedule:
-    - cron: '55 5 * * *'      # 06:55 UK in BST (05:55 UTC); the email lands about 07:10
-    - cron: '40 6 * * *'      # retry slot 07:40 UK, skipped when the first slot shipped
-    - cron: '20 7 * * *'      # third slot 08:20 UK (added 18 Sep 2026, GitHub dropped both slots that morning); guard skips it once shipped
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   workflow_dispatch:
     inputs:
       no_email:

@@ -3,9 +3,8 @@ name: Sold out log (Kobas Customer App)
 # Product availability (OO3 KR 1, NSO3 KR 5). Kobas keeps no history of items set Sold Out on the tills, so this reads the
 # live state from the public Customer App menu call and logs it to data/soldout/. Read only, no login, no secrets.
 on:
-  schedule:
-    # every 30 minutes through trading hours (UTC; UK winter time). GitHub drops some slots, each run is idempotent.
-    - cron: '7,37 10-23 * * *'
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   workflow_dispatch:
 
 concurrency:

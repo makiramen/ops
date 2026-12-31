@@ -7,8 +7,9 @@ name: Kobas nightly pull (sales, covers, labour, item mix, stock, food cost)
 # Dispatched on time by reliable-scheduler.yml (03:20 / 05:10 / 08:40 UK, skipped once today has shipped); the cron
 # below is only the backup.
 on:
+  # 31/12/2026 (Michael: trim the run cost): the daily 03:20 GitHub timer is gone. It ran 7 to 14 hours late and pulled a second time,
+  # which also set the SPH job off again. The reliable scheduler starts the nightly pull at 03:20, 05:10 and 08:40 UK. Tuesday timers kept.
   schedule:
-    - cron: '20 3 * * *'
     - cron: '30 9 * * 2'    # 01/12/2026 (Michael): second pull Tuesday 09:30 UK, after the stock takes are keyed (GMT)
     - cron: '30 8 * * 2'    # same slot in BST
   workflow_dispatch:

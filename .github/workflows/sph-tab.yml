@@ -16,8 +16,8 @@ on:
   workflow_run:
     workflows: ['Kobas nightly pull (sales, covers, labour, item mix, stock, food cost)', 'KPI sheet automation (Kobas pulls)']
     types: [completed]
-  schedule:
-    - cron: '40 7,11 * * *'
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   workflow_dispatch:
     inputs:
       days:

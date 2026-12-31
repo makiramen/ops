@@ -8,9 +8,8 @@ on:
   push:
     branches: [main]
     paths: ['marketing/promotions/pull_promotions.py', 'marketing/promotions/push_sheet.py', '.github/workflows/promotions-kobas.yml']
-  schedule:
-    - cron: '5 9 * * *'
-    - cron: '5 15 * * *'
+  # 31/12/2026 (Michael: trim the run cost before ops goes private): GitHub's own spare timer removed. It ran hours late and only repeated
+  # work the reliable scheduler had already done on time. The scheduler's slots for this job are unchanged. UNDO: revert this commit.
   workflow_dispatch:
     inputs:
       refresh:
