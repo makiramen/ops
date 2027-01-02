@@ -38,26 +38,10 @@ jobs:
           CHAINED="${{ github.event.inputs.chained || 'false' }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$CHAINED" != "true" ]; then echo "Manual run"; echo "go=1" >> $GITHUB_OUTPUT; exit 0; fi
           if [ "${{ github.event_name }}" = "workflow_run" ] || [ "$CHAINED" = "true" ]; then
-            # Woken by a daily tab finish: build only if the daily tab now carries yesterday (D) and was generated after our last build.
-            python3 - <<'PY' >> $GITHUB_OUTPUT
-          import json, glob, sys, datetime as d
-          from zoneinfo import ZoneInfo
-          D = (d.datetime.now(ZoneInfo('Europe/London')).date() - d.timedelta(days=1)).isoformat()
-          def J(p):
-              try: return json.load(open(p))
-              except Exception: return {}
-          ix = J('data/daily/daily_index.json'); latest = str(ix.get('latest', ''))
-          gen = str(ix.get('_generated_at', ''))[:16]
-          rl = str(J('data/daily/daily_reviews_index.json').get('latest', ''))
-          if rl: gen = max(gen, str(J(f'data/daily/daily_reviews_{rl}.json').get('_generated_at', ''))[:16])
-          b = ''
-          for f in glob.glob('site/*/build_log.json'):
-              try: b = max(b, J(f)['built'][:16])
-              except Exception: pass
-          go = latest >= D and gen > b
-          print(f'daily tab carries {latest} (reviews {rl or "none"}) generated {gen}, Site CC last built {b or "never"}: ' + ('building' if go else 'nothing new, skipping'), file=sys.stderr)
-          print('go=' + ('1' if go else '0'))
-          PY
+            # Woken by a daily tab finish. 02/01/2027 Michael (only the Live tab needs to keep refreshing, and that is its own job): the rule
+            # now lives in site_cc/should_build.py, shared with the daily tab, and builds only for the first time yesterday lands or for one
+            # evening catch up. UNDO: revert this commit (the old rule was: daily tab carries yesterday and is newer than our last build).
+            python3 site_cc/should_build.py . >> $GITHUB_OUTPUT
             exit 0
           fi
           H=$(TZ=Europe/London date +%H)

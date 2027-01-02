@@ -140,6 +140,8 @@ jobs:
         run: |
           shipped=$(python3 -c "import json;R=json.load(open('/tmp/report.json'));print(1 if R.get('shipped') else 0)" 2>/dev/null || echo 0)
           if [ "$shipped" != "1" ]; then echo "nothing shipped, not waking the Area Room or the Site CC"; exit 0; fi
+          # 02/01/2027 Michael: ask the Site CC's own rule first, so a run that would only skip is never started (about 20 a day were)
+          if [ "$(python3 site_cc/should_build.py . | tail -n 1)" != "go=1" ]; then echo "Site CC would skip, not waking it"; exit 0; fi
           for wf in site-cc-nightly.yml; do   # 29/12/2026: Area Room removed
             curl -sS -o /dev/null -w "$wf dispatch: %{http_code}\n" -X POST \
               -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
