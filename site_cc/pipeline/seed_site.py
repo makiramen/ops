@@ -27,7 +27,7 @@ SK={
  'loyalty.json':{'src':'RAMEN_ROYALTY (AUTO)' if C.get('loyalty_venue') else 'Loyalty: '+na,'launch':S['sources'].get('ramen_royalty',{}).get('launch'),'to':None,'venue':C.get('loyalty_venue'),'venue_members':0,'d':{},'est':{}},
  'keyline.json':{'src':'Keyline Control','pulled':'','check':'','sup':{},'lines':[]},
  'compliance.json':{'src':('NE/Midland Site Compliance Tracker, tab '+C['compliance_tab']) if C.get('compliance_tab') else 'Site compliance tracker: '+na,'url':'','pulled':None,'items':[]},
- 'team.json':{'src':'Maki Group Onboarding Tracker 2026','pulled':None,'baseline':None,'team':{},'onboarded':0,'leavers':[],'prev':None},
+ 'team.json':{'src':'Maki Group Onboarding Tracker 2026','pulled':None,'baseline':None,'team':{},'onboarded':0,'leavers':[],'leavers_n':0,'prev':None},
  'gaps.json':[],
  'eotm.json':{'src':"Hanna's EOTM Manual Input sheets",'pulled':None,'sheets':{'BOH':'','FOH':''},'m':{}},
  'mapal.json':{'src':'Mapal forms' if C.get('mapal_location') else 'Mapal: '+na,'to':None,'location':C.get('mapal_location'),'f':[],'detail':{}},

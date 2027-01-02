@@ -2099,8 +2099,8 @@ function onbPull(){if(!ASH||navigator.onLine===false||!(TEAM.rows&&TEAM.rows.len
 document.addEventListener('change',function(e){var b=e.target;if(b&&b.dataset&&b.dataset.onb&&b.checked)onbTick(b.dataset.onb,b)});
 function renderTeam(){var T=TEAM.team,secs=Object.keys(T),hc=secs.reduce(function(t,k){return t+T[k].length},0),st=onbStats(),hasRows=!!(TEAM.rows&&TEAM.rows.length);
   var mv='';if(TEAM.prev){var cur=[].concat.apply([],secs.map(function(k){return T[k]})),pv=TEAM.prev.names||[];
-    var stt=cur.filter(function(x){return pv.indexOf(x)<0}),lv=pv.filter(function(x){return cur.indexOf(x)<0});
-    mv='<div style="margin-top:6px"><b>Since '+dmy(TEAM.prev.date)+':</b> '+(stt.length?stt.length+' starter'+(stt.length>1?'s':'')+' ('+stt.map(esc).join(', ')+')':'no starters')+', '+(lv.length?lv.length+' leaver'+(lv.length>1?'s':'')+' ('+lv.map(esc).join(', ')+')':'no leavers')+'</div>'}
+    var stt=cur.filter(function(x){return pv.indexOf(x)<0}),lv=pv.filter(function(x){return cur.indexOf(x)<0}),lvn=(TEAM.prev.left!=null?TEAM.prev.left:lv.length);  /* 02/01/2027 (Michael): leavers are a count only, no names */
+    mv='<div style="margin-top:6px"><b>Since '+dmy(TEAM.prev.date)+':</b> '+(stt.length?stt.length+' starter'+(stt.length>1?'s':'')+' ('+stt.map(esc).join(', ')+')':'no starters')+', '+(lvn?lvn+' leaver'+(lvn>1?'s':''):'no leavers')+'</div>'}
   else mv='<div class="small" style="margin-top:6px">Baseline set '+dmy(TEAM.baseline)+'. Starters and leavers show from the next pull, dated to the pull they first appear in.</div>';
   /* KPI Sheet People section: who has not completed onboarding and which documents are missing, tick to complete */
   var kb=$('#kpiOnb'),nd=hasRows?st.hc-st.done:(hc-(TEAM.onboarded||0));
@@ -2109,22 +2109,21 @@ function renderTeam(){var T=TEAM.team,secs=Object.keys(T),hc=secs.reduce(functio
     '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px"><div><div class="mini">On the tracker</div><div class="kv" style="font-size:22px">'+(hasRows?st.hc:hc)+'</div></div><div><div class="mini">Fully onboarded</div><div class="kv" style="font-size:22px">'+(hasRows?st.done:TEAM.onboarded)+'</div></div><div><div class="mini">Not yet complete</div><div class="kv" style="font-size:22px;color:var(--'+(nd?'red-ink':'green-ink')+')">'+nd+'</div></div><div>'+TL(nd?'a':'g',nd?nd+' with documents missing':'Everyone fully onboarded')+'</div></div>'+
     (hasRows?onbTable(st.pend,false)+rtwBlock()+onbFoot():(TEAM.pending&&TEAM.pending.length?'<div class="small">'+TEAM.pending.map(function(p){return '<b>'+esc(p[0])+'</b> ('+esc(p[1])+'): '+p[2].map(esc).join(', ')}).join('<br>')+'</div>':'')+'<div class="small" style="margin-top:6px">Tracker copy lands on the next build.</div>')+
     '<div style="margin-top:8px"><button type="button" class="btn sm" data-go="onb">Open the full tracker copy</button></div>';
-  /* Onboarding tab: the whole tracker tab as in the sheet, section by section, P45 list at the end */
+  /* Onboarding tab: the whole tracker tab as in the sheet, section by section (no leavers list, 02/01/2027) */
   var ot=$('#onbCopy');if(ot){var R=onbRows();$('#onbTitle').textContent='Onboarding tracker · '+SITE.label;$('#tvOnb').textContent=hasRows&&nd?' · '+nd:'';
     $('#onbTiles').innerHTML=tile('On the tracker',hasRows?st.hc:hc,secs.map(function(k){return T[k].length+' '+k}).join(' · ')||'No tracker tab',null,'<span class="tag t-auto">AUTO</span>')+
       tile('Fully onboarded',hasRows?st.done:(TEAM.onboarded||0),'All four columns ticked',hasRows&&st.done===st.hc?'g':null)+
       tile('Not yet complete',nd,'Documents still missing',nd?'r':'g')+
-      tile('P45 list',(TEAM.leavers||[]).length+'','Leavers since opening, as in the tracker',null,'<span class="tag t-auto">AUTO</span>')+
+      tile('Leavers',(TEAM.leavers_n!=null?TEAM.leavers_n:(TEAM.leavers||[]).length)+'','Leavers since opening, count only',null,'<span class="tag t-auto">AUTO</span>')+
       (function(){var c=rtwCounts();return tile('RTW expiry',c.all+'',!c.all?'Nothing expiring inside 90 days':(c.e?c.e+' expired · ':'')+(c.m?c.m+' inside 30 days · ':'')+c.q+' inside 90 days',c.e||c.m?'r':c.q?'a':'g')})();
     $('#onbSrc').textContent=(TEAM.src||'')+(TEAM.pulled?' · read '+dmy(TEAM.pulled):'');
     ot.innerHTML=!hasRows?'<div class="small">'+(hc?'Tracker copy lands on the next build.':'No onboarding tracker tab for this site.')+'</div>':onbTable(R,true)+
-      '<div class="mini" style="margin-top:10px">P45 list</div><div class="roster">'+(TEAM.leavers||[]).map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'+onbFoot()+
+      onbFoot()+
       '<div class="mini" style="margin-top:6px">RTW dates are kept in the tracker (column F), not on this page.</div>'}
   $('#teamCard').innerHTML='<div class="big">'+hc+' team</div><div class="small">'+secs.map(function(k){return T[k].length+' '+k}).join(' · ')+'</div>'+
     '<div style="margin-top:6px">'+TL(nd?'a':'g','Onboarding '+(hasRows?st.done:TEAM.onboarded)+' / '+(hasRows?st.hc:hc)+' complete')+'</div>'+mv+
-    '<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--maki-orange-deep);font-weight:700">Team list and '+TEAM.leavers.length+' leavers since opening</summary>'+
-    secs.map(function(k){return '<div class="mini" style="margin-top:6px">'+k+'</div><div class="roster">'+T[k].map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}).join('')+
-    '<div class="mini" style="margin-top:6px">P45 list</div><div class="roster">'+TEAM.leavers.map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></details>'+
+    '<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--maki-orange-deep);font-weight:700">Team list · '+(TEAM.leavers_n!=null?TEAM.leavers_n:(TEAM.leavers||[]).length)+' leavers since opening</summary>'+
+    secs.map(function(k){return '<div class="mini" style="margin-top:6px">'+k+'</div><div class="roster">'+T[k].map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div>'}).join('')+'</details>'+
     '<div class="mini" style="margin-top:6px">'+esc(TEAM.src)+', pulled '+dmy(TEAM.pulled)+'</div>';
 }
 function renderGaps(){var n=nowIso(),hz=addM(n,0),end=new Date(Date.parse(n+'T00:00:00Z')+42*864e5).toISOString().slice(0,10);

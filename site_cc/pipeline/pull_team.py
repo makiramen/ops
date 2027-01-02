@@ -88,7 +88,12 @@ else:
     base=old.get('baseline') or old.get('pulled') or t
     prev=old.get('prev')
     if names!=oldnames:prev={'date':old.get('pulled') or base,'names':oldnames}
-out={'src':f'Maki Group Onboarding Tracker 2026, tab {tab.strip()}','tab':tab,'pulled':t,'baseline':base,'team':team,'onboarded':onb,'pending':pending,'docs':docs,'leavers':leavers,'prev':prev,
+# 02/01/2027 (Michael): wipe everyone who has left. No leaver names are written: the P45 list is a count (leavers_n), and the previous
+# roster keeps only people still here, with the number who left carried as prev['left'].
+if prev:
+    _keep=[n for n in prev.get('names',[]) if n in names]
+    prev={'date':prev.get('date'),'names':_keep,'left':int(prev.get('left') or 0)+len(prev.get('names',[]))-len(_keep)}
+out={'src':f'Maki Group Onboarding Tracker 2026, tab {tab.strip()}','tab':tab,'pulled':t,'baseline':base,'team':team,'onboarded':onb,'pending':pending,'docs':docs,'leavers':[],'leavers_n':len(leavers),'prev':prev,
      'cols':[[c,l] for _,c,l in COLS],'rows':copy,'rtw_col':'F',
      'rtw':{'expired':flags.count('e'),'due30':flags.count('m'),'due90':flags.count('m')+flags.count('q')}}
 print(f"team {A.site}: {hc} ({', '.join(f'{len(v)} {k}' for k,v in team.items())}), onboarded {onb}/{hc}, P45 {len(leavers)}, "+
